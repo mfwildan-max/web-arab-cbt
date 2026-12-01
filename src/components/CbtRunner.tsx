@@ -29,6 +29,13 @@ import {
   CBT_SESSION_QUOTA,
   selectAndShuffleSessionQuestions,
 } from "@/lib/cbt-shuffle";
+import {
+  clearActiveCbtSession,
+  computeRemainingSeconds,
+  readActiveCbtSession,
+  saveActiveCbtSession,
+  updateActiveCbtSessionProgress,
+} from "@/lib/cbt-session";
 import { appendCBTHistory } from "@/lib/history";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
 import {
@@ -87,10 +94,12 @@ export default function CbtRunner() {
   const [loadingQuestions, setLoadingQuestions] = useState(false);
 
   // Exam state
+  const [sessionRestored, setSessionRestored] = useState(false);
   const [examQuestions, setExamQuestions] = useState<CBTQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, JawabanOption>>({});
   const [totalDurationSeconds, setTotalDurationSeconds] = useState(900);
+  const [examEndTime, setExamEndTime] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(900);
 
   // Result state
@@ -106,6 +115,7 @@ export default function CbtRunner() {
   const mobileNavDialogRef = useRef<HTMLDialogElement>(null);
   const confirmDialogRef = useRef<HTMLDialogElement>(null);
   const submittedRef = useRef(false);
+  const resumedSessionRef = useRef(false);
   const audioObjectUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -217,7 +227,12 @@ export default function CbtRunner() {
       };
     });
     const score = total > 0 ? Math.round((correct / total) * 100) : 0;
-    const usedSeconds = Math.max(1, totalDurationSeconds - secondsLeft);
+    const actualLeft =
+      examEndTime !== null ? computeRemainingSeconds(examEndTime) : secondsLeft;
+    const usedSeconds = Math.min(
+      totalDurationSeconds,
+      Math.max(1, totalDurationSeconds - actualLeft)
+    );
     const babJudul = activeBab
       ? `Bab ${activeBab.nomor}: ${activeBab.judul}`
       : selectedBabId;
@@ -227,6 +242,7 @@ export default function CbtRunner() {
     setElapsedSeconds(usedSeconds);
     setSaveMessage("");
     setSaveError("");
+    setExamEndTime(null);
     setPhase("result");
 
     appendCBTHistory({
@@ -242,49 +258,54 @@ export default function CbtRunner() {
       tanggal: new Date().toISOString(),
     });
 
-    const client = getSupabaseClient();
-    if (client) {
-      try {
-        const { error } = await client.from("cbt_results").insert({
-          nama_siswa: activeNama,
-          kelas: activeKelas,
-          bab_id: selectedBabId,
-          bab_judul: babJudul,
-          skor: score,
-          jumlah_benar: correct,
-          total_soal: total,
-          durasi_detik: usedSeconds,
-          jawaban_detail: jawabanDetail,
-        });
-        if (error) {
-          console.error("Gagal menyimpan hasil CBT ke Supabase:", error);
-          setSaveError(
-            `Gagal menyimpan ke Supabase: ${error.message}${
-              error.details ? ` (${error.details})` : ""
-            }`
-          );
+    try {
+      const client = getSupabaseClient();
+      if (client) {
+        try {
+          const { error } = await client.from("cbt_results").insert({
+            nama_siswa: activeNama,
+            kelas: activeKelas,
+            bab_id: selectedBabId,
+            bab_judul: babJudul,
+            skor: score,
+            jumlah_benar: correct,
+            total_soal: total,
+            durasi_detik: usedSeconds,
+            jawaban_detail: jawabanDetail,
+          });
+          if (error) {
+            console.error("Gagal menyimpan hasil CBT ke Supabase:", error);
+            setSaveError(
+              `Gagal menyimpan ke Supabase: ${error.message}${
+                error.details ? ` (${error.details})` : ""
+              }`
+            );
+            setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
+          } else {
+            setSaveMessage(
+              "Skor berhasil disimpan ke database & riwayat perangkat."
+            );
+          }
+        } catch (err) {
+          console.error("Error saat insert cbt_results:", err);
+          const msg =
+            err instanceof Error
+              ? err.message
+              : "Tidak dapat terhubung ke Supabase.";
+          setSaveError(`Gagal menyimpan ke Supabase: ${msg}`);
           setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
-        } else {
-          setSaveMessage(
-            "Skor berhasil disimpan ke database & riwayat perangkat."
-          );
         }
-      } catch (err) {
-        console.error("Error saat insert cbt_results:", err);
-        const msg =
-          err instanceof Error
-            ? err.message
-            : "Tidak dapat terhubung ke Supabase.";
-        setSaveError(`Gagal menyimpan ke Supabase: ${msg}`);
-        setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
+      } else {
+        setSaveMessage("Skor tersimpan di riwayat perangkat (mode lokal).");
       }
-    } else {
-      setSaveMessage("Skor tersimpan di riwayat perangkat (mode lokal).");
+    } finally {
+      clearActiveCbtSession();
     }
   }, [
     examQuestions,
     answers,
     totalDurationSeconds,
+    examEndTime,
     secondsLeft,
     activeNama,
     activeKelas,
@@ -293,27 +314,95 @@ export default function CbtRunner() {
     maharahFilter,
   ]);
 
+  // Pulihkan sesi CBT aktif dari localStorage saat halaman dibuka/refresh
+  useEffect(() => {
+    if (!hydrated || resumedSessionRef.current) return;
+    let active = true;
+
+    async function checkAndRestoreSession() {
+      await Promise.resolve();
+      if (!active || resumedSessionRef.current) return;
+      resumedSessionRef.current = true;
+
+      const saved = readActiveCbtSession();
+      if (saved) {
+        const durationSec = Math.max(
+          1,
+          Math.round((saved.endTime - saved.startedAt) / 1000)
+        );
+        const remaining = computeRemainingSeconds(saved.endTime);
+
+        submittedRef.current = false;
+        setManualBabId(saved.babId);
+        setMaharahFilter(saved.maharahFilter);
+        setExamQuestions(saved.questions);
+        setAnswers(saved.answers);
+        setCurrentIndex(saved.currentIndex);
+        setTotalDurationSeconds(durationSec);
+        setExamEndTime(saved.endTime);
+        setSecondsLeft(remaining);
+        setSaveMessage("");
+        setSaveError("");
+        setPhase("exam");
+      }
+
+      setSessionRestored(true);
+    }
+
+    void checkAndRestoreSession();
+    return () => {
+      active = false;
+    };
+  }, [hydrated]);
+
+  // Timer berbasis timestamp nyata agar tetap berjalan akurat meski tab ditutup/berpindah
+  useEffect(() => {
+    if (phase !== "exam" || examEndTime === null) return;
+
+    const syncRemaining = () => {
+      setSecondsLeft(computeRemainingSeconds(examEndTime));
+    };
+
+    const timer = window.setInterval(syncRemaining, 500);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        syncRemaining();
+      }
+    };
+    window.addEventListener("focus", syncRemaining);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", syncRemaining);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [phase, examEndTime]);
+
+  // Peringatan browser saat mencoba menutup/merefresh tab ketika ujian berlangsung
   useEffect(() => {
     if (phase !== "exam") return;
-
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => window.clearInterval(timer);
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (submittedRef.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
   }, [phase]);
 
   useEffect(() => {
-    if (phase === "exam" && secondsLeft === 0 && !submittedRef.current) {
+    if (
+      phase === "exam" &&
+      secondsLeft === 0 &&
+      examQuestions.length > 0 &&
+      !submittedRef.current
+    ) {
       void finishExam();
     }
-  }, [phase, secondsLeft, finishExam]);
+  }, [phase, secondsLeft, examQuestions.length, finishExam]);
 
   const startSession = useCallback(
     (pool: CBTQuestion[]) => {
@@ -341,17 +430,34 @@ export default function CbtRunner() {
           ? Math.max(15, sessionQuestions.length)
           : getBabDurationMinutes(selectedBabId, sessionQuestions.length);
       const durationSec = durationMinutes * 60;
+      const startedAt = Date.now();
+      const endTime = startedAt + durationSec * 1000;
+      const babJudul = activeBab
+        ? `Bab ${activeBab.nomor}: ${activeBab.judul}`
+        : selectedBabId;
+
+      saveActiveCbtSession({
+        babId: selectedBabId,
+        babJudul,
+        maharahFilter,
+        questions: sessionQuestions,
+        answers: {},
+        currentIndex: 0,
+        startedAt,
+        endTime,
+      });
 
       setExamQuestions(sessionQuestions);
       setAnswers({});
       setCurrentIndex(0);
       setTotalDurationSeconds(durationSec);
+      setExamEndTime(endTime);
       setSecondsLeft(durationSec);
       setSaveMessage("");
       setSaveError("");
       setPhase("exam");
     },
-    [profile, openProfileModal, selectedBabId, maharahFilter]
+    [profile, openProfileModal, selectedBabId, maharahFilter, activeBab]
   );
 
   const handleStartExam = (e: React.FormEvent) => {
@@ -360,11 +466,31 @@ export default function CbtRunner() {
   };
 
   const handleSelectOption = (questionId: string, option: JawabanOption) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: option }));
+    const nextAnswers: Record<string, JawabanOption> = {
+      ...answers,
+      [questionId]: option,
+    };
+    setAnswers(nextAnswers);
+    updateActiveCbtSessionProgress({ answers: nextAnswers });
   };
+
+  const handleNavigateQuestion = useCallback(
+    (nextIndex: number) => {
+      if (examQuestions.length === 0) return;
+      const clamped = Math.min(
+        Math.max(0, nextIndex),
+        examQuestions.length - 1
+      );
+      setCurrentIndex(clamped);
+      updateActiveCbtSessionProgress({ currentIndex: clamped });
+    },
+    [examQuestions.length]
+  );
 
   const handleResetToSetup = () => {
     submittedRef.current = false;
+    clearActiveCbtSession();
+    setExamEndTime(null);
     setPhase("setup");
     setAnswers({});
     setCurrentIndex(0);
@@ -374,6 +500,15 @@ export default function CbtRunner() {
     () => examQuestions.filter((q) => Boolean(answers[q.id])).length,
     [examQuestions, answers]
   );
+
+  if (!sessionRestored) {
+    return (
+      <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-8 flex items-center justify-center gap-2.5 text-sm text-slate-600 dark:text-slate-300">
+        <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+        <span>Memeriksa sesi ujian CBT...</span>
+      </div>
+    );
+  }
 
   // =========================================================================
   // STEP 1: PERSIAPAN UJIAN
@@ -719,7 +854,7 @@ export default function CbtRunner() {
               <button
                 type="button"
                 disabled={currentIndex === 0}
-                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                onClick={() => handleNavigateQuestion(currentIndex - 1)}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -738,11 +873,7 @@ export default function CbtRunner() {
               {currentIndex < examQuestions.length - 1 ? (
                 <button
                   type="button"
-                  onClick={() =>
-                    setCurrentIndex((i) =>
-                      Math.min(examQuestions.length - 1, i + 1)
-                    )
-                  }
+                  onClick={() => handleNavigateQuestion(currentIndex + 1)}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
                 >
                   <span>Selanjutnya</span>
@@ -774,7 +905,7 @@ export default function CbtRunner() {
                   <button
                     key={q.id}
                     type="button"
-                    onClick={() => setCurrentIndex(idx)}
+                    onClick={() => handleNavigateQuestion(idx)}
                     className={`min-h-[48px] rounded-xl text-sm font-bold border transition-all duration-200 ${
                       isCurrent
                         ? "ring-2 ring-emerald-600 dark:ring-emerald-400 border-emerald-600 bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950"
@@ -851,7 +982,7 @@ export default function CbtRunner() {
                   key={q.id}
                   type="button"
                   onClick={() => {
-                    setCurrentIndex(idx);
+                    handleNavigateQuestion(idx);
                     mobileNavDialogRef.current?.close();
                   }}
                   className={`min-h-[48px] rounded-xl text-sm font-bold border ${

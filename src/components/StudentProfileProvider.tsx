@@ -15,6 +15,7 @@ import { GraduationCap, Loader2, Sparkles, UserCheck, X } from "lucide-react";
 import { logStudentActivity } from "@/lib/student-activity";
 import {
   clearStudentProfile,
+  isStudentProfileRemembered,
   parseStudentProfile,
   readStudentProfileRaw,
   saveStudentProfile,
@@ -22,6 +23,7 @@ import {
   STUDENT_PROFILE_KEY,
   type StudentProfile,
 } from "@/lib/student-profile";
+import { useActiveCbtSession } from "@/lib/cbt-session";
 
 interface StudentProfileContextValue {
   profile: StudentProfile | null;
@@ -53,17 +55,24 @@ const emptySubscribe = () => () => {};
 
 function ProfileModalForm({
   initialProfile,
+  initialRememberMe = true,
   canDismiss,
   onSave,
   onCancel,
 }: {
   initialProfile: StudentProfile | null;
+  initialRememberMe?: boolean;
   canDismiss: boolean;
-  onSave: (next: StudentProfile, isInitialOnboarding: boolean) => void;
+  onSave: (
+    next: StudentProfile,
+    isInitialOnboarding: boolean,
+    rememberMe: boolean
+  ) => void;
   onCancel: () => void;
 }) {
   const [nama, setNama] = useState(initialProfile?.nama ?? "");
   const [kelas, setKelas] = useState(initialProfile?.kelas ?? "");
+  const [rememberMe, setRememberMe] = useState(initialRememberMe);
   const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -74,7 +83,11 @@ function ProfileModalForm({
       setError("Nama Lengkap dan Kelas Bahasa Arab wajib diisi.");
       return;
     }
-    onSave({ nama: trimmedNama, kelas: trimmedKelas }, initialProfile === null);
+    onSave(
+      { nama: trimmedNama, kelas: trimmedKelas },
+      initialProfile === null,
+      rememberMe
+    );
   };
 
   return (
@@ -132,7 +145,8 @@ function ProfileModalForm({
             htmlFor="onboarding-nama"
             className="block text-sm font-bold text-slate-700 dark:text-slate-200"
           >
-            Nama Lengkap <span className="text-red-500">*</span>
+            Nama Lengkap (Tulis Nama Asli){" "}
+            <span className="text-red-500">*</span>
           </label>
           <input
             id="onboarding-nama"
@@ -140,6 +154,7 @@ function ProfileModalForm({
             required
             autoFocus
             autoComplete="name"
+            aria-describedby="onboarding-nama-hint"
             value={nama}
             onChange={(e) => {
               setNama(e.target.value);
@@ -148,6 +163,13 @@ function ProfileModalForm({
             placeholder="Contoh: Ahmad Fauzan"
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[48px] text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
+          <p
+            id="onboarding-nama-hint"
+            className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed"
+          >
+            Gunakan nama lengkap asli kamu (bukan nama panggilan/samaran) agar
+            skor CBT tercatat sesuai daftar hadir.
+          </p>
         </div>
 
         <div className="space-y-1.5">
@@ -170,6 +192,28 @@ function ProfileModalForm({
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[48px] text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
         </div>
+
+        <label
+          htmlFor="onboarding-remember"
+          className="flex items-start gap-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-950/60 px-3.5 py-3 min-h-[48px] cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-500/40 transition-colors"
+        >
+          <input
+            id="onboarding-remember"
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0 rounded accent-emerald-600 dark:accent-emerald-500 cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2"
+          />
+          <span className="min-w-0 space-y-0.5">
+            <span className="block text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+              Ingat saya di perangkat ini
+            </span>
+            <span className="block text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Akun tetap masuk di perangkat ini kecuali kamu klik Keluar /
+              Ganti Akun.
+            </span>
+          </span>
+        </label>
       </div>
 
       {error && (
@@ -225,12 +269,15 @@ export function StudentProfileProvider({
   );
 
   const profile = useMemo(() => parseStudentProfile(rawProfile), [rawProfile]);
+  const activeCbtSession = useActiveCbtSession();
+  const isCbtLocked = hydrated && activeCbtSession !== null;
   const [manualOpen, setManualOpen] = useState(false);
 
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const isWaitingHydration = !isAdminRoute && !hydrated;
   const isMandatoryGateActive = !isAdminRoute && hydrated && profile === null;
-  const isEditDialogOpen = hydrated && !isAdminRoute && manualOpen && profile !== null;
+  const isEditDialogOpen =
+    hydrated && !isAdminRoute && !isCbtLocked && manualOpen && profile !== null;
 
   useEffect(() => {
     const dialog = editDialogRef.current;
@@ -243,8 +290,9 @@ export function StudentProfileProvider({
   }, [isEditDialogOpen]);
 
   const openProfileModal = useCallback(() => {
+    if (isCbtLocked) return;
     setManualOpen(true);
-  }, []);
+  }, [isCbtLocked]);
 
   const closeProfileModal = useCallback(() => {
     if (profile !== null) {
@@ -253,8 +301,12 @@ export function StudentProfileProvider({
   }, [profile]);
 
   const handleSaveProfile = useCallback(
-    (next: StudentProfile, isInitialOnboarding: boolean) => {
-      saveStudentProfile(next);
+    (
+      next: StudentProfile,
+      isInitialOnboarding: boolean,
+      rememberMe: boolean
+    ) => {
+      saveStudentProfile(next, rememberMe);
       setManualOpen(false);
       if (isInitialOnboarding) {
         void logStudentActivity({
@@ -269,14 +321,15 @@ export function StudentProfileProvider({
   );
 
   const updateProfile = useCallback((next: StudentProfile) => {
-    saveStudentProfile(next);
+    saveStudentProfile(next, isStudentProfileRemembered());
     setManualOpen(false);
   }, []);
 
   const logoutProfile = useCallback(() => {
+    if (isCbtLocked) return;
     clearStudentProfile();
     setManualOpen(false);
-  }, []);
+  }, [isCbtLocked]);
 
   return (
     <StudentProfileContext.Provider
@@ -334,6 +387,7 @@ export function StudentProfileProvider({
           <ProfileModalForm
             key={`${profile.nama}-${profile.kelas}`}
             initialProfile={profile}
+            initialRememberMe={isStudentProfileRemembered()}
             canDismiss
             onSave={handleSaveProfile}
             onCancel={closeProfileModal}
