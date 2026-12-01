@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpenText,
   ChevronDown,
@@ -37,15 +37,26 @@ export default function QuestionStimulusBox({
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [shouldAutoPlay, setShouldAutoPlay] = useState(false);
   const [audioError, setAudioError] = useState("");
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const trimmedStimulus = question.stimulus_teks?.trim() ?? "";
   const babQiraahText = activeBab?.qiraah?.paragraf_arab?.join("\n") ?? "";
   const babKalamDialog = activeBab?.kalam?.dialog ?? [];
 
   const qiraahContent = trimmedStimulus || babQiraahText;
-  const istimaScript = trimmedStimulus || babQiraahText;
+  const istimaScript = trimmedStimulus || question.pertanyaan_arab?.trim() || "";
   const effectiveAudioUrl =
     question.audio_url || cachedAudioUrl || localAudioUrl || "";
+
+  useEffect(() => {
+    const el = audioRef.current;
+    return () => {
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
+      }
+    };
+  }, [question.id, effectiveAudioUrl]);
 
   const handleGenerateAndPlayAudio = async () => {
     if (!istimaScript || loadingAudio) return;
@@ -153,6 +164,8 @@ export default function QuestionStimulusBox({
           {effectiveAudioUrl ? (
             <div className="space-y-1.5">
               <audio
+                key={`${question.id}-${effectiveAudioUrl}`}
+                ref={audioRef}
                 controls
                 autoPlay={shouldAutoPlay}
                 className="w-full"

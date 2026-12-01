@@ -117,3 +117,12 @@ export interface LocalCBTHistoryItem {
   skor: number;
   tanggal: string;
 }
+
+export interface StudentActivity {
+  id?: string;
+  nama_siswa: string;
+  kelas: string;
+  aktivitas: string;
+  bab_terakhir: string;
+  created_at?: string;
+}

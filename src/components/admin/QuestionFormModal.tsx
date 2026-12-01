@@ -71,9 +71,10 @@ function QuestionFormBody({
   const [errorMsg, setErrorMsg] = useState("");
 
   const handleGenerateAiAudio = async () => {
-    if (!stimulusTeks.trim()) {
+    const script = stimulusTeks.trim() || pertanyaanArab.trim();
+    if (!script) {
       setErrorMsg(
-        "Isi Bahan / Stimulus Soal terlebih dahulu untuk membuat audio AI."
+        "Isi Bahan / Stimulus Soal atau Pertanyaan Arab terlebih dahulu untuk membuat audio AI."
       );
       return;
     }
@@ -81,7 +82,7 @@ function QuestionFormBody({
     setGeneratingAudio(true);
     setErrorMsg("");
     try {
-      const wavBlob = await fetchArabicAudioBlob(stimulusTeks.trim());
+      const wavBlob = await fetchArabicAudioBlob(script);
       const publicUrl = await uploadWavBlobToSupabase(wavBlob, "ai-audio");
       setAudioUrl(publicUrl);
     } catch (err) {
@@ -111,9 +112,11 @@ function QuestionFormBody({
     try {
       const ext =
         file.name.split(".").pop() || (kind === "image" ? "png" : "mp3");
-      const filePath = `${kind}s/${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 8)}.${ext}`;
+      const uniqueId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const filePath = `${kind}s/${kind}-${uniqueId}.${ext}`;
 
       const { error: uploadError } = await client.storage
         .from(CBT_MEDIA_BUCKET)
@@ -375,7 +378,11 @@ function QuestionFormBody({
           </label>
           <button
             type="button"
-            disabled={generatingAudio || uploadingAudio || !stimulusTeks.trim()}
+            disabled={
+              generatingAudio ||
+              uploadingAudio ||
+              (!stimulusTeks.trim() && !pertanyaanArab.trim())
+            }
             onClick={() => void handleGenerateAiAudio()}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 disabled:opacity-50 px-3 min-h-[48px] text-xs font-semibold text-purple-800 dark:text-purple-200 transition-colors"
           >

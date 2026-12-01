@@ -43,9 +43,23 @@ create table if not exists public.cbt_results (
 create index if not exists idx_cbt_results_bab_created
   on public.cbt_results (bab_id, created_at desc);
 
--- 3. Row Level Security (RLS)
+-- 3. Tabel Aktivitas & Daftar Siswa
+create table if not exists public.student_activities (
+  id uuid primary key default gen_random_uuid(),
+  nama_siswa text not null,
+  kelas text not null,
+  aktivitas text not null,
+  bab_terakhir text not null default '-',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_student_activities_created
+  on public.student_activities (created_at desc);
+
+-- 4. Row Level Security (RLS)
 alter table public.cbt_questions enable row level security;
 alter table public.cbt_results enable row level security;
+alter table public.student_activities enable row level security;
 
 -- Siswa & publik boleh membaca soal CBT
 create policy "Public read cbt_questions"
@@ -72,6 +86,22 @@ create policy "Authenticated read cbt_results"
 
 create policy "Authenticated delete cbt_results"
   on public.cbt_results for delete
+  to authenticated
+  using (true);
+
+-- Siswa boleh mencatat aktivitas masuk & membaca materi
+create policy "Public insert student_activities"
+  on public.student_activities for insert
+  with check (true);
+
+-- Admin (authenticated) boleh membaca dan menghapus log aktivitas siswa
+create policy "Authenticated read student_activities"
+  on public.student_activities for select
+  to authenticated
+  using (true);
+
+create policy "Authenticated delete student_activities"
+  on public.student_activities for delete
   to authenticated
   using (true);
 

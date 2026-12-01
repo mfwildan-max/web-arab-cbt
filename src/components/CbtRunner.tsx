@@ -654,7 +654,7 @@ export default function CbtRunner() {
               </p>
 
               <QuestionStimulusBox
-                key={`exam-${currentQuestion.id}`}
+                key={`exam-${currentQuestion.id}-${currentQuestion.audio_url ?? ""}`}
                 question={currentQuestion}
                 activeBab={activeBab}
                 mode="exam"

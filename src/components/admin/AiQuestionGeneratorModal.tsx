@@ -93,18 +93,20 @@ function AiGeneratorBody({
         .filter(
           ({ q }) =>
             q.maharah === "istima" &&
-            Boolean(q.stimulus_teks?.trim()) &&
+            Boolean(q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim()) &&
             !q.audio_url
         );
 
       if (istimaTargets.length > 0) {
         for (let step = 0; step < istimaTargets.length; step += 1) {
           const { q, idx } = istimaTargets[step];
+          const script =
+            q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
           setBatchAudioStatus(
             `Menyiapkan file audio ${step + 1}/${istimaTargets.length}...`
           );
           try {
-            const blob = await fetchArabicAudioBlob(q.stimulus_teks!.trim());
+            const blob = await fetchArabicAudioBlob(script);
             const publicUrl = await uploadWavBlobToSupabase(blob, "ai-audio");
             setPreviewQuestions((prev) =>
               prev.map((item, i) =>
@@ -159,9 +161,12 @@ function AiGeneratorBody({
 
   const handleGenerateAudioForPreview = async (index: number) => {
     const target = previewQuestions[index];
-    const script = target?.stimulus_teks?.trim();
+    const script =
+      target?.stimulus_teks?.trim() || target?.pertanyaan_arab?.trim() || "";
     if (!script) {
-      setErrorMsg("Isi Bahan / Stimulus Soal terlebih dahulu untuk membuat audio.");
+      setErrorMsg(
+        "Isi Bahan / Stimulus Soal atau Pertanyaan Arab terlebih dahulu untuk membuat audio."
+      );
       return;
     }
 
@@ -202,16 +207,18 @@ function AiGeneratorBody({
         .filter(
           ({ q }) =>
             q.maharah === "istima" &&
-            Boolean(q.stimulus_teks?.trim()) &&
+            Boolean(q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim()) &&
             !q.audio_url
         );
 
       for (let step = 0; step < needAudioIndices.length; step += 1) {
         const { q, i } = needAudioIndices[step];
+        const script =
+          q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
         setSavingProgress(
           `Membuat audio ${step + 1}/${needAudioIndices.length}...`
         );
-        const wavBlob = await fetchArabicAudioBlob(q.stimulus_teks!.trim());
+        const wavBlob = await fetchArabicAudioBlob(script);
         const publicUrl = await uploadWavBlobToSupabase(wavBlob, "ai-audio");
         enrichedQuestions[i] = { ...q, audio_url: publicUrl };
       }
@@ -468,8 +475,10 @@ function AiGeneratorBody({
                           type="button"
                           disabled={
                             savingAll ||
+                            Boolean(batchAudioStatus) ||
                             audioGeneratingIdx !== null ||
-                            !q.stimulus_teks?.trim()
+                            (!q.stimulus_teks?.trim() &&
+                              !q.pertanyaan_arab?.trim())
                           }
                           onClick={() => void handleGenerateAudioForPreview(idx)}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 disabled:opacity-50 px-3 min-h-[40px] text-xs font-semibold text-purple-800 dark:text-purple-200 transition-colors"

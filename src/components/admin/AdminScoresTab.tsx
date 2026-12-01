@@ -12,17 +12,10 @@ import {
   Users,
 } from "lucide-react";
 import { formatDurationMMSS } from "@/lib/arabic";
+import { downloadCsvFile } from "@/lib/csv";
 import { getAllBab } from "@/lib/materi";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { CBTResult } from "@/types/materi";
-
-function csvEscape(value: string | number | undefined): string {
-  const str = String(value ?? "");
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
 
 export default function AdminScoresTab() {
   const allBab = useMemo(() => getAllBab(), []);
@@ -173,20 +166,11 @@ export default function AdminScoresTab() {
       r.durasi_detik,
     ]);
 
-    const csvContent = [
-      headers.map(csvEscape).join(","),
-      ...rows.map((row) => row.map(csvEscape).join(",")),
-    ].join("\n");
-
-    const blob = new Blob(["\uFEFF" + csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `rekap-cbt-alquds-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsvFile(
+      `rekap-cbt-alquds-${new Date().toISOString().slice(0, 10)}.csv`,
+      headers,
+      rows
+    );
   };
 
   return (

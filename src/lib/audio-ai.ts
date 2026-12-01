@@ -1,5 +1,15 @@
 import { CBT_MEDIA_BUCKET, getSupabaseClient } from "@/lib/supabase";
 
+function generateUniqueAudioId(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export async function fetchArabicAudioBlob(
   text: string,
   signal?: AbortSignal
@@ -39,13 +49,12 @@ export async function uploadAudioBlobToSupabase(
     throw new Error("Supabase belum dikonfigurasi.");
   }
 
-  const isMp3 = blob.type.toLowerCase().includes("mpeg") || blob.type.toLowerCase().includes("mp3");
+  const lowerType = blob.type.toLowerCase();
+  const isMp3 = lowerType.includes("mpeg") || lowerType.includes("mp3");
   const ext = isMp3 ? "mp3" : "wav";
   const contentType = isMp3 ? "audio/mpeg" : "audio/wav";
 
-  const filePath = `${folder}/${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}.${ext}`;
+  const filePath = `${folder}/istima-${generateUniqueAudioId()}.${ext}`;
 
   const { error: uploadError } = await client.storage
     .from(CBT_MEDIA_BUCKET)
@@ -65,5 +74,4 @@ export async function uploadAudioBlobToSupabase(
   return data.publicUrl;
 }
 
-// Alias kompatibilitas bila dipanggil dari komponen lain
 export const uploadWavBlobToSupabase = uploadAudioBlobToSupabase;

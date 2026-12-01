@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DatabaseBackup,
   Edit3,
   Image as ImageIcon,
   Loader2,
   Plus,
+  RotateCcw,
   Sparkles,
   Trash2,
   Volume2,
@@ -20,7 +21,7 @@ import {
 } from "@/lib/audio-ai";
 import { sanitizeQuestionForDb } from "@/lib/cbt-question";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
-import { getAllBab, getBabById, getFallbackQuestions } from "@/lib/materi";
+import { getAllBab, getFallbackQuestions } from "@/lib/materi";
 import { formatSupabaseError, getSupabaseClient } from "@/lib/supabase";
 import type { CBTQuestion, MaharahType } from "@/types/materi";
 
@@ -42,6 +43,7 @@ export default function AdminQuestionsTab() {
     null
   );
   const [aiOpen, setAiOpen] = useState(false);
+  const regenConfirmDialogRef = useRef<HTMLDialogElement>(null);
 
   const babTitleMap = useMemo(() => {
     const map: Record<string, string> = {};
@@ -171,37 +173,32 @@ export default function AdminQuestionsTab() {
     }
   };
 
-  const handleBatchCompleteIstimaAudio = async () => {
+  const istimaQuestions = useMemo(
+    () => questions.filter((q) => q.maharah === "istima"),
+    [questions]
+  );
+
+  const runIstimaAudioBatch = async (
+    targets: CBTQuestion[],
+    progressLabel: string,
+    doneVerb: string
+  ) => {
     const client = getSupabaseClient();
     if (!client) return;
-
-    const missingAudio = questions.filter(
-      (q) => q.maharah === "istima" && !q.audio_url
-    );
-
-    if (missingAudio.length === 0) {
-      setStatusMsg("Semua soal Istima' di bank soal sudah memiliki file audio.");
-      setErrorMsg("");
-      return;
-    }
 
     setErrorMsg("");
     setStatusMsg("");
     let successCount = 0;
 
     try {
-      for (let i = 0; i < missingAudio.length; i += 1) {
-        const q = missingAudio[i];
-        setBatchAudioProgress(
-          `Melengkapi audio ${i + 1}/${missingAudio.length}...`
-        );
+      for (let i = 0; i < targets.length; i += 1) {
+        const q = targets[i];
+        setBatchAudioProgress(`${progressLabel} ${i + 1}/${targets.length}...`);
 
-        const babFallbackText =
-          getBabById(q.bab_id)?.qiraah?.paragraf_arab?.join(" ") ?? "";
         const script =
-          q.stimulus_teks?.trim() || babFallbackText || q.pertanyaan_arab;
+          q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
 
-        if (!script.trim()) continue;
+        if (!script) continue;
 
         const blob = await fetchArabicAudioBlob(script);
         const publicUrl = await uploadAudioBlobToSupabase(blob, "ai-audio");
@@ -224,12 +221,12 @@ export default function AdminQuestionsTab() {
       }
 
       setStatusMsg(
-        `Berhasil melengkapi ${successCount} file audio untuk soal Istima'.`
+        `Berhasil ${doneVerb} ${successCount} file audio untuk soal Istima'.`
       );
     } catch (err) {
-      console.error("Gagal melengkapi batch audio Istima':", err);
+      console.error("Gagal memproses batch audio Istima':", err);
       setErrorMsg(
-        `Gagal melengkapi audio Istima': ${formatSupabaseError(
+        `Gagal memproses audio Istima': ${formatSupabaseError(
           err,
           "Terjadi kesalahan saat membuat/mengunggah audio."
         )}`
@@ -237,6 +234,33 @@ export default function AdminQuestionsTab() {
     } finally {
       setBatchAudioProgress("");
     }
+  };
+
+  const handleBatchCompleteIstimaAudio = async () => {
+    const missingAudio = istimaQuestions.filter((q) => !q.audio_url);
+
+    if (missingAudio.length === 0) {
+      setStatusMsg("Semua soal Istima' di bank soal sudah memiliki file audio.");
+      setErrorMsg("");
+      return;
+    }
+
+    await runIstimaAudioBatch(missingAudio, "Melengkapi audio", "melengkapi");
+  };
+
+  const handleConfirmRegenAllIstimaAudio = async () => {
+    regenConfirmDialogRef.current?.close();
+    if (istimaQuestions.length === 0) {
+      setStatusMsg("Belum ada soal Maharah Istima' di bank soal.");
+      setErrorMsg("");
+      return;
+    }
+
+    await runIstimaAudioBatch(
+      istimaQuestions,
+      "Membuat ulang audio",
+      "membuat ulang"
+    );
   };
 
   const handleDelete = async (id: string) => {
@@ -303,6 +327,21 @@ export default function AdminQuestionsTab() {
               <span>
                 {batchAudioProgress || "Lengkapi Semua Audio Istima'"}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => regenConfirmDialogRef.current?.showModal()}
+              disabled={
+                Boolean(batchAudioProgress) ||
+                importing ||
+                loading ||
+                istimaQuestions.length === 0
+              }
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:opacity-50 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-200 transition-all duration-200"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Buat Ulang Semua Audio Istima&apos;</span>
             </button>
 
             <button
@@ -521,6 +560,53 @@ export default function AdminQuestionsTab() {
         onClose={() => setAiOpen(false)}
         onSaved={() => void fetchQuestions()}
       />
+
+      {/* Modal Konfirmasi Buat Ulang Semua Audio Istima' */}
+      <dialog
+        ref={regenConfirmDialogRef}
+        aria-labelledby="regen-audio-confirm-title"
+        onClick={(e) => {
+          if (e.target === regenConfirmDialogRef.current) {
+            regenConfirmDialogRef.current?.close();
+          }
+        }}
+        className="m-auto w-[92vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-6 shadow-xl"
+      >
+        <h2
+          id="regen-audio-confirm-title"
+          className="text-lg font-bold text-slate-800 dark:text-slate-100"
+        >
+          Buat Ulang Semua Audio Istima&apos;?
+        </h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Sistem akan membuat ulang file audio unik untuk{" "}
+          <strong className="text-slate-800 dark:text-white">
+            {istimaQuestions.length} soal Istima&apos;
+          </strong>{" "}
+          langsung dari teks stimulus masing-masing soal dan memperbarui{" "}
+          <code className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 text-xs">
+            audio_url
+          </code>{" "}
+          di Supabase.
+        </p>
+        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={() => regenConfirmDialogRef.current?.close()}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleConfirmRegenAllIstimaAudio()}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Ya, Buat Ulang Semua</span>
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }

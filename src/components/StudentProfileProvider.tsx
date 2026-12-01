@@ -11,7 +11,8 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { usePathname } from "next/navigation";
-import { GraduationCap, Sparkles, UserCheck, X } from "lucide-react";
+import { GraduationCap, Loader2, Sparkles, UserCheck, X } from "lucide-react";
+import { logStudentActivity } from "@/lib/student-activity";
 import {
   clearStudentProfile,
   parseStudentProfile,
@@ -58,7 +59,7 @@ function ProfileModalForm({
 }: {
   initialProfile: StudentProfile | null;
   canDismiss: boolean;
-  onSave: (next: StudentProfile) => void;
+  onSave: (next: StudentProfile, isInitialOnboarding: boolean) => void;
   onCancel: () => void;
 }) {
   const [nama, setNama] = useState(initialProfile?.nama ?? "");
@@ -73,20 +74,20 @@ function ProfileModalForm({
       setError("Nama Lengkap dan Kelas Bahasa Arab wajib diisi.");
       return;
     }
-    onSave({ nama: trimmedNama, kelas: trimmedKelas });
+    onSave({ nama: trimmedNama, kelas: trimmedKelas }, initialProfile === null);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-6 sm:p-7 space-y-5">
+    <form onSubmit={handleSubmit} className="p-5 sm:p-7 space-y-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-500/30">
             <GraduationCap className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Al-Quds Arabic Learning &amp; CBT</span>
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Al-Quds Arabic Learning &amp; CBT</span>
             </div>
             <h2
               id="student-onboarding-title"
@@ -104,7 +105,7 @@ function ProfileModalForm({
             type="button"
             onClick={onCancel}
             aria-label="Tutup modal profil"
-            className="inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 min-h-[48px] min-w-[48px]"
+            className="inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 min-h-[48px] min-w-[48px] shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
@@ -121,7 +122,7 @@ function ProfileModalForm({
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           {initialProfile
             ? "Perbarui identitas siswa aktif untuk sesi belajar dan pencatatan skor CBT."
-            : "Masukkan nama lengkap dan kelasmu terlebih dahulu agar statistik belajar dan skor CBT tercatat sesuai profilmu."}
+            : "Wajib mengisi nama lengkap dan kelas Bahasa Arab terlebih dahulu sebelum mengakses materi dan ujian CBT."}
         </p>
       </div>
 
@@ -192,10 +193,12 @@ function ProfileModalForm({
         )}
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 shadow-sm transition-all duration-200"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 shadow-sm transition-all duration-200"
         >
           <UserCheck className="h-4 w-4" />
-          <span>{initialProfile ? "Simpan Profil" : "Mulai Belajar"}</span>
+          <span>
+            {initialProfile ? "Simpan Profil" : "Simpan & Mulai Belajar"}
+          </span>
         </button>
       </div>
     </form>
@@ -208,7 +211,7 @@ export function StudentProfileProvider({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const editDialogRef = useRef<HTMLDialogElement>(null);
 
   const rawProfile = useSyncExternalStore(
     subscribeProfile,
@@ -225,18 +228,19 @@ export function StudentProfileProvider({
   const [manualOpen, setManualOpen] = useState(false);
 
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
-  const shouldShowModal =
-    hydrated && !isAdminRoute && (manualOpen || profile === null);
+  const isWaitingHydration = !isAdminRoute && !hydrated;
+  const isMandatoryGateActive = !isAdminRoute && hydrated && profile === null;
+  const isEditDialogOpen = hydrated && !isAdminRoute && manualOpen && profile !== null;
 
   useEffect(() => {
-    const dialog = dialogRef.current;
+    const dialog = editDialogRef.current;
     if (!dialog) return;
-    if (shouldShowModal && !dialog.open) {
+    if (isEditDialogOpen && !dialog.open) {
       dialog.showModal();
-    } else if (!shouldShowModal && dialog.open) {
+    } else if (!isEditDialogOpen && dialog.open) {
       dialog.close();
     }
-  }, [shouldShowModal]);
+  }, [isEditDialogOpen]);
 
   const openProfileModal = useCallback(() => {
     setManualOpen(true);
@@ -247,6 +251,22 @@ export function StudentProfileProvider({
       setManualOpen(false);
     }
   }, [profile]);
+
+  const handleSaveProfile = useCallback(
+    (next: StudentProfile, isInitialOnboarding: boolean) => {
+      saveStudentProfile(next);
+      setManualOpen(false);
+      if (isInitialOnboarding) {
+        void logStudentActivity({
+          nama_siswa: next.nama,
+          kelas: next.kelas,
+          aktivitas: "Masuk Platform",
+          bab_terakhir: "-",
+        });
+      }
+    },
+    []
+  );
 
   const updateProfile = useCallback((next: StudentProfile) => {
     saveStudentProfile(next);
@@ -269,31 +289,53 @@ export function StudentProfileProvider({
         logoutProfile,
       }}
     >
-      {children}
+      {/* Blokir total konten halaman siswa sampai profil tersedia */}
+      {isWaitingHydration ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
+          <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-600 dark:text-emerald-400" />
+            <span>Memuat platform belajar...</span>
+          </div>
+        </div>
+      ) : isMandatoryGateActive ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="student-onboarding-title"
+          className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 dark:bg-slate-950/90 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center"
+        >
+          <div className="w-full max-w-md my-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl">
+            <ProfileModalForm
+              key="mandatory-onboarding"
+              initialProfile={null}
+              canDismiss={false}
+              onSave={handleSaveProfile}
+              onCancel={closeProfileModal}
+            />
+          </div>
+        </div>
+      ) : (
+        children
+      )}
 
+      {/* Modal Ganti Nama / Kelas (hanya ketika siswa sudah punya profil) */}
       <dialog
-        ref={dialogRef}
+        ref={editDialogRef}
         aria-labelledby="student-onboarding-title"
-        onCancel={(e) => {
-          if (profile === null) {
-            e.preventDefault();
-          } else {
-            setManualOpen(false);
-          }
-        }}
+        onCancel={() => setManualOpen(false)}
         onClick={(e) => {
-          if (e.target === dialogRef.current && profile !== null) {
+          if (e.target === editDialogRef.current) {
             setManualOpen(false);
           }
         }}
         className="m-auto w-[94vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-0 shadow-2xl"
       >
-        {shouldShowModal && (
+        {isEditDialogOpen && profile && (
           <ProfileModalForm
-            key={`${profile?.nama ?? "new"}-${profile?.kelas ?? "new"}`}
+            key={`${profile.nama}-${profile.kelas}`}
             initialProfile={profile}
-            canDismiss={profile !== null}
-            onSave={updateProfile}
+            canDismiss
+            onSave={handleSaveProfile}
             onCancel={closeProfileModal}
           />
         )}

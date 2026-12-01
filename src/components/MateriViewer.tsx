@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BookOpenText,
@@ -12,6 +12,8 @@ import {
   Scale,
   Sparkles,
 } from "lucide-react";
+import { useStudentProfile } from "@/components/StudentProfileProvider";
+import { logMateriVisitOncePerSession } from "@/lib/student-activity";
 import type { BabMateri } from "@/types/materi";
 
 type SubTabKey = "mufrodat" | "kalam" | "qawaid" | "qiraah";
@@ -22,6 +24,17 @@ interface MateriViewerProps {
 }
 
 export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
+  const { profile, hydrated } = useStudentProfile();
+
+  useEffect(() => {
+    if (!hydrated || !profile) return;
+    logMateriVisitOncePerSession(
+      activeBab.id,
+      `Bab ${activeBab.nomor}: ${activeBab.judul}`,
+      profile
+    );
+  }, [hydrated, profile, activeBab.id, activeBab.nomor, activeBab.judul]);
+
   const availableTabs: {
     key: SubTabKey;
     label: string;

@@ -10,12 +10,14 @@ import {
   LogIn,
   LogOut,
   ShieldCheck,
+  Users,
 } from "lucide-react";
+import AdminActivitiesTab from "@/components/admin/AdminActivitiesTab";
 import AdminQuestionsTab from "@/components/admin/AdminQuestionsTab";
 import AdminScoresTab from "@/components/admin/AdminScoresTab";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
-type AdminTab = "scores" | "questions";
+type AdminTab = "scores" | "questions" | "activities";
 
 export default function AdminDashboard() {
   const [session, setSession] = useState<Session | null>(null);
@@ -283,9 +285,36 @@ export default function AdminDashboard() {
             />
           )}
         </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "activities"}
+          onClick={() => setActiveTab("activities")}
+          className={`relative inline-flex shrink-0 items-center gap-2 rounded-t-xl px-4 min-h-[48px] text-sm font-semibold transition-all duration-200 ${
+            activeTab === "activities"
+              ? "bg-white/95 dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border border-b-0 border-slate-200/80 dark:border-slate-800"
+              : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+          }`}
+        >
+          <Users className="h-4 w-4" />
+          <span>Aktivitas &amp; Daftar Siswa</span>
+          {activeTab === "activities" && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-600 dark:bg-emerald-400"
+            />
+          )}
+        </button>
       </div>
 
-      {activeTab === "scores" ? <AdminScoresTab /> : <AdminQuestionsTab />}
+      {activeTab === "scores" ? (
+        <AdminScoresTab />
+      ) : activeTab === "questions" ? (
+        <AdminQuestionsTab />
+      ) : (
+        <AdminActivitiesTab />
+      )}
     </div>
   );
 }
