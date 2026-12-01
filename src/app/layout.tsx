@@ -31,6 +31,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+export const instant = false;
+
 const themeInitScript = `
 (function() {
   try {
