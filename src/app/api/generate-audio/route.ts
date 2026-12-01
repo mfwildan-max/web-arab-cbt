@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 
 const INTERACTIONS_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
-const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
-const GEMINI_TIMEOUT_MS = 15_000;
-
-const GOOGLE_TTS_URL = "https://translate.google.com/translate_tts";
-const BROWSER_USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const GEMINI_TTS_MODELS = [
+  "gemini-3.8-flash-tts",
+  "gemini-3.8-flash-lite-tts",
+] as const;
+const GEMINI_ATTEMPT_TIMEOUT_MS = 30_000;
+const MAX_RETRIES_PER_MODEL = 2;
+const RETRY_DELAY_MS = 2_000;
+const SPEECH_STYLE =
+  "loud, crisp, studio-clear Modern Standard Arabic female teacher voice, steady educational pace, clear articulation of every word and harakat";
+const TARGET_PEAK_RATIO = 0.9;
 
 interface InteractionContentItem {
   type?: string;
@@ -24,6 +28,13 @@ interface InteractionStep {
 interface InteractionsResponse {
   steps?: InteractionStep[];
   outputs?: InteractionContentItem[];
+  error?: {
+    message?: string;
+  };
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function wrapPcmWithWavHeader(
@@ -54,55 +65,114 @@ function wrapPcmWithWavHeader(
   return Buffer.concat([header, pcmBuffer]);
 }
 
-function splitTextForTts(text: string, maxLen = 180): string[] {
-  const normalized = text.replace(/\s+/g, " ").trim();
-  if (!normalized) return [];
-  if (normalized.length <= maxLen) return [normalized];
-
-  const chunks: string[] = [];
-  let remaining = normalized;
-
-  while (remaining.length > maxLen) {
-    const slice = remaining.slice(0, maxLen + 1);
-    let splitIdx = -1;
-
-    // Utamakan pemotongan di tanda baca Arab/Latin
-    for (const sep of [".", "،", "؟", "!", "؛", ",", ";", ":"]) {
-      const idx = slice.lastIndexOf(sep);
-      if (idx >= Math.floor(maxLen * 0.4)) {
-        splitIdx = Math.max(splitIdx, idx + 1);
-      }
-    }
-
-    // Jika tidak ada tanda baca yang pas, potong di spasi terdekat
-    if (splitIdx === -1) {
-      const spaceIdx = slice.lastIndexOf(" ");
-      if (spaceIdx > 0) {
-        splitIdx = spaceIdx;
-      } else {
-        splitIdx = maxLen;
-      }
-    }
-
-    const piece = remaining.slice(0, splitIdx).trim();
-    if (piece) chunks.push(piece);
-    remaining = remaining.slice(splitIdx).trim();
+/**
+ * Menormalkan volume WAV 16-bit signed PCM secara merata hingga ~90% amplitudo puncak
+ * (dengan clamping aman -32768..32767) agar suara Istima' seragam keras dan jernih.
+ */
+function normalizeWavVolume(
+  wavBuffer: Buffer,
+  targetPeakRatio = TARGET_PEAK_RATIO
+): Buffer {
+  if (
+    wavBuffer.length < 46 ||
+    wavBuffer.subarray(0, 4).toString("ascii") !== "RIFF" ||
+    wavBuffer.subarray(8, 12).toString("ascii") !== "WAVE"
+  ) {
+    return wavBuffer;
   }
 
-  if (remaining) {
-    chunks.push(remaining);
+  let audioFormat = 1;
+  let bitsPerSample = 16;
+  let dataOffset = 44;
+  let dataSize = wavBuffer.length - 44;
+
+  // Pindai chunk RIFF agar akurat meskipun ada metadata chunk sebelum "data"
+  let offset = 12;
+  let foundData = false;
+  while (offset + 8 <= wavBuffer.length) {
+    const chunkId = wavBuffer.subarray(offset, offset + 4).toString("ascii");
+    const chunkSize = wavBuffer.readUInt32LE(offset + 4);
+    const chunkBodyOffset = offset + 8;
+
+    if (chunkId === "fmt " && chunkBodyOffset + 16 <= wavBuffer.length) {
+      audioFormat = wavBuffer.readUInt16LE(chunkBodyOffset);
+      bitsPerSample = wavBuffer.readUInt16LE(chunkBodyOffset + 14);
+    } else if (chunkId === "data") {
+      dataOffset = chunkBodyOffset;
+      dataSize = Math.min(chunkSize, wavBuffer.length - chunkBodyOffset);
+      foundData = true;
+      break;
+    }
+
+    const paddedSize = chunkSize + (chunkSize % 2);
+    if (paddedSize <= 0 && chunkSize === 0 && offset + 8 >= wavBuffer.length) {
+      break;
+    }
+    offset = chunkBodyOffset + paddedSize;
   }
 
-  return chunks;
+  if (!foundData) {
+    dataOffset = 44;
+    dataSize = wavBuffer.length - 44;
+  }
+
+  if (audioFormat !== 1 || bitsPerSample !== 16 || dataSize < 2) {
+    return wavBuffer;
+  }
+
+  const dataEnd = dataOffset + dataSize;
+  let maxPeak = 0;
+
+  for (let pos = dataOffset; pos + 1 < dataEnd; pos += 2) {
+    const absVal = Math.abs(wavBuffer.readInt16LE(pos));
+    if (absVal > maxPeak) {
+      maxPeak = absVal;
+    }
+  }
+
+  if (maxPeak === 0) {
+    return wavBuffer;
+  }
+
+  const targetPeak = 32767 * targetPeakRatio;
+  const gain = Math.min(20, targetPeak / maxPeak);
+
+  if (Math.abs(gain - 1) < 0.02) {
+    return wavBuffer;
+  }
+
+  const normalized = Buffer.from(wavBuffer);
+  for (let pos = dataOffset; pos + 1 < dataEnd; pos += 2) {
+    const sample = normalized.readInt16LE(pos);
+    const scaled = Math.round(sample * gain);
+    const clamped = Math.max(-32768, Math.min(32767, scaled));
+    normalized.writeInt16LE(clamped, pos);
+  }
+
+  return normalized;
 }
 
-async function tryGeminiTts(text: string, apiKey: string): Promise<Buffer | null> {
-  if (!apiKey || apiKey.includes("your-gemini-api-key")) {
-    return null;
-  }
+class GeminiTtsAttemptError extends Error {
+  readonly status: number | null;
+  readonly retryable: boolean;
 
+  constructor(message: string, status: number | null, retryable: boolean) {
+    super(message);
+    this.status = status;
+    this.retryable = retryable;
+  }
+}
+
+async function callGeminiTtsOnce(
+  text: string,
+  modelName: string,
+  apiKey: string
+): Promise<Buffer> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    GEMINI_ATTEMPT_TIMEOUT_MS
+  );
 
   try {
     const res = await fetch(INTERACTIONS_ENDPOINT, {
@@ -113,7 +183,7 @@ async function tryGeminiTts(text: string, apiKey: string): Promise<Buffer | null
       },
       signal: controller.signal,
       body: JSON.stringify({
-        model: GEMINI_TTS_MODEL,
+        model: modelName,
         input: [
           {
             type: "user_input",
@@ -124,8 +194,7 @@ async function tryGeminiTts(text: string, apiKey: string): Promise<Buffer | null
                 annotations: [
                   {
                     type: "speech_metadata",
-                    style:
-                      "clear, calm, educational Modern Standard Arabic teacher voice",
+                    style: SPEECH_STYLE,
                   },
                 ],
               },
@@ -140,7 +209,25 @@ async function tryGeminiTts(text: string, apiKey: string): Promise<Buffer | null
     });
 
     if (!res.ok) {
-      return null;
+      let detail = "";
+      try {
+        const errJson = (await res.json()) as {
+          error?: { message?: string };
+        };
+        detail = errJson?.error?.message ?? "";
+      } catch {
+        // Abaikan jika respons error bukan JSON
+      }
+
+      const retryable =
+        res.status === 503 || res.status === 429 || res.status >= 500;
+      throw new GeminiTtsAttemptError(
+        `Gemini TTS (${modelName}) merespons ${res.status}${
+          detail ? `: ${detail}` : ""
+        }.`,
+        res.status,
+        retryable
+      );
     }
 
     const data = (await res.json()) as InteractionsResponse;
@@ -153,12 +240,20 @@ async function tryGeminiTts(text: string, apiKey: string): Promise<Buffer | null
 
     const base64Audio = audioItem?.data;
     if (!base64Audio) {
-      return null;
+      throw new GeminiTtsAttemptError(
+        `Gemini TTS (${modelName}) tidak mengembalikan data audio.`,
+        502,
+        true
+      );
     }
 
     const decoded = Buffer.from(base64Audio, "base64");
     if (decoded.length === 0) {
-      return null;
+      throw new GeminiTtsAttemptError(
+        `Data audio Gemini TTS (${modelName}) kosong.`,
+        502,
+        true
+      );
     }
 
     const mime = (
@@ -166,59 +261,92 @@ async function tryGeminiTts(text: string, apiKey: string): Promise<Buffer | null
       audioItem?.mimeType ??
       ""
     ).toLowerCase();
-    const isRawPcm = mime.includes("pcm") || mime.includes("l16");
     const isRiffWav =
       decoded.length >= 4 &&
       decoded.subarray(0, 4).toString("ascii") === "RIFF";
+    const isRawPcm = mime.includes("pcm") || mime.includes("l16") || !isRiffWav;
 
-    return isRawPcm && !isRiffWav ? wrapPcmWithWavHeader(decoded) : decoded;
-  } catch {
-    return null;
+    const wavBuffer = isRawPcm && !isRiffWav
+      ? wrapPcmWithWavHeader(decoded)
+      : decoded;
+
+    return normalizeWavVolume(wavBuffer);
+  } catch (err) {
+    if (err instanceof GeminiTtsAttemptError) {
+      throw err;
+    }
+    const isTimeout = err instanceof Error && err.name === "AbortError";
+    const msg = isTimeout
+      ? `Timeout 30 detik saat memanggil Gemini TTS (${modelName}).`
+      : err instanceof Error
+      ? `Gangguan jaringan saat memanggil Gemini TTS (${modelName}): ${err.message}`
+      : `Gangguan jaringan saat memanggil Gemini TTS (${modelName}).`;
+    throw new GeminiTtsAttemptError(msg, null, true);
   } finally {
     clearTimeout(timeoutId);
   }
 }
 
-async function fetchGoogleTranslateTts(text: string): Promise<Buffer> {
-  const chunks = splitTextForTts(text, 180);
-  if (chunks.length === 0) {
-    throw new Error("Teks audio kosong.");
-  }
+async function generateStudioGeminiWav(
+  text: string,
+  apiKey: string
+): Promise<Buffer> {
+  let lastError: GeminiTtsAttemptError | null = null;
 
-  const buffers: Buffer[] = [];
+  for (const modelName of GEMINI_TTS_MODELS) {
+    for (let attempt = 0; attempt <= MAX_RETRIES_PER_MODEL; attempt += 1) {
+      try {
+        return await callGeminiTtsOnce(text, modelName, apiKey);
+      } catch (err) {
+        const attemptErr =
+          err instanceof GeminiTtsAttemptError
+            ? err
+            : new GeminiTtsAttemptError(
+                err instanceof Error ? err.message : "Gagal memanggil Gemini TTS.",
+                502,
+                true
+              );
+        lastError = attemptErr;
 
-  for (const chunk of chunks) {
-    const url = `${GOOGLE_TTS_URL}?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(
-      chunk
-    )}`;
-    const res = await fetch(url, {
-      method: "GET",
-      headers: {
-        "User-Agent": BROWSER_USER_AGENT,
-        Accept: "audio/mpeg, audio/*;q=0.9, */*;q=0.8",
-        Referer: "https://translate.google.com/",
-      },
-      signal: AbortSignal.timeout(15_000),
-    });
+        // Jika model tidak ditemukan (404), langsung coba model fallback berikutnya
+        if (attemptErr.status === 404) {
+          break;
+        }
 
-    if (!res.ok) {
-      throw new Error(`Google TTS fallback gagal (${res.status}).`);
+        // Jika bukan error sementara (mis. API key invalid 400/401/403), hentikan segera
+        if (!attemptErr.retryable) {
+          throw attemptErr;
+        }
+
+        if (attempt < MAX_RETRIES_PER_MODEL) {
+          await sleep(RETRY_DELAY_MS);
+        }
+      }
     }
-
-    const arrayBuf = await res.arrayBuffer();
-    if (arrayBuf.byteLength > 0) {
-      buffers.push(Buffer.from(arrayBuf));
-    }
   }
 
-  if (buffers.length === 0) {
-    throw new Error("Google TTS tidak mengembalikan data audio.");
-  }
-
-  return Buffer.concat(buffers);
+  throw (
+    lastError ??
+    new GeminiTtsAttemptError(
+      "Server Gemini TTS sedang sibuk. Silakan klik ulang untuk membuat audio studio.",
+      503,
+      true
+    )
+  );
 }
 
 export async function POST(request: Request) {
+  const apiKey = process.env.GEMINI_API_KEY ?? "";
+  if (!apiKey || apiKey.includes("your-gemini-api-key")) {
+    return NextResponse.json(
+      {
+        error:
+          "GEMINI_API_KEY belum dikonfigurasi di environment variables (.env.local atau Vercel).",
+      },
+      { status: 500 }
+    );
+  }
+
   let body: { text?: unknown };
   try {
     body = (await request.json()) as { text?: unknown };
@@ -237,35 +365,32 @@ export async function POST(request: Request) {
     );
   }
 
-  const apiKey = process.env.GEMINI_API_KEY ?? "";
-
-  // 1. Coba Gemini TTS terlebih dahulu (timeout 15 detik)
-  const geminiWav = await tryGeminiTts(text, apiKey);
-  if (geminiWav) {
-    return new NextResponse(new Uint8Array(geminiWav), {
+  try {
+    const wavBuffer = await generateStudioGeminiWav(text, apiKey);
+    return new NextResponse(new Uint8Array(wavBuffer), {
       status: 200,
       headers: {
         "Content-Type": "audio/wav",
         "Cache-Control": "no-store",
       },
     });
-  }
-
-  // 2. Fallback otomatis ke Google Translate TTS MP3
-  try {
-    const mp3Buffer = await fetchGoogleTranslateTts(text);
-    return new NextResponse(new Uint8Array(mp3Buffer), {
-      status: 200,
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "no-store",
-      },
-    });
   } catch (err) {
-    const message =
+    const status =
+      err instanceof GeminiTtsAttemptError && err.status
+        ? err.status === 401 || err.status === 403 || err.status === 400
+          ? err.status
+          : 503
+        : 503;
+    const detail =
       err instanceof Error
         ? err.message
-        : "Gagal menghasilkan audio Arab dari server TTS.";
-    return NextResponse.json({ error: message }, { status: 502 });
+        : "Server Gemini TTS sedang sibuk atau tidak merespons.";
+
+    return NextResponse.json(
+      {
+        error: `Gagal membuat audio studio Gemini TTS (Kore). ${detail} Silakan klik ulang beberapa saat lagi.`,
+      },
+      { status }
+    );
   }
 }

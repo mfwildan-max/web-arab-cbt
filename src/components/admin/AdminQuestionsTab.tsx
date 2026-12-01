@@ -31,6 +31,8 @@ export default function AdminQuestionsTab() {
   const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
   const [batchAudioProgress, setBatchAudioProgress] = useState("");
+  const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
+  const [failedAudioIds, setFailedAudioIds] = useState<string[]>([]);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -188,51 +190,124 @@ export default function AdminQuestionsTab() {
 
     setErrorMsg("");
     setStatusMsg("");
+    setFailedAudioIds([]);
     let successCount = 0;
+    const failedLabels: string[] = [];
+    const nextFailedIds: string[] = [];
 
     try {
       for (let i = 0; i < targets.length; i += 1) {
+        if (i > 0) {
+          // Jeda 1 detik antar soal untuk menghindari rate limit Gemini TTS
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+        }
+
         const q = targets[i];
+        const visibleIdx = filteredQuestions.findIndex(
+          (item) => item.id === q.id
+        );
+        const displayLabel =
+          visibleIdx >= 0
+            ? `Soal #${visibleIdx + 1}`
+            : `${babTitleMap[q.bab_id] ?? q.bab_id} (${i + 1})`;
+
         setBatchAudioProgress(`${progressLabel} ${i + 1}/${targets.length}...`);
 
         const script =
           q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
 
-        if (!script) continue;
-
-        const blob = await fetchArabicAudioBlob(script);
-        const publicUrl = await uploadAudioBlobToSupabase(blob, "ai-audio");
-
-        const { error } = await client
-          .from("cbt_questions")
-          .update({ audio_url: publicUrl })
-          .eq("id", q.id);
-
-        if (error) {
-          throw error;
+        if (!script) {
+          failedLabels.push(`${displayLabel} (teks kosong)`);
+          nextFailedIds.push(q.id);
+          continue;
         }
 
-        successCount += 1;
-        setQuestions((prev) =>
-          prev.map((item) =>
-            item.id === q.id ? { ...item, audio_url: publicUrl } : item
-          )
+        try {
+          const blob = await fetchArabicAudioBlob(script);
+          const publicUrl = await uploadAudioBlobToSupabase(blob, "ai-audio");
+
+          const { error } = await client
+            .from("cbt_questions")
+            .update({ audio_url: publicUrl })
+            .eq("id", q.id);
+
+          if (error) {
+            throw error;
+          }
+
+          successCount += 1;
+          setQuestions((prev) =>
+            prev.map((item) =>
+              item.id === q.id ? { ...item, audio_url: publicUrl } : item
+            )
+          );
+        } catch (itemErr) {
+          console.error(`Gagal memproses audio ${displayLabel}:`, itemErr);
+          failedLabels.push(displayLabel);
+          nextFailedIds.push(q.id);
+        }
+      }
+
+      setFailedAudioIds(nextFailedIds);
+
+      if (successCount > 0) {
+        setStatusMsg(
+          `Berhasil ${doneVerb} ${successCount} dari ${targets.length} file audio studio (Kore) untuk soal Istima'.`
         );
       }
 
-      setStatusMsg(
-        `Berhasil ${doneVerb} ${successCount} file audio untuk soal Istima'.`
+      if (failedLabels.length > 0) {
+        setErrorMsg(
+          `${failedLabels.length} soal gagal diproses (${failedLabels.join(
+            ", "
+          )}) karena server sedang sibuk. Silakan klik tombol "Buat Ulang Audio AI" khusus pada soal tersebut.`
+        );
+      }
+    } finally {
+      setBatchAudioProgress("");
+    }
+  };
+
+  const handleRegenerateSingleAudio = async (q: CBTQuestion) => {
+    const client = getSupabaseClient();
+    if (!client || regeneratingId || batchAudioProgress) return;
+
+    const script = q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
+    if (!script) {
+      setErrorMsg("Teks stimulus soal kosong, tidak dapat membuat audio AI.");
+      return;
+    }
+
+    setRegeneratingId(q.id);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const blob = await fetchArabicAudioBlob(script);
+      const publicUrl = await uploadAudioBlobToSupabase(blob, "ai-audio");
+
+      const { error } = await client
+        .from("cbt_questions")
+        .update({ audio_url: publicUrl })
+        .eq("id", q.id);
+
+      if (error) throw error;
+
+      setQuestions((prev) =>
+        prev.map((item) =>
+          item.id === q.id ? { ...item, audio_url: publicUrl } : item
+        )
       );
+      setFailedAudioIds((prev) => prev.filter((id) => id !== q.id));
+      setStatusMsg("Berhasil membuat ulang audio studio (Kore) untuk soal terpilih.");
     } catch (err) {
-      console.error("Gagal memproses batch audio Istima':", err);
       setErrorMsg(
-        `Gagal memproses audio Istima': ${formatSupabaseError(
+        `Gagal membuat ulang audio soal: ${formatSupabaseError(
           err,
-          "Terjadi kesalahan saat membuat/mengunggah audio."
+          "Server Gemini TTS sedang sibuk. Silakan coba klik Buat Ulang Audio AI lagi."
         )}`
       );
     } finally {
-      setBatchAudioProgress("");
+      setRegeneratingId(null);
     }
   };
 
@@ -258,8 +333,8 @@ export default function AdminQuestionsTab() {
 
     await runIstimaAudioBatch(
       istimaQuestions,
-      "Membuat ulang audio",
-      "membuat ulang"
+      "Memperbarui audio",
+      "memperbarui"
     );
   };
 
@@ -428,10 +503,17 @@ export default function AdminQuestionsTab() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredQuestions.map((q, idx) => (
+          {filteredQuestions.map((q, idx) => {
+            const isFailedAudio = failedAudioIds.includes(q.id);
+            const isRegeneratingThis = regeneratingId === q.id;
+            return (
             <article
               key={q.id}
-              className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 space-y-3 transition-all duration-200"
+              className={`bg-white/95 dark:bg-slate-900/90 border rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 space-y-3 transition-all duration-200 ${
+                isFailedAudio
+                  ? "border-red-300 dark:border-red-500/50 ring-1 ring-red-200/80 dark:ring-red-500/20"
+                  : "border-slate-200/80 dark:border-slate-800"
+              }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -451,16 +533,48 @@ export default function AdminQuestionsTab() {
                       Audio
                     </span>
                   )}
+                  {isFailedAudio && (
+                    <span className="inline-flex items-center rounded-full bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:text-red-300">
+                      Audio gagal — klik Buat Ulang
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {q.maharah === "istima" && (
+                    <button
+                      type="button"
+                      disabled={
+                        isRegeneratingThis ||
+                        Boolean(regeneratingId) ||
+                        Boolean(batchAudioProgress)
+                      }
+                      onClick={() => void handleRegenerateSingleAudio(q)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-[44px] sm:min-h-[48px] text-xs font-semibold transition-colors disabled:opacity-50 ${
+                        isFailedAudio
+                          ? "border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/20 hover:bg-amber-100 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-200"
+                          : "border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 text-purple-800 dark:text-purple-200"
+                      }`}
+                    >
+                      {isRegeneratingThis ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Volume2 className="h-4 w-4" />
+                      )}
+                      <span>
+                        {isRegeneratingThis
+                          ? "Membuat Audio..."
+                          : "Buat Ulang Audio AI"}
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
                       setEditingQuestion(q);
                       setFormOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 min-h-[48px] text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 min-h-[44px] sm:min-h-[48px] text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
                   >
                     <Edit3 className="h-4 w-4" />
                     <span>Edit</span>
@@ -469,7 +583,7 @@ export default function AdminQuestionsTab() {
                     type="button"
                     disabled={deletingId === q.id}
                     onClick={() => void handleDelete(q.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50/70 dark:bg-red-500/15 hover:bg-red-100 dark:hover:bg-red-500/25 px-3 min-h-[48px] text-xs font-semibold text-red-700 dark:text-red-300 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50/70 dark:bg-red-500/15 hover:bg-red-100 dark:hover:bg-red-500/25 px-3 min-h-[44px] sm:min-h-[48px] text-xs font-semibold text-red-700 dark:text-red-300 transition-colors"
                   >
                     {deletingId === q.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -540,7 +654,8 @@ export default function AdminQuestionsTab() {
                 })}
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 

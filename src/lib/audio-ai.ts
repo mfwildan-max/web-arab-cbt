@@ -22,7 +22,7 @@ export async function fetchArabicAudioBlob(
   const res = await fetch("/api/generate-audio", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    signal: signal ?? AbortSignal.timeout(40_000),
+    signal: signal ?? AbortSignal.timeout(100_000),
     body: JSON.stringify({ text: cleanText }),
   });
 
