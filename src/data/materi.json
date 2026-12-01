@@ -1,0 +1,840 @@
+{
+  "platform": {
+    "nama": "Al-Quds Arabic Learning & CBT",
+    "deskripsi": "Platform Materi Bahasa Arab 4 Bab (Mufrodat, Al-Kalam, Qawa'id, Qira'ah) dan Latihan CBT Pilihan Ganda Berwaktu"
+  },
+  "bab": [
+    {
+      "id": "bab-1",
+      "nomor": 1,
+      "judul": "Peralatan Sekolah",
+      "judul_arab": "أَدَوَاتٌ مَدْرَسِيَّةٌ",
+      "deskripsi": "Mufrodat peralatan sekolah, Qira'ah tentang Umar di Ma'had Al-Quds, serta latihan CBT pilihan ganda dengan variasi cerita baru.",
+      "status": "tersedia",
+      "mufrodat": [
+        { "id": 1, "arab": "كِتَابٌ", "arti": "Buku" },
+        { "id": 2, "arab": "كُرَّاسَةٌ", "arti": "Buku tulis" },
+        { "id": 3, "arab": "قَلَمٌ", "arti": "Pulpen / Pena" },
+        { "id": 4, "arab": "قَلَمُ رَصَاصٍ", "arti": "Pensil" },
+        { "id": 5, "arab": "مِبْرَاةٌ", "arti": "Rautan pensil" },
+        { "id": 6, "arab": "مِمْحَاةٌ", "arti": "Penghapus" },
+        { "id": 7, "arab": "مِسْطَرَةٌ", "arti": "Penggaris" },
+        { "id": 8, "arab": "مِقْلَمَةٌ", "arti": "Tempat pensil / Kotak pensil" },
+        { "id": 9, "arab": "لَاصِقٌ", "arti": "Selotip / Perekat" },
+        { "id": 10, "arab": "مِقَصٌّ", "arti": "Gunting" },
+        { "id": 11, "arab": "قَلَمُ تَحْدِيدٍ", "arti": "Spidol penanda / Stabilo" },
+        { "id": 12, "arab": "طَامِسٌ", "arti": "Tipe-X / Cairan koreksi" }
+      ],
+      "kalam": null,
+      "qawaid": null,
+      "qiraah": {
+        "judul_arab": "أَدَوَاتٌ مَدْرَسِيَّةٌ",
+        "paragraf_arab": [
+          "عُمَرُ طَالِبٌ جَدِيدٌ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ.",
+          "ذَهَبَ عُمَرُ إِلَى الْمَكْتَبَةِ لِشِرَاءِ أَدَوَاتٍ مَدْرَسِيَّةٍ.",
+          "اِشْتَرَى عُمَرُ مِنَ الْمَكْتَبَةِ كِتَابًا وَكُرَّاسَةً وَقَلَمًا وَقَلَمَ رَصَاصٍ وَمِبْرَاةً وَمِمْحَاةً وَمِسْطَرَةً وَمِقْلَمَةً وَلَاصِقًا وَمِقَصًّا وَقَلَمَ تَحْدِيدٍ وَطَامِسًا.",
+          "رَجَعَ عُمَرُ إِلَى بَيْتِهِ مَسْرُورًا."
+        ],
+        "terjemahan": [
+          "1. Umar adalah seorang santri (siswa) baru di Ma'had Al-Quds untuk belajar Al-Qur'an dan Bahasa Arab.",
+          "2. Umar pergi ke toko buku untuk membeli peralatan sekolah.",
+          "3. Umar membeli dari toko buku: sebuah buku, buku tulis, pulpen, pensil, rautan pensil, penghapus, penggaris, tempat pensil, selotip, gunting, spidol penanda (stabilo), dan tipe-X.",
+          "4. Umar pulang ke rumahnya dengan gembira."
+        ]
+      },
+      "cbt": {
+        "durasi_menit": 15,
+        "soal": [
+          {
+            "id": "b1-s1",
+            "bab_id": "bab-1",
+            "maharah": "qiroah",
+            "instruksi": "Bacalah cerita singkat tentang Zaid berikut, lalu jawab pertanyaannya.",
+            "pertanyaan_arab": "«ذَهَبَ زَيْدٌ إِلَى الْمَكْتَبَةِ قَبْلَ الدِّرَاسَةِ، فَاشْتَرَى كُرَّاسَةً وَمِسْطَرَةً وَمِقْلَمَةً جَدِيدَةً.»\nمَاذَا اشْتَرَى زَيْدٌ مِنَ الْمَكْتَبَةِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "كِتَابًا وَمِقَصًّا وَلَاصِقًا",
+            "opsi_b": "كُرَّاسَةً وَمِسْطَرَةً وَمِقْلَمَةً",
+            "opsi_c": "قَلَمَ رَصَاصٍ وَمِبْرَاةً وَطَامِسًا",
+            "opsi_d": "قَلَمَ تَحْدِيدٍ وَمِمْحَاةً وَكِتَابًا",
+            "jawaban_benar": "B",
+            "pembahasan": "Dalam cerita, Zaid membeli buku tulis (كُرَّاسَةً), penggaris (مِسْطَرَةً), dan tempat pensil (مِقْلَمَةً)."
+          },
+          {
+            "id": "b1-s2",
+            "bab_id": "bab-1",
+            "maharah": "qiroah",
+            "instruksi": "Pahami situasi Fatimah berikut, lalu pilih benda yang ia butuhkan.",
+            "pertanyaan_arab": "اِنْكَسَرَ قَلَمُ رَصَاصِ فَاطِمَةَ أَثْنَاءَ الْكِتَابَةِ. مَاذَا تَحْتَاجُ فَاطِمَةُ لِتَبْرِيَتِهِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "مِقَصٌّ",
+            "opsi_b": "لَاصِقٌ",
+            "opsi_c": "مِبْرَاةٌ",
+            "opsi_d": "طَامِسٌ",
+            "jawaban_benar": "C",
+            "pembahasan": "Untuk meraut pensil (قَلَمُ رَصَاصٍ) yang patah, dibutuhkan rautan pensil (مِبْرَاةٌ)."
+          },
+          {
+            "id": "b1-s3",
+            "bab_id": "bab-1",
+            "maharah": "qiroah",
+            "instruksi": "Pilihlah fungsi yang tepat untuk benda yang disebutkan pada kalimat berikut.",
+            "pertanyaan_arab": "أَخْطَأَ سَلْمَانُ فِي الْكِتَابَةِ بِالْقَلَمِ (الْحِبْرِ)، فَيَسْتَعْمِلُ ........... لِتَصْحِيحِ الْخَطَأِ.",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "طَامِسًا",
+            "opsi_b": "مِسْطَرَةً",
+            "opsi_c": "مِقَصًّا",
+            "opsi_d": "كِتَابًا",
+            "jawaban_benar": "A",
+            "pembahasan": "Untuk mengoreksi kesalahan tulisan pulpen tinta, digunakan tipe-X / cairan koreksi (طَامِسٌ)."
+          },
+          {
+            "id": "b1-s4",
+            "bab_id": "bab-1",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah kata yang tepat untuk melengkapi kalimat tentang Aisyah berikut.",
+            "pertanyaan_arab": "تَضَعُ عَائِشَةُ الْقَلَمَ وَالْمِمْحَاةَ وَالْمِبْرَاةَ دَاخِلَ ...........",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "الْمِقَصِّ",
+            "opsi_b": "الْمِقْلَمَةِ",
+            "opsi_c": "اللَّاصِقِ",
+            "opsi_d": "الطَّامِسِ",
+            "jawaban_benar": "B",
+            "pembahasan": "Pulpen, penghapus, dan rautan disimpan di dalam tempat pensil (الْمِقْلَمَةِ)."
+          },
+          {
+            "id": "b1-s5",
+            "bab_id": "bab-1",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah susunan kalimat yang BENAR sesuai kaidah هَذَا dan هَذِهِ.",
+            "pertanyaan_arab": "أَيُّ جُمْلَةٍ صَحِيحَةٌ فِي اسْتِعْمَالِ (هَذَا / هَذِهِ)؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "هَذَا مِسْطَرَةٌ وَ هَذِهِ لَاصِقٌ",
+            "opsi_b": "هَذِهِ قَلَمُ تَحْدِيدٍ وَ هَذَا مِمْحَاةٌ",
+            "opsi_c": "هَذَا مِقَصٌّ وَ هَذِهِ كُرَّاسَةٌ",
+            "opsi_d": "هَذِهِ كِتَابٌ وَ هَذَا مِبْرَاةٌ",
+            "jawaban_benar": "C",
+            "pembahasan": "مِقَصٌّ adalah mudzakkar (pakai هَذَا) dan كُرَّاسَةٌ adalah mu'annats (pakai هَذِهِ)."
+          },
+          {
+            "id": "b1-s6",
+            "bab_id": "bab-1",
+            "maharah": "kitabah",
+            "instruksi": "Susunlah potongan kejadian berikut menjadi urutan cerita yang logis tentang Bilal.",
+            "pertanyaan_arab": "(١) رَجَعَ بِلَالٌ إِلَى السَّكَنِ مَسْرُورًا\n(٢) اِشْتَرَى بِلَالٌ قَلَمَ تَحْدِيدٍ وَلَاصِقًا\n(٣) ذَهَبَ بِلَالٌ إِلَى الْمَكْتَبَةِ بَعْدَ الظُّهْرِ\nأَيُّ تَرْتِيبٍ صَحِيحٌ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "٣ – ٢ – ١",
+            "opsi_b": "٢ – ٣ – ١",
+            "opsi_c": "١ – ٣ – ٢",
+            "opsi_d": "٣ – ١ – ٢",
+            "jawaban_benar": "A",
+            "pembahasan": "Urutan logis: (3) Pergi ke toko buku -> (2) Membeli stabilo dan selotip -> (1) Pulang ke asrama dengan gembira."
+          },
+          {
+            "id": "b1-s7",
+            "bab_id": "bab-1",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio (atau baca kosakata yang diucapkan) lalu pilih gambar/arti yang sesuai.",
+            "pertanyaan_arab": "اِخْتَرِ الْمَعْنَى الصَّحِيحَ لِكَلِمَةِ «لَاصِقٌ»:",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Gunting",
+            "opsi_b": "Penggaris",
+            "opsi_c": "Selotip / Perekat",
+            "opsi_d": "Penghapus",
+            "jawaban_benar": "C",
+            "pembahasan": "لَاصِقٌ artinya selotip / perekat."
+          },
+          {
+            "id": "b1-s8",
+            "bab_id": "bab-1",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio kalimat berikut (atau baca teks), lalu tentukan alat yang diminta guru.",
+            "pertanyaan_arab": "قَالَ الْمُدَرِّسُ: «حَدِّدِ الْكَلِمَةَ الْمُهِمَّةَ بِقَلَمِ تَحْدِيدٍ!»\nمَا الْأَدَاةُ الَّتِي طَلَبَهَا الْمُدَرِّسُ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Spidol penanda / Stabilo",
+            "opsi_b": "Pensil",
+            "opsi_c": "Rautan pensil",
+            "opsi_d": "Buku tulis",
+            "jawaban_benar": "A",
+            "pembahasan": "قَلَمُ تَحْدِيدٍ artinya spidol penanda / stabilo untuk menandai kata penting."
+          },
+          {
+            "id": "b1-s9",
+            "bab_id": "bab-1",
+            "maharah": "kalam",
+            "instruksi": "Pilihlah jawaban lisan yang tepat saat temanmu bertanya di toko buku.",
+            "pertanyaan_arab": "حَسَنٌ: لِمَاذَا تَشْتَرِي مِقَصًّا يَا يُوسُفُ؟\nيُوسُفُ: ...................",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "لِأَقُصَّ الْوَرَقَ",
+            "opsi_b": "لِأَمْسَحَ الْقَلَمَ",
+            "opsi_c": "لِأَقْرَأَ الْكِتَابَ",
+            "opsi_d": "لِأَذْهَبَ إِلَى الْبَيْتِ",
+            "jawaban_benar": "A",
+            "pembahasan": "Gunting (مِقَصٌّ) dibeli untuk memotong kertas (لِأَقُصَّ الْوَرَقَ)."
+          },
+          {
+            "id": "b1-s10",
+            "bab_id": "bab-1",
+            "maharah": "kalam",
+            "instruksi": "Pilihlah ungkapan yang tepat untuk meminjam penghapus kepada teman sebangku.",
+            "pertanyaan_arab": "تُرِيدُ أَنْ تَسْتَعِيرَ «مِمْحَاةً» مِنْ زَمِيلِكَ، مَاذَا تَقُولُ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَيْنَ الْمَكْتَبَةُ؟",
+            "opsi_b": "هَلْ عِنْدَكَ مِمْحَاةٌ؟",
+            "opsi_c": "هَذَا طَامِسٌ جَدِيدٌ",
+            "opsi_d": "أَنَا طَالِبٌ جَدِيدٌ",
+            "jawaban_benar": "B",
+            "pembahasan": "هَلْ عِنْدَكَ مِمْحَاةٌ؟ (Apakah kamu punya penghapus?) adalah ungkapan percakapan yang tepat."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bab-2",
+      "nomor": 2,
+      "judul": "Di Dalam Kelas",
+      "judul_arab": "فِي الْفَصْلِ",
+      "deskripsi": "Mufrodat peralatan kelas, Qawa'id Isim Isyarah (ذَلِكَ وَتِلْكَ), Qira'ah, serta latihan CBT pilihan ganda.",
+      "status": "tersedia",
+      "mufrodat": [
+        { "id": 1, "arab": "كُرْسِيٌّ", "arti": "Kursi" },
+        { "id": 2, "arab": "مَكْتَبٌ", "arti": "Meja" },
+        { "id": 3, "arab": "سَبُّورَةٌ", "arti": "Papan tulis" },
+        { "id": 4, "arab": "قَلَمُ سَبُّورَةٍ", "arti": "Spidol papan tulis" },
+        { "id": 5, "arab": "مِرْوَحَةٌ", "arti": "Kipas angin" },
+        { "id": 6, "arab": "مِلَفٌّ", "arti": "Map / Berkas" },
+        { "id": 7, "arab": "دَبُّوسٌ", "arti": "Pin / Jarum pentul" },
+        { "id": 8, "arab": "دَبَّاسَةٌ", "arti": "Stepler / Steples" },
+        { "id": 9, "arab": "تِلْفَازٌ", "arti": "Televisi" },
+        { "id": 10, "arab": "غِرَاءٌ", "arti": "Lem" },
+        { "id": 11, "arab": "مِمْسَحَةٌ", "arti": "Penghapus papan tulis" },
+        { "id": 12, "arab": "وَرَقَةٌ", "arti": "Kertas" }
+      ],
+      "kalam": null,
+      "qawaid": {
+        "judul_arab": "اِسْمُ الْإِشَارَةِ : ذَلِكَ وَتِلْكَ",
+        "judul_id": "Kata Tunjuk Jauh (Isim Isyarah): Dzalika & Tilka",
+        "penjelasan": "ذَلِكَ (itu) adalah kata tunjuk jarak jauh untuk benda mudzakkar (laki-laki / tanpa ta' marbuthah), sedangkan تِلْكَ (itu) adalah kata tunjuk jarak jauh untuk benda mu'annats (perempuan / ber-ta' marbuthah).",
+        "aturan": [
+          {
+            "judul": "ذَلِكَ (Mudzakkar / Laki-laki — Jarak Jauh)",
+            "contoh_arab": "ذَلِكَ اِسْمُ الْإِشَارَةِ لِلْمُذَكَّرِ وَيَدُلُّ عَلَى الْبَعِيدِ، مِثْلُ : كُرْسِيٌّ وَمَكْتَبٌ وَقَلَمُ سَبُّورَةٍ وَغِرَاءٌ وَمِلَفٌّ وَدَبُّوسٌ وَتِلْفَازٌ."
+          },
+          {
+            "judul": "تِلْكَ (Mu'annats / Perempuan — Jarak Jauh)",
+            "contoh_arab": "تِلْكَ اِسْمُ الْإِشَارَةِ لِلْمُؤَنَّثِ وَيَدُلُّ عَلَى الْبَعِيدِ، مِثْلُ : سَبُّورَةٌ وَمِرْوَحَةٌ وَدَبَّاسَةٌ وَمِمْسَحَةٌ وَوَرَقَةٌ."
+          }
+        ]
+      },
+      "qiraah": {
+        "judul_arab": "فِي الْفَصْلِ",
+        "paragraf_arab": [
+          "وَصَلَ عُمَرُ إِلَى الْمَعْهَدِ مُبَكِّرًا، ثُمَّ اتَّجَهَ إِلَى الْفَصْلِ.",
+          "وَجَدَ فِي الْفَصْلِ كَرَاسِيًا وَمَكْتَبًا وَسَبُّورَةً وَقَلَمَ سَبُّورَةٍ وَتِلْفَازًا، وَوَجَدَ عَلَى السَّقْفِ مِرْوَحَةً، وَعَلَى الْمَكْتَبِ مِلَفًّا وَغِرَاءً وَدَبُّوسًا وَدَبَّاسَةً وَمِمْسَحَةً وَوَرَقَةً.",
+          "جَلَسَ عُمَرُ عَلَى الْكُرْسِيِّ الْأَمَامِيِّ وَاسْتَمَعَ إِلَى الْمُدَرِّسِ وَاهْتَمَّ بِالدُّرُوسِ اِهْتِمَامًا كَبِيرًا."
+        ],
+        "terjemahan": [
+          "1. Umar tiba di ma'had lebih awal (pagi-pagi), kemudian ia menuju ke kelas.",
+          "2. Ia mendapati di dalam kelas ada kursi-kursi, meja, papan tulis, spidol papan tulis, dan televisi; ia juga mendapati di langit-langit ada kipas angin, serta di atas meja ada map (berkas), lem, pin (jarum pentul), stepler, penghapus papan tulis, dan kertas.",
+          "3. Umar duduk di kursi paling depan, mendengarkan guru, dan memperhatikan pelajaran dengan perhatian yang besar (sungguh-sungguh)."
+        ]
+      },
+      "cbt": {
+        "durasi_menit": 15,
+        "soal": [
+          {
+            "id": "b2-s1",
+            "bab_id": "bab-2",
+            "maharah": "qiroah",
+            "instruksi": "Bacalah teks singkat tentang Maryam di ruang kelas berikut, lalu jawab pertanyaannya.",
+            "pertanyaan_arab": "«نَظَّفَتْ مَرْيَمُ السَّبُّورَةَ بِالْمِمْسَحَةِ قَبْلَ دُخُولِ الْمُدَرِّسِ، ثُمَّ وَضَعَتْ قَلَمَ السَّبُّورَةِ عَلَى الْمَكْتَبِ.»\nبِمَاذَا نَظَّفَتْ مَرْيَمُ السَّبُّورَةَ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "بِالْمِرْوَحَةِ",
+            "opsi_b": "بِالْمِمْسَحَةِ",
+            "opsi_c": "بِالدَّبَّاسَةِ",
+            "opsi_d": "بِالْغِرَاءِ",
+            "jawaban_benar": "B",
+            "pembahasan": "Maryam membersihkan papan tulis menggunakan penghapus papan tulis (بِالْمِمْسَحَةِ)."
+          },
+          {
+            "id": "b2-s2",
+            "bab_id": "bab-2",
+            "maharah": "qiroah",
+            "instruksi": "Pahami situasi kelas berikut, lalu pilih benda yang paling tepat.",
+            "pertanyaan_arab": "الْجَوُّ حَارٌّ جِدًّا فِي الْفَصْلِ، فَشَغَّلَ الطَّالِبُ ........... عَلَى السَّقْفِ.",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "التِّلْفَازَ",
+            "opsi_b": "الْمِلَفَّ",
+            "opsi_c": "الْمِرْوَحَةَ",
+            "opsi_d": "الْوَرَقَةَ",
+            "jawaban_benar": "C",
+            "pembahasan": "Saat udara panas di kelas, siswa menyalakan kipas angin (الْمِرْوَحَةَ) di langit-langit."
+          },
+          {
+            "id": "b2-s3",
+            "bab_id": "bab-2",
+            "maharah": "qiroah",
+            "instruksi": "Guru ingin menyatukan beberapa lembar kertas tugas. Alat apa yang dibutuhkan?",
+            "pertanyaan_arab": "أَرَادَ الْمُدَرِّسُ جَمْعَ أَوْرَاقِ الِامْتِحَانِ مَعًا، فَيَحْتَاجُ إِلَى ...........",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "دَبَّاسَةٍ",
+            "opsi_b": "كُرْسِيٍّ",
+            "opsi_c": "تِلْفَازٍ",
+            "opsi_d": "سَبُّورَةٍ",
+            "jawaban_benar": "A",
+            "pembahasan": "Untuk menyatukan lembaran kertas digunakan stepler (دَبَّاسَةٌ)."
+          },
+          {
+            "id": "b2-s4",
+            "bab_id": "bab-2",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah pasangan Isim Isyarah (ذَلِكَ / تِلْكَ) yang BENAR untuk semua kata berikut.",
+            "pertanyaan_arab": "أَيُّ مَجْمُوعَةٍ تَسْتَعْمِلُ «ذَلِكَ» اسْتِعْمَالًا صَحِيحًا؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "ذَلِكَ مِلَفٌّ، ذَلِكَ غِرَاءٌ، ذَلِكَ تِلْفَازٌ",
+            "opsi_b": "ذَلِكَ سَبُّورَةٌ، ذَلِكَ مَكْتَبٌ، ذَلِكَ كُرْسِيٌّ",
+            "opsi_c": "ذَلِكَ دَبُّوسٌ، ذَلِكَ وَرَقَةٌ، ذَلِكَ مِلَفٌّ",
+            "opsi_d": "ذَلِكَ مِرْوَحَةٌ، ذَلِكَ دَبَّاسَةٌ، ذَلِكَ مِمْسَحَةٌ",
+            "jawaban_benar": "A",
+            "pembahasan": "مِلَفٌّ (map), غِرَاءٌ (lem), dan تِلْفَازٌ (TV) semuanya mudzakkar, sehingga tepat menggunakan ذَلِكَ."
+          },
+          {
+            "id": "b2-s5",
+            "bab_id": "bab-2",
+            "maharah": "kitabah",
+            "instruksi": "Lengkapilah kalimat berikut dengan Isim Isyarah yang tepat.",
+            "pertanyaan_arab": "........... وَرَقَةٌ بَيْضَاءُ وَ ........... قَلَمُ سَبُّورَةٍ أَسْوَدُ.",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "ذَلِكَ – تِلْكَ",
+            "opsi_b": "تِلْكَ – ذَلِكَ",
+            "opsi_c": "ذَلِكَ – ذَلِكَ",
+            "opsi_d": "تِلْكَ – تِلْكَ",
+            "jawaban_benar": "B",
+            "pembahasan": "وَرَقَةٌ mu'annats (تِلْكَ) dan قَلَمُ سَبُّورَةٍ mudzakkar (ذَلِكَ)."
+          },
+          {
+            "id": "b2-s6",
+            "bab_id": "bab-2",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah susunan kalimat yang BENAR dari kata acak: (وَرَقَةٌ – تِلْكَ – وَ – غِرَاءٌ – ذَلِكَ) dimulai dari تِلْكَ.",
+            "pertanyaan_arab": "مَا التَّرْتِيبُ الصَّحِيحُ لِهَذِهِ الْكَلِمَاتِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "تِلْكَ غِرَاءٌ وَ ذَلِكَ وَرَقَةٌ",
+            "opsi_b": "تِلْكَ وَرَقَةٌ وَ ذَلِكَ غِرَاءٌ",
+            "opsi_c": "ذَلِكَ وَرَقَةٌ وَ تِلْكَ غِرَاءٌ",
+            "opsi_d": "تِلْكَ وَ ذَلِكَ وَرَقَةٌ غِرَاءٌ",
+            "jawaban_benar": "B",
+            "pembahasan": "تِلْكَ berpasangan dengan وَرَقَةٌ (mu'annats) dan ذَلِكَ berpasangan dengan غِرَاءٌ (mudzakkar)."
+          },
+          {
+            "id": "b2-s7",
+            "bab_id": "bab-2",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio mufrodat (atau baca kata berikut), lalu pilih arti yang tepat.",
+            "pertanyaan_arab": "مَا مَعْنَى كَلِمَةِ «دَبُّوسٌ»؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Stepler",
+            "opsi_b": "Pin / Jarum pentul",
+            "opsi_c": "Lem",
+            "opsi_d": "Map / Berkas",
+            "jawaban_benar": "B",
+            "pembahasan": "دَبُّوسٌ artinya pin / jarum pentul (sedangkan stepler adalah دَبَّاسَةٌ)."
+          },
+          {
+            "id": "b2-s8",
+            "bab_id": "bab-2",
+            "maharah": "istima",
+            "instruksi": "Dengarkan pengumuman guru berikut, lalu pilih tindakan yang harus dilakukan santri.",
+            "pertanyaan_arab": "قَالَ الْمُدَرِّسُ: «ضَعُوا الْأَوْرَاقَ فِي الْمِلَفِّ وَاجْلِسُوا عَلَى الْكَرَاسِيِّ!»\nأَيْنَ يَضَعُ الطُّلَّابُ الْأَوْرَاقَ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "عَلَى السَّقْفِ",
+            "opsi_b": "فِي الْمِلَفِّ",
+            "opsi_c": "عَلَى السَّبُّورَةِ",
+            "opsi_d": "تَحْتَ التِّلْفَازِ",
+            "jawaban_benar": "B",
+            "pembahasan": "Guru meminta kertas-kertas dimasukkan ke dalam map/berkas (فِي الْمِلَفِّ)."
+          },
+          {
+            "id": "b2-s9",
+            "bab_id": "kalam",
+            "maharah": "kalam",
+            "instruksi": "Pilihlah jawaban lisan yang tepat saat temanmu menunjuk televisi di pojok kelas.",
+            "pertanyaan_arab": "خَالِدٌ: مَا ذَلِكَ فِي زَاوِيَةِ الْفَصْلِ؟\nعُمَرُ: ...................",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "ذَلِكَ تِلْفَازٌ",
+            "opsi_b": "تِلْكَ تِلْفَازٌ",
+            "opsi_c": "ذَلِكَ سَبُّورَةٌ",
+            "opsi_d": "تِلْكَ مَكْتَبٌ",
+            "jawaban_benar": "A",
+            "pembahasan": "تِلْفَازٌ adalah mudzakkar, maka jawaban lisan yang benar adalah ذَلِكَ تِلْفَازٌ."
+          },
+          {
+            "id": "b2-s10",
+            "bab_id": "bab-2",
+            "maharah": "kalam",
+            "instruksi": "Pilihlah kalimat yang tepat jika kamu ingin bertanya letak penghapus papan tulis kepada teman.",
+            "pertanyaan_arab": "تَبْحَثُ عَنْ «مِمْسَحَةٍ» فِي الْفَصْلِ، مَاذَا تَسْأَلُ صَدِيقَكَ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَيْنَ الْمِمْسَحَةُ؟",
+            "opsi_b": "أَيْنَ الْمِرْوَحَةُ؟",
+            "opsi_c": "هَلْ ذَلِكَ دَبُّوسٌ؟",
+            "opsi_d": "عَلَى الْمَكْتَبِ غِرَاءٌ",
+            "jawaban_benar": "A",
+            "pembahasan": "أَيْنَ الْمِمْسَحَةُ؟ artinya 'Di mana penghapus papan tulis?'"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bab-3",
+      "nomor": 3,
+      "judul": "Perkenalan",
+      "judul_arab": "تَعَارُفٌ",
+      "deskripsi": "Mufrodat lingkungan ma'had, Al-Kalam (percakapan perkenalan), Qira'ah, Qawa'id Isim Dhamir (أَنَا وَأَنْتَ وَأَنْتِ), dan latihan CBT.",
+      "status": "tersedia",
+      "mufrodat": [
+        { "id": 1, "arab": "طَالِبَةٌ", "arti": "Siswi / Santriwati" },
+        { "id": 2, "arab": "طَالِبٌ", "arti": "Siswa / Santri" },
+        { "id": 3, "arab": "فَصْلٌ", "arti": "Kelas" },
+        { "id": 4, "arab": "حَقِيبَةٌ", "arti": "Tas" },
+        { "id": 5, "arab": "سَيَّارَةٌ", "arti": "Mobil" },
+        { "id": 6, "arab": "الْقُرْآنُ", "arti": "Al-Qur'an" },
+        { "id": 7, "arab": "دَرَّاجَةٌ نَارِيَّةٌ", "arti": "Sepeda motor" },
+        { "id": 8, "arab": "حَافِلَةٌ", "arti": "Bus" },
+        { "id": 9, "arab": "جَرَسٌ", "arti": "Bel / Lonceng" },
+        { "id": 10, "arab": "كُرْسِيٌّ", "arti": "Kursi" },
+        { "id": 11, "arab": "مَعْهَدٌ", "arti": "Ma'had / Pesantren" },
+        { "id": 12, "arab": "ظَهْرٌ", "arti": "Punggung" }
+      ],
+      "kalam": {
+        "judul_arab": "الْحِوَارُ — تَعَارُفٌ",
+        "dialog": [
+          { "pembicara": "عُمَرُ", "arab": "السَّلَامُ عَلَيْكُمْ", "arti": "Assalamu'alaikum." },
+          { "pembicara": "خَالِدٌ", "arab": "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ", "arti": "Wa'alaikumussalam warahmatullah." },
+          { "pembicara": "عُمَرُ", "arab": "كَيْفَ حَالُكَ؟", "arti": "Bagaimana kabarmu?" },
+          { "pembicara": "خَالِدٌ", "arab": "الْحَمْدُ لِلَّهِ، أَنَا بِخَيْرٍ. وَأَنْتَ كَيْفَ حَالُكَ؟", "arti": "Alhamdulillah, aku baik-baik saja. Dan kamu, bagaimana kabarmu?" },
+          { "pembicara": "عُمَرُ", "arab": "بِخَيْرٍ وَالْحَمْدُ لِلَّهِ", "arti": "Baik, alhamdulillah." },
+          { "pembicara": "عُمَرُ", "arab": "مَا اسْمُكَ؟", "arti": "Siapa namamu?" },
+          { "pembicara": "خَالِدٌ", "arab": "اِسْمِي خَالِدٌ، وَأَنْتَ مَا اسْمُكَ؟", "arti": "Namaku Khalid, dan kamu siapa namamu?" },
+          { "pembicara": "عُمَرُ", "arab": "اِسْمِي عُمَرُ، أَهْلًا وَسَهْلًا", "arti": "Namaku Umar, selamat datang." },
+          { "pembicara": "خَالِدٌ", "arab": "أَهْلًا بِكَ", "arti": "Selamat datang juga." }
+        ]
+      },
+      "qawaid": {
+        "judul_arab": "اِسْمُ الضَّمِيرِ : أَنَا وَأَنْتَ وَأَنْتِ",
+        "judul_id": "Kata Ganti Orang Pertama & Kedua: Ana, Anta, Anti",
+        "penjelasan": "أَنَا (Saya) adalah kata ganti orang pertama (mutakallim) untuk laki-laki maupun perempuan; أَنْتَ (Kamu laki-laki) untuk orang kedua mudzakkar (mukhathab); dan أَنْتِ (Kamu perempuan) untuk orang kedua mu'annats (mukhathabah).",
+        "aturan": [
+          { "judul": "أَنَا (Saya — Mutakallim Laki-laki & Perempuan)", "contoh_arab": "أَنَا اِسْمُ الضَّمِيرِ لِلْمُتَكَلِّمِ الْمُذَكَّرِ وَالْمُؤَنَّثِ، مِثْلُ : أَنَا عُمَرُ وَأَنَا عَائِشَةُ." },
+          { "judul": "أَنْتَ (Kamu Laki-laki — Mukhathab Mudzakkar)", "contoh_arab": "أَنْتَ اِسْمُ الضَّمِيرِ لِلْمُخَاطَبِ الْمُذَكَّرِ، مِثْلُ : أَنْتَ خَالِدٌ." },
+          { "judul": "أَنْتِ (Kamu Perempuan — Mukhathabah Mu'annats)", "contoh_arab": "أَنْتِ اِسْمُ الضَّمِيرِ لِلْمُخَاطَبِ الْمُؤَنَّثِ، مِثْلُ : أَنْتِ خَدِيجَةُ." }
+        ]
+      },
+      "qiraah": {
+        "judul_arab": "تَعَارُفٌ",
+        "paragraf_arab": [
+          "بَدَأَ عُمَرُ دِرَاسَتَهُ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ.",
+          "حَمَلَ حَقِيبَتَهُ عَلَى ظَهْرِهِ فَذَهَبَ إِلَى الْمَعْهَدِ بِدَرَّاجَتِهِ النَّارِيَّةِ.",
+          "وَصَلَ عُمَرُ عِنْدَمَا رَنَّ الْجَرَسُ، فَأَسْرَعَ عُمَرُ إِلَى الْفَصْلِ وَبَحَثَ عَنْ كُرْسِيٍّ لِيَجْلِسَ عَلَيْهِ.",
+          "فَوَجَدَ كُرْسِيًّا فَارِغًا وَجَلَسَ بِجَانِبِهِ طَالِبٌ جَدِيدٌ.",
+          "سَأَلَهُ عُمَرُ عَنِ اسْمِهِ وَأَجَابَ أَنَّهُ خَالِدٌ."
+        ],
+        "terjemahan": [
+          "1. Umar memulai pendidikannya di Ma'had Al-Quds untuk belajar Al-Qur'an dan Bahasa Arab.",
+          "2. Ia menggendong tasnya di punggungnya, lalu pergi ke ma'had dengan sepeda motornya.",
+          "3. Umar tiba ketika bel berbunyi, maka ia bergegas menuju ke kelas dan mencari kursi untuk didudukinya.",
+          "4. Lalu ia mendapati sebuah kursi kosong dan duduk di sampingnya seorang santri (siswa) baru.",
+          "5. Umar menanyakan namanya, dan ia menjawab bahwa namanya adalah Khalid."
+        ]
+      },
+      "cbt": {
+        "durasi_menit": 15,
+        "soal": [
+          {
+            "id": "b3-s1",
+            "bab_id": "bab-3",
+            "maharah": "qiroah",
+            "instruksi": "Bacalah cerita baru tentang Khadijah berikut, lalu jawab pertanyaannya.",
+            "pertanyaan_arab": "«خَدِيجَةُ طَالِبَةٌ جَدِيدَةٌ فِي الْمَعْهَدِ، تَذْهَبُ إِلَى الْمَعْهَدِ كُلَّ صَبَاحٍ بِالْحَافِلَةِ وَتَحْمِلُ حَقِيبَتَهَا عَلَى ظَهْرِهَا.»\nكَيْفَ تَذْهَبُ خَدِيجَةُ إِلَى الْمَعْهَدِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "بِالدَّرَّاجَةِ النَّارِيَّةِ",
+            "opsi_b": "بِالسَّيَّارَةِ",
+            "opsi_c": "بِالْحَافِلَةِ",
+            "opsi_d": "مَشْيًا عَلَى الْأَقْدَامِ",
+            "jawaban_benar": "C",
+            "pembahasan": "Dalam cerita tersebut, Khadijah berangkat ke ma'had naik bus (بِالْحَافِلَةِ)."
+          },
+          {
+            "id": "b3-s2",
+            "bab_id": "bab-3",
+            "maharah": "qiroah",
+            "instruksi": "Bacalah kalimat berikut dan pilih apa yang dilakukan Tariq setelah bel berbunyi.",
+            "pertanyaan_arab": "«عِنْدَمَا رَنَّ الْجَرَسُ، أَسْرَعَ طَارِقٌ إِلَى الْفَصْلِ لِتَعْلِيمِ الْقُرْآنِ.»\nمَتَى أَسْرَعَ طَارِقٌ إِلَى الْفَصْلِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "عِنْدَمَا رَنَّ الْجَرَسُ",
+            "opsi_b": "بَعْدَ انْتِهَاءِ الدَّرْسِ",
+            "opsi_c": "فِي الْمَسَاءِ",
+            "opsi_d": "عِنْدَمَا رَجَعَ إِلَى الْبَيْتِ",
+            "jawaban_benar": "A",
+            "pembahasan": "Tariq bergegas ke kelas ketika bel berbunyi (عِنْدَمَا رَنَّ الْجَرَسُ)."
+          },
+          {
+            "id": "b3-s3",
+            "bab_id": "bab-3",
+            "maharah": "qiroah",
+            "instruksi": "Manakah arti yang tepat untuk dua kosakata transportasi berikut: سَيَّارَةٌ dan دَرَّاجَةٌ نَارِيَّةٌ?",
+            "pertanyaan_arab": "مَا مَعْنَى «سَيَّارَةٌ» وَ «دَرَّاجَةٌ نَارِيَّةٌ» عَلَى التَّرْتِيبِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Bus dan Mobil",
+            "opsi_b": "Mobil dan Sepeda motor",
+            "opsi_c": "Sepeda motor dan Bus",
+            "opsi_d": "Tas dan Bel",
+            "jawaban_benar": "B",
+            "pembahasan": "سَيَّارَةٌ = Mobil, dan دَرَّاجَةٌ نَارِيَّةٌ = Sepeda motor."
+          },
+          {
+            "id": "b3-s4",
+            "bab_id": "bab-3",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah Isim Dhamir yang tepat untuk menggantikan lawan bicara perempuan (الْمُخَاطَبَةُ) berikut.",
+            "pertanyaan_arab": "........... نَفِيسَةُ، طَالِبَةٌ مُجْتَهِدَةٌ فِي الْفَصْلِ.",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَنَا",
+            "opsi_b": "أَنْتَ",
+            "opsi_c": "أَنْتِ",
+            "opsi_d": "ذَلِكَ",
+            "jawaban_benar": "C",
+            "pembahasan": "Untuk orang kedua perempuan (Nafisah sebagai lawan bicara), digunakan أَنْتِ."
+          },
+          {
+            "id": "b3-s5",
+            "bab_id": "bab-3",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah kalimat yang BENAR penggunaan dhamir أَنَا, أَنْتَ, dan أَنْتِ.",
+            "pertanyaan_arab": "أَيُّ جُمْلَةٍ صَحِيحَةٌ قَوَاعِدِيًّا؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَنْتِ سَلْمَانُ وَ أَنْتَ عَزِيزَةُ",
+            "opsi_b": "أَنَا عَبْدُ اللهِ وَ أَنْتَ أَبُو بَكْرٍ",
+            "opsi_c": "أَنْتَ فَضِيلَةُ وَ أَنَا أَحْمَدُ",
+            "opsi_d": "أَنْتِ طَارِقٌ وَ أَنْتَ لَيْلَى",
+            "jawaban_benar": "B",
+            "pembahasan": "أَنَا cocok untuk pembicara (Abdullah) dan أَنْتَ cocok untuk lawan bicara laki-laki (Abu Bakar)."
+          },
+          {
+            "id": "b3-s6",
+            "bab_id": "bab-3",
+            "maharah": "kitabah",
+            "instruksi": "Susun kata acak berikut menjadi kalimat sempurna, dimulai dari kata أَنْتِ: (أَنْتِ – وَ – عَزِيزَةُ – أَنْتَ – سَلْمَانُ).",
+            "pertanyaan_arab": "مَا التَّرْتِيبُ الصَّحِيحُ لِلْكَلِمَاتِ السَّابِقَةِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَنْتِ سَلْمَانُ وَ أَنْتَ عَزِيزَةُ",
+            "opsi_b": "أَنْتِ عَزِيزَةُ وَ أَنْتَ سَلْمَانُ",
+            "opsi_c": "أَنْتَ سَلْمَانُ وَ أَنْتِ عَزِيزَةُ",
+            "opsi_d": "أَنْتِ وَ أَنْتَ عَزِيزَةُ سَلْمَانُ",
+            "jawaban_benar": "B",
+            "pembahasan": "Dimulai dari أَنْتِ (perempuan -> Azizah), lalu وَ أَنْتَ (laki-laki -> Salman)."
+          },
+          {
+            "id": "b3-s7",
+            "bab_id": "bab-3",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio percakapan (atau baca teks), lalu pilih arti kata yang dimaksud.",
+            "pertanyaan_arab": "«حَمَلَ الطَّالِبُ الْحَقِيبَةَ عَلَى ظَهْرِهِ.»\nمَا مَعْنَى كَلِمَةِ «ظَهْرٌ»؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Tangan",
+            "opsi_b": "Punggung",
+            "opsi_c": "Kursi",
+            "opsi_d": "Bel",
+            "jawaban_benar": "B",
+            "pembahasan": "ظَهْرٌ artinya punggung."
+          },
+          {
+            "id": "b3-s8",
+            "bab_id": "bab-3",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio sapaan berikut, lalu pilih respons yang tepat.",
+            "pertanyaan_arab": "سَمِعْتَ صَدِيقَكَ يَقُولُ: «أَهْلًا وَسَهْلًا يَا أَخِي!»\nمَا الْجَوَابُ الْمُنَاسِبُ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَهْلًا بِكَ",
+            "opsi_b": "مَا اسْمُكَ؟",
+            "opsi_c": "إِلَى الْمَعْهَدِ",
+            "opsi_d": "رَنَّ الْجَرَسُ",
+            "jawaban_benar": "A",
+            "pembahasan": "Balasan dari أَهْلًا وَسَهْلًا (selamat datang) adalah أَهْلًا بِكَ (selamat datang juga)."
+          },
+          {
+            "id": "b3-s9",
+            "bab_id": "bab-3",
+            "maharah": "kalam",
+            "instruksi": "Lengkapilah dialog perkenalan antara dua santri baru di gerbang ma'had berikut.",
+            "pertanyaan_arab": "سَعِيدٌ: السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟\nسَلْمَانُ: ...................",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "اِسْمِي سَلْمَانُ",
+            "opsi_b": "وَعَلَيْكُمُ السَّلَامُ، الْحَمْدُ لِلَّهِ أَنَا بِخَيْرٍ",
+            "opsi_c": "ذَهَبْتُ بِالسَّيَّارَةِ",
+            "opsi_d": "هَذَا كُرْسِيٌّ فَارِغٌ",
+            "jawaban_benar": "B",
+            "pembahasan": "Saat diberi salam dan ditanya kabar, jawaban lisan yang tepat adalah menjawab salam dan mengabarkan keadaan baik."
+          },
+          {
+            "id": "b3-s10",
+            "bab_id": "bab-3",
+            "maharah": "kalam",
+            "instruksi": "Kamu ingin menanyakan nama santri baru yang duduk di sebelahmu. Kalimat apa yang kamu ucapkan?",
+            "pertanyaan_arab": "جَلَسَ بِجَانِبِكَ طَالِبٌ جَدِيدٌ، كَيْفَ تَسْأَلُهُ عَنِ اسْمِهِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "كَيْفَ حَالُكَ؟",
+            "opsi_b": "مَا اسْمُكَ؟",
+            "opsi_c": "أَيْنَ الْحَقِيبَةُ؟",
+            "opsi_d": "أَنَا بِخَيْرٍ",
+            "jawaban_benar": "B",
+            "pembahasan": "مَا اسْمُكَ؟ artinya 'Siapa namamu?' (untuk laki-laki)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bab-4",
+      "nomor": 4,
+      "judul": "Ke Taman",
+      "judul_arab": "إِلَى الْحَدِيقَةِ",
+      "deskripsi": "Mufrodat kota, makanan & taman, Al-Kalam (asal kota & kewarganegaraan), Qira'ah, Qawa'id Isim Dhamir (هُوَ وَهِيَ), dan latihan CBT.",
+      "status": "tersedia",
+      "mufrodat": [
+        { "id": 1, "arab": "وَجْبَةٌ ثَقِيلَةٌ", "arti": "Makanan berat" },
+        { "id": 2, "arab": "حَدِيقَةٌ", "arti": "Taman / Kebun" },
+        { "id": 3, "arab": "سَاعَةٌ", "arti": "Jam" },
+        { "id": 4, "arab": "طَرِيقٌ", "arti": "Jalan" },
+        { "id": 5, "arab": "جَاكَرْتَا", "arti": "Jakarta" },
+        { "id": 6, "arab": "مَكَّةُ الْمُكَرَّمَةُ", "arti": "Makkah Al-Mukarramah" },
+        { "id": 7, "arab": "وَجْبَةٌ خَفِيفَةٌ", "arti": "Makanan ringan / Camilan" },
+        { "id": 8, "arab": "غَزَّةُ", "arti": "Gaza" },
+        { "id": 9, "arab": "شَارِعٌ", "arti": "Jalan raya" },
+        { "id": 10, "arab": "الْمَدِينَةُ الْمُنَوَّرَةُ", "arti": "Madinah Al-Munawwarah" },
+        { "id": 11, "arab": "فَاكِهَةٌ", "arti": "Buah-buahan" },
+        { "id": 12, "arab": "الْخُرْطُومُ", "arti": "Khartoum" }
+      ],
+      "kalam": {
+        "judul_arab": "الْحِوَارُ — السُّؤَالُ عَنِ الْجِنْسِيَّةِ وَالْمَدِينَةِ",
+        "dialog": [
+          { "pembicara": "الطَّالِبُ ١", "arab": "مَنْ هُوَ؟", "arti": "Siapa dia?" },
+          { "pembicara": "الطَّالِبُ ٢", "arab": "هُوَ صَدِيقِي، اِسْمُهُ أَحْمَدُ.", "arti": "Dia temanku, namanya Ahmad." },
+          { "pembicara": "الطَّالِبُ ١", "arab": "مِنْ أَيْنَ جِئْتَ؟", "arti": "Dari mana kamu datang?" },
+          { "pembicara": "أَحْمَدُ", "arab": "جِئْتُ مِنْ مَكَّةَ.", "arti": "Aku datang dari Makkah." },
+          { "pembicara": "الطَّالِبُ ١", "arab": "مَا جِنْسِيَّتُكَ؟", "arti": "Apa kewarganegaraanmu?" },
+          { "pembicara": "أَحْمَدُ", "arab": "أَنَا سُعُودِيٌّ.", "arti": "Aku berkewarganegaraan Saudi." }
+        ]
+      },
+      "qawaid": {
+        "judul_arab": "اِسْمُ الضَّمِيرِ : هُوَ وَهِيَ",
+        "judul_id": "Kata Ganti Orang Ketiga: Huwa & Hiya",
+        "penjelasan": "هُوَ (Dia laki-laki) adalah kata ganti orang ketiga mudzakkar (gha'ib), sedangkan هِيَ (Dia perempuan) adalah kata ganti orang ketiga mu'annats (gha'ibah).",
+        "aturan": [
+          { "judul": "هُوَ (Dia Laki-laki — Gha'ib Mudzakkar)", "contoh_arab": "هُوَ اِسْمُ الضَّمِيرِ لِلْغَائِبِ الْمُذَكَّرِ، مِثْلُ : هُوَ أَحْمَدُ." },
+          { "judul": "هِيَ (Dia Perempuan — Gha'ibah Mu'annats)", "contoh_arab": "هِيَ اِسْمُ الضَّمِيرِ لِلْغَائِبِ الْمُؤَنَّثِ، مِثْلُ : هِيَ فَاطِمَةُ." }
+        ]
+      },
+      "qiraah": {
+        "judul_arab": "إِلَى الْحَدِيقَةِ",
+        "paragraf_arab": [
+          "فِي وَقْتِ الِاسْتِرَاحَةِ ذَهَبَ عُمَرُ إِلَى الْحَدِيقَةِ.",
+          "وَفِي الطَّرِيقِ، الْتَقَى عُمَرُ مَعَ صَدِيقِهِ خَالِدٍ وَكَانَ مَعَهُ صَدِيقُهُ أَحْمَدُ.",
+          "أَحْمَدُ طَالِبٌ جَاءَ مِنْ مَكَّةَ الْمُكَرَّمَةِ وَهُوَ سُعُودِيُّ الْجِنْسِيَّةِ.",
+          "ثُمَّ ذَهَبُوا مَعًا إِلَى الْحَدِيقَةِ لِيَجْلِسُوا وَيَتَكَلَّمُوا وَيَتَعَارَفُوا وَيَتَنَاوَلُوا وَجْبَةً خَفِيفَةً.",
+          "وَبَعْدَ دَقَائِقَ مِنَ الزَّمَنِ، عَادُوا إِلَى فُصُولِهِمْ لِيُوَاصِلُوا الدَّرْسَ."
+        ],
+        "terjemahan": [
+          "1. Pada waktu istirahat, Umar pergi ke taman.",
+          "2. Di tengah jalan, Umar bertemu dengan temannya, Khalid, dan bersamanya ada temannya, Ahmad.",
+          "3. Ahmad adalah seorang santri (siswa) yang datang dari Makkah Al-Mukarramah dan ia berkewarganegaraan Saudi.",
+          "4. Kemudian mereka pergi bersama ke taman untuk duduk-duduk, berbincang, saling berkenalan, dan menyantap makanan ringan.",
+          "5. Setelah beberapa menit, mereka kembali ke kelas masing-masing untuk melanjutkan pelajaran."
+        ]
+      },
+      "cbt": {
+        "durasi_menit": 15,
+        "soal": [
+          {
+            "id": "b4-s1",
+            "bab_id": "bab-4",
+            "maharah": "qiroah",
+            "instruksi": "Bacalah cerita baru tentang Hasan dan Salman berikut, lalu jawab pertanyaannya.",
+            "pertanyaan_arab": "«فِي وَقْتِ الِاسْتِرَاحَةِ، الْتَقَى حَسَنٌ بِصَدِيقِهِ سَلْمَانَ فِي الشَّارِعِ. جَاءَ سَلْمَانُ مِنْ غَزَّةَ وَهُوَ فِلَسْطِينِيٌّ. ثُمَّ تَنَاوَلَا فَاكِهَةً وَوَجْبَةً خَفِيفَةً فِي الْحَدِيقَةِ.»\nمِنْ أَيْنَ جَاءَ سَلْمَانُ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "مِنْ جَاكَرْتَا",
+            "opsi_b": "مِنَ الْخُرْطُومِ",
+            "opsi_c": "مِنْ غَزَّةَ",
+            "opsi_d": "مِنَ الْمَدِينَةِ الْمُنَوَّرَةِ",
+            "jawaban_benar": "C",
+            "pembahasan": "Dalam teks disebutkan Salman datang dari Gaza (مِنْ غَزَّةَ) dan berkewarganegaraan Palestina."
+          },
+          {
+            "id": "b4-s2",
+            "bab_id": "bab-4",
+            "maharah": "qiroah",
+            "instruksi": "Berdasarkan cerita Hasan dan Salman pada soal sebelumnya, apa yang mereka santap di taman?",
+            "pertanyaan_arab": "مَاذَا تَنَاوَلَ حَسَنٌ وَسَلْمَانُ فِي الْحَدِيقَةِ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "وَجْبَةً ثَقِيلَةً فَقَطْ",
+            "opsi_b": "فَاكِهَةً وَوَجْبَةً خَفِيفَةً",
+            "opsi_c": "سَاعَةً جَدِيدَةً",
+            "opsi_d": "فَاكِهَةً وَوَجْبَةً ثَقِيلَةً",
+            "jawaban_benar": "B",
+            "pembahasan": "Mereka menyantap buah-buahan dan makanan ringan (فَاكِهَةً وَوَجْبَةً خَفِيفَةً)."
+          },
+          {
+            "id": "b4-s3",
+            "bab_id": "bab-4",
+            "maharah": "qiroah",
+            "instruksi": "Pilihlah pasangan kota dan negara/kewarganegaraan yang TEPAT sesuai materi Bab 4.",
+            "pertanyaan_arab": "أَيُّ زَوْجٍ مِنَ الْمَدِينَةِ وَالْجِنْسِيَّةِ صَحِيحٌ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "الْخُرْطُومُ – سُودَانِيٌّ",
+            "opsi_b": "جَاكَرْتَا – سُعُودِيٌّ",
+            "opsi_c": "الْمَدِينَةُ الْمُنَوَّرَةُ – إِنْدُونِيسِيٌّ",
+            "opsi_d": "غَزَّةُ – مَالِيزِيٌّ",
+            "jawaban_benar": "A",
+            "pembahasan": "Khartoum (الْخُرْطُومُ) adalah ibu kota Sudan, sehingga kewarganegaraannya سُودَانِيٌّ."
+          },
+          {
+            "id": "b4-s4",
+            "bab_id": "bab-4",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah Isim Dhamir (هُوَ / هِيَ) yang tepat untuk melengkapi kedua bagian kalimat berikut.",
+            "pertanyaan_arab": "........... أُسَامَةُ مِنَ الْمَدِينَةِ الْمُنَوَّرَةِ، وَ ........... حَلِيمَةُ مِنْ جَاكَرْتَا.",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "هِيَ – هُوَ",
+            "opsi_b": "هُوَ – هِيَ",
+            "opsi_c": "هُوَ – هُوَ",
+            "opsi_d": "هِيَ – هِيَ",
+            "jawaban_benar": "B",
+            "pembahasan": "Usamah adalah nama laki-laki (pakai هُوَ meskipun berakhiran ta' marbuthah), sedangkan Halimah adalah nama perempuan (pakai هِيَ)."
+          },
+          {
+            "id": "b4-s5",
+            "bab_id": "bab-4",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah susunan kalimat yang BENAR dari kata acak: (هِيَ – كُوَالَا لَمْبُورَ – مِنْ – لَيْلَى – مَالِيزِيَّةٌ) dimulai dari لَيْلَى.",
+            "pertanyaan_arab": "مَا التَّرْتِيبُ الصَّحِيحُ لِتَكْوِينَ جُمْلَةٍ مُفِيدَةٍ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "لَيْلَى مِنْ كُوَالَا لَمْبُورَ هِيَ مَالِيزِيَّةٌ",
+            "opsi_b": "لَيْلَى مَالِيزِيَّةٌ مِنْ كُوَالَا لَمْبُورَ هِيَ",
+            "opsi_c": "لَيْلَى هِيَ مِنْ مَالِيزِيَّةٌ كُوَالَا لَمْبُورَ",
+            "opsi_d": "مِنْ كُوَالَا لَمْبُورَ لَيْلَى هِيَ مَالِيزِيَّةٌ",
+            "jawaban_benar": "A",
+            "pembahasan": "Susunan paling tepat dimulai dari لَيْلَى adalah: لَيْلَى مِنْ كُوَالَا لَمْبُورَ، هِيَ مَالِيزِيَّةٌ (Laila dari Kuala Lumpur, dia warga negara Malaysia)."
+          },
+          {
+            "id": "b4-s6",
+            "bab_id": "bab-4",
+            "maharah": "kitabah",
+            "instruksi": "Pilihlah kata yang tepat untuk melengkapi kalimat berikut.",
+            "pertanyaan_arab": "بَعْدَ انْتِهَاءِ وَقْتِ الِاسْتِرَاحَةِ، ........... الطُّلَّابُ إِلَى الْفَصْلِ لِيُوَاصِلُوا الدَّرْسَ.",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "عَادَ",
+            "opsi_b": "تَنَاوَلَ",
+            "opsi_c": "جَاءَ",
+            "opsi_d": "سَاعَةٌ",
+            "jawaban_benar": "A",
+            "pembahasan": "عَادَ artinya kembali (setelah istirahat selesai, para siswa kembali ke kelas untuk melanjutkan pelajaran)."
+          },
+          {
+            "id": "b4-s7",
+            "bab_id": "bab-4",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio mufrodat (atau baca kata berikut), lalu pilih arti yang tepat.",
+            "pertanyaan_arab": "مَا الْفَرْقُ بَيْنَ «وَجْبَةٌ ثَقِيلَةٌ» وَ «وَجْبَةٌ خَفِيفَةٌ»؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Makanan berat dan Makanan ringan / camilan",
+            "opsi_b": "Buah-buahan dan Minuman",
+            "opsi_c": "Jalan raya dan Taman",
+            "opsi_d": "Jam tangan dan Jam dinding",
+            "jawaban_benar": "A",
+            "pembahasan": "وَجْبَةٌ ثَقِيلَةٌ = makanan berat, sedangkan وَجْبَةٌ خَفِيفَةٌ = makanan ringan / camilan."
+          },
+          {
+            "id": "b4-s8",
+            "bab_id": "bab-4",
+            "maharah": "istima",
+            "instruksi": "Dengarkan audio percakapan singkat berikut, lalu tentukan siapa yang sedang dibicarakan.",
+            "pertanyaan_arab": "سَمِعْتَ جُمْلَةً: «هِيَ عَمَّتِي، اِسْمُهَا خَدِيجَةُ.»\nمَنْ خَدِيجَةُ؟",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "Bibi (dari pihak ayah)",
+            "opsi_b": "Paman (dari pihak ayah)",
+            "opsi_c": "Kakak perempuan",
+            "opsi_d": "Teman perempuan",
+            "jawaban_benar": "A",
+            "pembahasan": "عَمَّتِي artinya bibiku (saudara perempuan ayah)."
+          },
+          {
+            "id": "b4-s9",
+            "bab_id": "bab-4",
+            "maharah": "kalam",
+            "instruksi": "Pilihlah jawaban lisan yang tepat saat temanmu menanyakan kewarganegaraanmu.",
+            "pertanyaan_arab": "أَحْمَدُ: جِئْتُ مِنْ مَكَّةَ. وَأَنْتَ، مَا جِنْسِيَّتُكَ؟\nعُمَرُ (مِنْ جَاكَرْتَا): ...................",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "أَنَا إِنْدُونِيسِيٌّ",
+            "opsi_b": "أَنَا سُعُودِيٌّ",
+            "opsi_c": "جِئْتُ إِلَى الْحَدِيقَةِ",
+            "opsi_d": "هِيَ جَاكَرْتَا",
+            "jawaban_benar": "A",
+            "pembahasan": "Karena Umar berasal dari Jakarta, jawaban kewarganegaraannya adalah أَنَا إِنْدُونِيسِيٌّ."
+          },
+          {
+            "id": "b4-s10",
+            "bab_id": "bab-4",
+            "maharah": "kalam",
+            "instruksi": "Kamu ingin memperkenalkan adik laki-lakimu (Usamah) kepada temanmu. Ungkapan apa yang paling tepat?",
+            "pertanyaan_arab": "سَأَلَكَ صَدِيقُكَ: «مَنْ هُوَ؟» فَتُشِيرُ إِلَى أَخِيكَ الصَّغِيرِ أُسَامَةَ وَتَقُولُ:",
+            "gambar_url": null,
+            "audio_url": null,
+            "opsi_a": "هِيَ أُخْتِي الصَّغِيرَةُ، اِسْمُهَا أُسَامَةُ",
+            "opsi_b": "هُوَ أَخِي الصَّغِيرُ، اِسْمُهُ أُسَامَةُ",
+            "opsi_c": "أَنْتَ أَخِي الْكَبِيرُ أُسَامَةُ",
+            "opsi_d": "هُوَ عَمِّي، اِسْمُهُ أُسَامَةُ",
+            "jawaban_benar": "B",
+            "pembahasan": "Untuk memperkenalkan adik laki-laki digunakan هُوَ أَخِي الصَّغِيرُ، اِسْمُهُ أُسَامَةُ."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1129 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  LayoutGrid,
+  Loader2,
+  RotateCcw,
+  UserRound,
+  UserRoundPen,
+  X,
+  XCircle,
+} from "lucide-react";
+import MaharahBadge from "@/components/MaharahBadge";
+import QuestionStimulusBox from "@/components/QuestionStimulusBox";
+import { useStudentProfile } from "@/components/StudentProfileProvider";
+import ThemeToggle from "@/components/ThemeToggle";
+import { containsArabic, formatDurationMMSS } from "@/lib/arabic";
+import {
+  CBT_ALL_MAHARAH_QUOTA,
+  CBT_SESSION_QUOTA,
+  selectAndShuffleSessionQuestions,
+} from "@/lib/cbt-shuffle";
+import { appendCBTHistory } from "@/lib/history";
+import { MAHARAH_OPTIONS } from "@/lib/maharah";
+import {
+  getAllBab,
+  getBabDurationMinutes,
+  getFallbackQuestions,
+} from "@/lib/materi";
+import { getSupabaseClient } from "@/lib/supabase";
+import type {
+  CBTQuestion,
+  JawabanOption,
+  MaharahType,
+} from "@/types/materi";
+
+type CbtPhase = "setup" | "exam" | "result";
+type MaharahFilter = "semua" | MaharahType;
+
+const OPTION_KEYS: JawabanOption[] = ["A", "B", "C", "D"];
+
+function getOptionValue(q: CBTQuestion, key: JawabanOption): string {
+  switch (key) {
+    case "A":
+      return q.opsi_a;
+    case "B":
+      return q.opsi_b;
+    case "C":
+      return q.opsi_c;
+    case "D":
+      return q.opsi_d;
+  }
+}
+
+export default function CbtRunner() {
+  const searchParams = useSearchParams();
+  const { profile, hydrated, openProfileModal } = useStudentProfile();
+  const allBab = useMemo(() => getAllBab(), []);
+  const initialBabParam = searchParams.get("bab");
+  const initialBabId = allBab.some((b) => b.id === initialBabParam)
+    ? (initialBabParam as string)
+    : allBab[0]?.id ?? "bab-1";
+
+  // Setup state
+  const [phase, setPhase] = useState<CbtPhase>("setup");
+  const [manualBabId, setManualBabId] = useState<string | null>(null);
+  const selectedBabId = manualBabId ?? initialBabId;
+  const [maharahFilter, setMaharahFilter] = useState<MaharahFilter>("semua");
+  const [formError, setFormError] = useState("");
+
+  // Questions state
+  const [babQuestions, setBabQuestions] = useState<CBTQuestion[]>(() =>
+    getFallbackQuestions(initialBabId)
+  );
+  const [questionSource, setQuestionSource] = useState<"supabase" | "lokal">(
+    "lokal"
+  );
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+
+  // Exam state
+  const [examQuestions, setExamQuestions] = useState<CBTQuestion[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, JawabanOption>>({});
+  const [totalDurationSeconds, setTotalDurationSeconds] = useState(900);
+  const [secondsLeft, setSecondsLeft] = useState(900);
+
+  // Result state
+  const [finalScore, setFinalScore] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [saveMessage, setSaveMessage] = useState<string>("");
+  const [saveError, setSaveError] = useState<string>("");
+  const [cachedAudioUrls, setCachedAudioUrls] = useState<
+    Record<string, string>
+  >({});
+
+  const mobileNavDialogRef = useRef<HTMLDialogElement>(null);
+  const confirmDialogRef = useRef<HTMLDialogElement>(null);
+  const submittedRef = useRef(false);
+  const audioObjectUrlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const url of audioObjectUrlsRef.current) {
+        URL.revokeObjectURL(url);
+      }
+      audioObjectUrlsRef.current = [];
+    };
+  }, []);
+
+  const handleCacheAudioUrl = useCallback(
+    (questionId: string, objectUrl: string) => {
+      audioObjectUrlsRef.current.push(objectUrl);
+      setCachedAudioUrls((prev) => ({ ...prev, [questionId]: objectUrl }));
+    },
+    []
+  );
+
+  // Fetch questions for selected Bab (Supabase first, fallback to materi.json if empty)
+  useEffect(() => {
+    let active = true;
+
+    async function loadBabQuestions() {
+      const client = getSupabaseClient();
+      await Promise.resolve();
+      if (!active) return;
+
+      if (client) {
+        setLoadingQuestions(true);
+        try {
+          const { data, error } = await client
+            .from("cbt_questions")
+            .select("*")
+            .eq("bab_id", selectedBabId)
+            .order("created_at", { ascending: true });
+
+          if (!active) return;
+
+          if (!error && Array.isArray(data) && data.length > 0) {
+            setBabQuestions(data as CBTQuestion[]);
+            setQuestionSource("supabase");
+            setLoadingQuestions(false);
+            return;
+          }
+        } catch {
+          // Fall through to local fallback
+        }
+      }
+
+      if (!active) return;
+      setBabQuestions(getFallbackQuestions(selectedBabId));
+      setQuestionSource("lokal");
+      setLoadingQuestions(false);
+    }
+
+    void loadBabQuestions();
+    return () => {
+      active = false;
+    };
+  }, [selectedBabId]);
+
+  const filteredQuestions = useMemo(() => {
+    if (maharahFilter === "semua") return babQuestions;
+    return babQuestions.filter((q) => q.maharah === maharahFilter);
+  }, [babQuestions, maharahFilter]);
+
+  const sessionQuota =
+    maharahFilter === "semua" ? CBT_ALL_MAHARAH_QUOTA : CBT_SESSION_QUOTA;
+  const sessionQuestionCount = Math.min(sessionQuota, filteredQuestions.length);
+
+  const estimatedMinutes = useMemo(() => {
+    if (sessionQuestionCount <= 0) return 0;
+    if (maharahFilter === "semua") {
+      return Math.max(15, sessionQuestionCount);
+    }
+    return getBabDurationMinutes(selectedBabId, sessionQuestionCount);
+  }, [maharahFilter, selectedBabId, sessionQuestionCount]);
+
+  const activeBab = useMemo(
+    () => allBab.find((b) => b.id === selectedBabId) ?? allBab[0],
+    [allBab, selectedBabId]
+  );
+
+  const activeNama = profile?.nama.trim() || "Santri";
+  const activeKelas = profile?.kelas.trim() || "-";
+
+  const finishExam = useCallback(async () => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+
+    confirmDialogRef.current?.close();
+    mobileNavDialogRef.current?.close();
+
+    const total = examQuestions.length;
+    let correct = 0;
+    const jawabanDetail = examQuestions.map((q) => {
+      const jawabanSiswa = answers[q.id] ?? null;
+      const benar = jawabanSiswa === q.jawaban_benar;
+      if (benar) {
+        correct += 1;
+      }
+      return {
+        question_id: q.id,
+        maharah: q.maharah,
+        jawaban_siswa: jawabanSiswa,
+        jawaban_benar: q.jawaban_benar,
+        benar,
+      };
+    });
+    const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const usedSeconds = Math.max(1, totalDurationSeconds - secondsLeft);
+    const babJudul = activeBab
+      ? `Bab ${activeBab.nomor}: ${activeBab.judul}`
+      : selectedBabId;
+
+    setCorrectCount(correct);
+    setFinalScore(score);
+    setElapsedSeconds(usedSeconds);
+    setSaveMessage("");
+    setSaveError("");
+    setPhase("result");
+
+    appendCBTHistory({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      nama_siswa: activeNama,
+      kelas: activeKelas,
+      bab_id: selectedBabId,
+      bab_judul: babJudul,
+      maharah_filter: maharahFilter,
+      jumlah_soal: total,
+      jawaban_benar_count: correct,
+      skor: score,
+      tanggal: new Date().toISOString(),
+    });
+
+    const client = getSupabaseClient();
+    if (client) {
+      try {
+        const { error } = await client.from("cbt_results").insert({
+          nama_siswa: activeNama,
+          kelas: activeKelas,
+          bab_id: selectedBabId,
+          bab_judul: babJudul,
+          skor: score,
+          jumlah_benar: correct,
+          total_soal: total,
+          durasi_detik: usedSeconds,
+          jawaban_detail: jawabanDetail,
+        });
+        if (error) {
+          console.error("Gagal menyimpan hasil CBT ke Supabase:", error);
+          setSaveError(
+            `Gagal menyimpan ke Supabase: ${error.message}${
+              error.details ? ` (${error.details})` : ""
+            }`
+          );
+          setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
+        } else {
+          setSaveMessage(
+            "Skor berhasil disimpan ke database & riwayat perangkat."
+          );
+        }
+      } catch (err) {
+        console.error("Error saat insert cbt_results:", err);
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Tidak dapat terhubung ke Supabase.";
+        setSaveError(`Gagal menyimpan ke Supabase: ${msg}`);
+        setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
+      }
+    } else {
+      setSaveMessage("Skor tersimpan di riwayat perangkat (mode lokal).");
+    }
+  }, [
+    examQuestions,
+    answers,
+    totalDurationSeconds,
+    secondsLeft,
+    activeNama,
+    activeKelas,
+    selectedBabId,
+    activeBab,
+    maharahFilter,
+  ]);
+
+  useEffect(() => {
+    if (phase !== "exam") return;
+
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "exam" && secondsLeft === 0 && !submittedRef.current) {
+      void finishExam();
+    }
+  }, [phase, secondsLeft, finishExam]);
+
+  const startSession = useCallback(
+    (pool: CBTQuestion[]) => {
+      if (!profile) {
+        setFormError("Mohon isi Profil Siswa terlebih dahulu sebelum memulai.");
+        openProfileModal();
+        return;
+      }
+      if (pool.length === 0) {
+        setFormError(
+          "Tidak ada soal tersedia untuk filter bab & maharah ini."
+        );
+        return;
+      }
+
+      setFormError("");
+      submittedRef.current = false;
+      const sessionQuestions = selectAndShuffleSessionQuestions(
+        pool,
+        selectedBabId,
+        maharahFilter
+      );
+      const durationMinutes =
+        maharahFilter === "semua"
+          ? Math.max(15, sessionQuestions.length)
+          : getBabDurationMinutes(selectedBabId, sessionQuestions.length);
+      const durationSec = durationMinutes * 60;
+
+      setExamQuestions(sessionQuestions);
+      setAnswers({});
+      setCurrentIndex(0);
+      setTotalDurationSeconds(durationSec);
+      setSecondsLeft(durationSec);
+      setSaveMessage("");
+      setSaveError("");
+      setPhase("exam");
+    },
+    [profile, openProfileModal, selectedBabId, maharahFilter]
+  );
+
+  const handleStartExam = (e: React.FormEvent) => {
+    e.preventDefault();
+    startSession(filteredQuestions);
+  };
+
+  const handleSelectOption = (questionId: string, option: JawabanOption) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: option }));
+  };
+
+  const handleResetToSetup = () => {
+    submittedRef.current = false;
+    setPhase("setup");
+    setAnswers({});
+    setCurrentIndex(0);
+  };
+
+  const answeredCount = useMemo(
+    () => examQuestions.filter((q) => Boolean(answers[q.id])).length,
+    [examQuestions, answers]
+  );
+
+  // =========================================================================
+  // STEP 1: PERSIAPAN UJIAN
+  // =========================================================================
+  if (phase === "setup") {
+    return (
+      <div className="space-y-6">
+        <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
+              <ClipboardCheck className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100">
+                Latihan CBT Bahasa Arab
+              </h1>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                Uji pemahaman materi 4 Maharah dengan soal pilihan ganda
+                berwaktu (soal &amp; pilihan diacak otomatis).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <form
+          onSubmit={handleStartExam}
+          className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8 space-y-6"
+        >
+          {/* Pilih Bab */}
+          <div className="space-y-2">
+            <label
+              htmlFor="cbt-bab"
+              className="block text-sm font-bold text-slate-800 dark:text-slate-100"
+            >
+              1. Pilih Bab Pembelajaran
+            </label>
+            <select
+              id="cbt-bab"
+              value={selectedBabId}
+              onChange={(e) => setManualBabId(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[48px] text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            >
+              {allBab.map((bab) => (
+                <option key={bab.id} value={bab.id}>
+                  Bab {bab.nomor}: {bab.judul} ({bab.judul_arab})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Filter Maharah */}
+          <fieldset className="space-y-2.5">
+            <legend className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              2. Filter Maharah (Opsional)
+            </legend>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMaharahFilter("semua")}
+                className={`rounded-xl border px-3 min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                  maharahFilter === "semua"
+                    ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
+                    : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
+                }`}
+              >
+                Semua Maharah
+              </button>
+              {MAHARAH_OPTIONS.map((m) => {
+                const active = maharahFilter === m.value;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    onClick={() => setMaharahFilter(m.value)}
+                    className={`rounded-xl border px-3 min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                      active
+                        ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
+                        : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {m.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Profil Siswa Aktif */}
+          <div className="space-y-2">
+            <span className="block text-sm font-bold text-slate-800 dark:text-slate-100">
+              3. Identitas Siswa Aktif
+            </span>
+            {hydrated && profile ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-4 py-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
+                    <UserRound className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
+                      {profile.nama}
+                    </p>
+                    <p className="truncate text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                      Kelas Bahasa Arab: {profile.kelas}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={openProfileModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-500/40 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 px-3.5 min-h-[40px] text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all duration-200"
+                >
+                  <UserRoundPen className="h-3.5 w-3.5" />
+                  <span>Ubah</span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-4 py-3">
+                <p className="text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300">
+                  Profil siswa belum diisi. Lengkapi nama &amp; kelas sebelum
+                  mulai.
+                </p>
+                <button
+                  type="button"
+                  onClick={openProfileModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 min-h-[40px] text-xs font-semibold text-white"
+                >
+                  <UserRoundPen className="h-3.5 w-3.5" />
+                  <span>Isi Profil</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Info Ringkasan Soal & Timer */}
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5">
+            {loadingQuestions ? (
+              <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+                <span>Memuat bank soal untuk Bab {activeBab?.nomor}...</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Jumlah Soal Sesi Ini
+                  </p>
+                  <p className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                    {sessionQuestionCount} Soal PG
+                  </p>
+                  {maharahFilter === "semua" && sessionQuestionCount > 0 && (
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                      Campuran merata 4 Maharah (maks. {CBT_ALL_MAHARAH_QUOTA})
+                    </p>
+                  )}
+                  {filteredQuestions.length > sessionQuota && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Diacak dari {filteredQuestions.length} bank soal
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Durasi Timer
+                  </p>
+                  <p className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                    {estimatedMinutes > 0 ? `${estimatedMinutes} Menit` : "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Sumber Bank Soal
+                  </p>
+                  <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                    {questionSource === "supabase"
+                      ? "Database Supabase"
+                      : "Materi Bawaan (Lokal)"}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {formError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2.5 rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row sm:justify-end gap-3">
+            <button
+              type="submit"
+              disabled={loadingQuestions || filteredQuestions.length === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-white dark:text-slate-950 font-semibold px-6 min-h-[48px] text-sm shadow-sm transition-all duration-200"
+            >
+              <span>Mulai Ujian</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // STEP 2: MODE UJIAN
+  // =========================================================================
+  if (phase === "exam") {
+    const currentQuestion = examQuestions[currentIndex];
+    const isLowTime = secondsLeft < 120;
+    const progressPct =
+      examQuestions.length > 0
+        ? Math.round((answeredCount / examQuestions.length) * 100)
+        : 0;
+
+    return (
+      <div className="space-y-6">
+        {/* Sticky Header: Nama Bab, Progress Bar, Countdown Timer, ThemeToggle */}
+        <div className="sticky top-0 lg:top-4 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-4 space-y-3 transition-colors duration-200">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                {activeNama} • {activeKelas}
+              </p>
+              <h1 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 truncate">
+                Bab {activeBab?.nomor}: {activeBab?.judul}
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <div
+                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 min-h-[48px] text-sm font-bold tabular-nums transition-all duration-200 ${
+                  isLowTime
+                    ? "bg-red-50 text-red-700 border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40 animate-pulse"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                }`}
+              >
+                <Clock className="h-4 w-4 shrink-0" />
+                <span>{formatDurationMMSS(secondsLeft)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span>
+                Terjawab {answeredCount} dari {examQuestions.length} soal
+              </span>
+              <span>{progressPct}%</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Kartu Soal (1 Soal per Layar) */}
+          <section className="lg:col-span-8 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-7 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                Soal {currentIndex + 1} dari {examQuestions.length}
+              </span>
+              <MaharahBadge maharah={currentQuestion.maharah} />
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300">
+                {currentQuestion.instruksi}
+              </p>
+
+              <QuestionStimulusBox
+                key={`exam-${currentQuestion.id}`}
+                question={currentQuestion}
+                activeBab={activeBab}
+                mode="exam"
+                cachedAudioUrl={cachedAudioUrls[currentQuestion.id]}
+                onCacheAudioUrl={handleCacheAudioUrl}
+              />
+
+              <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-4 sm:p-5">
+                <p
+                  className="arabic-text text-slate-800 dark:text-slate-100 text-right font-semibold whitespace-pre-line"
+                  dir="rtl"
+                >
+                  {currentQuestion.pertanyaan_arab}
+                </p>
+              </div>
+            </div>
+
+            {/* 4 Pilihan Ganda A, B, C, D */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {OPTION_KEYS.map((key) => {
+                const text = getOptionValue(currentQuestion, key);
+                const selected = answers[currentQuestion.id] === key;
+                const isArabic = containsArabic(text);
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleSelectOption(currentQuestion.id, key)}
+                    className={`flex items-center gap-3 rounded-xl border p-4 text-left min-h-[48px] transition-all duration-200 ${
+                      selected
+                        ? "ring-2 ring-emerald-600 dark:ring-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-slate-900 dark:text-white"
+                        : "bg-white dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:border-slate-300 dark:hover:border-slate-700 text-slate-800 dark:text-slate-100"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold border transition-colors ${
+                        selected
+                          ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
+                          : "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                      }`}
+                    >
+                      {key}
+                    </span>
+                    <span
+                      dir={isArabic ? "rtl" : "ltr"}
+                      className={`flex-1 ${
+                        isArabic
+                          ? "arabic-text text-right leading-relaxed"
+                          : "text-sm sm:text-base font-medium"
+                      }`}
+                    >
+                      {text}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Navigasi Soal */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                disabled={currentIndex === 0}
+                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Sebelumnya</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => mobileNavDialogRef.current?.showModal()}
+                className="inline-flex lg:hidden items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+              >
+                <LayoutGrid className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span>Daftar Soal</span>
+              </button>
+
+              {currentIndex < examQuestions.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentIndex((i) =>
+                      Math.min(examQuestions.length - 1, i + 1)
+                    )
+                  }
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+                >
+                  <span>Selanjutnya</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => confirmDialogRef.current?.showModal()}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Selesai &amp; Kumpulkan</span>
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Panel Daftar Nomor Soal (Desktop lg+) */}
+          <aside className="hidden lg:block lg:col-span-4 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 space-y-4 sticky top-36">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              Daftar Nomor Soal
+            </h2>
+            <div className="grid grid-cols-5 gap-2">
+              {examQuestions.map((q, idx) => {
+                const isCurrent = idx === currentIndex;
+                const isAnswered = Boolean(answers[q.id]);
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setCurrentIndex(idx)}
+                    className={`min-h-[48px] rounded-xl text-sm font-bold border transition-all duration-200 ${
+                      isCurrent
+                        ? "ring-2 ring-emerald-600 dark:ring-emerald-400 border-emerald-600 bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950"
+                        : isAnswered
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded bg-emerald-600 dark:bg-emerald-500 inline-block" />
+                Aktif
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded bg-emerald-100 border border-emerald-300 dark:bg-emerald-500/20 dark:border-emerald-500/40 inline-block" />
+                Terjawab
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded bg-slate-100 border border-slate-300 dark:bg-slate-800 dark:border-slate-700 inline-block" />
+                Belum
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => confirmDialogRef.current?.showModal()}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-semibold px-4 min-h-[48px] text-sm transition-all duration-200"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Kumpulkan Ujian</span>
+            </button>
+          </aside>
+        </div>
+
+        {/* Modal Daftar Nomor Soal (Mobile / Tablet) */}
+        <dialog
+          ref={mobileNavDialogRef}
+          aria-labelledby="mobile-nav-title"
+          onClick={(e) => {
+            if (e.target === mobileNavDialogRef.current) {
+              mobileNavDialogRef.current?.close();
+            }
+          }}
+          className="m-auto w-[92vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-5 shadow-xl"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2
+              id="mobile-nav-title"
+              className="text-base font-bold text-slate-800 dark:text-slate-100"
+            >
+              Daftar Nomor Soal
+            </h2>
+            <button
+              type="button"
+              onClick={() => mobileNavDialogRef.current?.close()}
+              aria-label="Tutup daftar soal"
+              className="inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 min-h-[48px] min-w-[48px]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-5 gap-2 mb-5">
+            {examQuestions.map((q, idx) => {
+              const isCurrent = idx === currentIndex;
+              const isAnswered = Boolean(answers[q.id]);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => {
+                    setCurrentIndex(idx);
+                    mobileNavDialogRef.current?.close();
+                  }}
+                  className={`min-h-[48px] rounded-xl text-sm font-bold border ${
+                    isCurrent
+                      ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950"
+                      : isAnswered
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                      : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              mobileNavDialogRef.current?.close();
+              confirmDialogRef.current?.showModal();
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-4 min-h-[48px] text-sm"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            <span>Kumpulkan Ujian</span>
+          </button>
+        </dialog>
+
+        {/* Modal Konfirmasi Pengumpulan */}
+        <dialog
+          ref={confirmDialogRef}
+          aria-labelledby="confirm-submit-title"
+          className="m-auto w-[92vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-6 shadow-xl"
+        >
+          <h2
+            id="confirm-submit-title"
+            className="text-lg font-bold text-slate-800 dark:text-slate-100"
+          >
+            Kumpulkan Jawaban Ujian?
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Kamu telah menjawab{" "}
+            <strong className="text-slate-800 dark:text-white">
+              {answeredCount} dari {examQuestions.length}
+            </strong>{" "}
+            soal.{" "}
+            {answeredCount < examQuestions.length
+              ? "Masih ada soal yang belum dijawab."
+              : "Semua soal sudah terjawab."}
+          </p>
+          <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => confirmDialogRef.current?.close()}
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200"
+            >
+              Periksa Lagi
+            </button>
+            <button
+              type="button"
+              onClick={() => void finishExam()}
+              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950"
+            >
+              Ya, Kumpulkan Sekarang
+            </button>
+          </div>
+        </dialog>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // STEP 3: HASIL SKOR & PEMBAHASAN
+  // =========================================================================
+  return (
+    <div className="space-y-6">
+      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8 text-center space-y-4">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
+          <Award className="h-8 w-8" />
+        </div>
+
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Hasil Latihan CBT
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100">
+            Skor Kamu: {finalScore}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {activeNama} ({activeKelas}) • Bab {activeBab?.nomor}: {activeBab?.judul}
+          </p>
+        </div>
+
+        <div className="mx-auto grid max-w-lg grid-cols-3 gap-3 pt-2">
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Benar</p>
+            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {correctCount}/{examQuestions.length}
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Salah/Kosong
+            </p>
+            <p className="text-lg font-bold text-slate-700 dark:text-slate-200">
+              {examQuestions.length - correctCount}
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Durasi</p>
+            <p className="text-lg font-bold text-slate-700 dark:text-slate-200">
+              {formatDurationMMSS(elapsedSeconds)}
+            </p>
+          </div>
+        </div>
+
+        {saveError && (
+          <div
+            role="alert"
+            className="mx-auto max-w-lg flex items-start gap-2.5 text-left rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-4 py-3 text-xs sm:text-sm font-medium text-red-700 dark:text-red-300"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{saveError}</span>
+          </div>
+        )}
+
+        {saveMessage && (
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {saveMessage}
+          </p>
+        )}
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => startSession(filteredQuestions)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-5 min-h-[48px] text-sm transition-all duration-200"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Kerjakan Lagi</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleResetToSetup}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold px-5 min-h-[48px] text-sm transition-all duration-200"
+          >
+            <span>Pilih Bab Lain</span>
+          </button>
+          <Link
+            href="/"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold px-5 min-h-[48px] text-sm transition-all duration-200"
+          >
+            <span>Kembali ke Dashboard</span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+          Pembahasan Jawaban ({examQuestions.length} Soal)
+        </h2>
+        <div className="space-y-4">
+          {examQuestions.map((q, idx) => {
+            const userChoice = answers[q.id];
+            const isCorrect = userChoice === q.jawaban_benar;
+            const correctText = getOptionValue(q, q.jawaban_benar);
+            const userText = userChoice
+              ? getOptionValue(q, userChoice)
+              : "Tidak dijawab";
+
+            return (
+              <article
+                key={q.id}
+                className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                      Soal {idx + 1}
+                    </span>
+                    <MaharahBadge maharah={q.maharah} />
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${
+                      isCorrect
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                        : "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30"
+                    }`}
+                  >
+                    {isCorrect ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Benar</span>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="h-3.5 w-3.5" />
+                        <span>Kurang Tepat</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  {q.instruksi}
+                </p>
+
+                <QuestionStimulusBox
+                  key={`review-${q.id}`}
+                  question={q}
+                  activeBab={activeBab}
+                  mode="review"
+                  cachedAudioUrl={cachedAudioUrls[q.id]}
+                  onCacheAudioUrl={handleCacheAudioUrl}
+                />
+
+                <p
+                  className="arabic-text text-slate-800 dark:text-slate-100 text-right bg-slate-50/90 dark:bg-slate-950/70 rounded-xl p-4 border border-slate-200/60 dark:border-slate-800 whitespace-pre-line"
+                  dir="rtl"
+                >
+                  {q.pertanyaan_arab}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div
+                    className={`rounded-xl border p-3.5 ${
+                      isCorrect
+                        ? "bg-emerald-50/70 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30"
+                        : "bg-red-50/60 border-red-200 dark:bg-red-500/10 dark:border-red-500/30"
+                    }`}
+                  >
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Jawaban Kamu ({userChoice ?? "—"})
+                    </p>
+                    <p
+                      dir={containsArabic(userText) ? "rtl" : "ltr"}
+                      className={`mt-1 font-semibold text-slate-800 dark:text-slate-100 ${
+                        containsArabic(userText) ? "font-arabic text-lg" : ""
+                      }`}
+                    >
+                      {userText}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border bg-emerald-50/70 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 p-3.5">
+                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                      Kunci Jawaban ({q.jawaban_benar})
+                    </p>
+                    <p
+                      dir={containsArabic(correctText) ? "rtl" : "ltr"}
+                      className={`mt-1 font-semibold text-slate-800 dark:text-slate-100 ${
+                        containsArabic(correctText) ? "font-arabic text-lg" : ""
+                      }`}
+                    >
+                      {correctText}
+                    </p>
+                  </div>
+                </div>
+
+                {q.pembahasan && (
+                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                      Pembahasan:{" "}
+                    </span>
+                    {q.pembahasan}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
