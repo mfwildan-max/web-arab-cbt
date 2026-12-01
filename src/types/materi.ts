@@ -39,6 +39,23 @@ export interface QiraahSection {
   terjemahan: string[];
 }
 
+export interface TadribItem {
+  no: number;
+  soal_arab: string;
+  jawaban_arab: string;
+  penjelasan: string;
+}
+
+export interface TadribSection {
+  id: string;
+  judul: string;
+  judul_arab: string;
+  perintah_arab: string;
+  perintah_id: string;
+  pilihan_kata: string[];
+  items: TadribItem[];
+}
+
 export interface BabCbtSection {
   durasi_menit?: number;
   soal?: CBTQuestion[];
@@ -55,6 +72,7 @@ export interface BabMateri {
   kalam?: KalamSection | null;
   qawaid?: QawaidSection | null;
   qiraah: QiraahSection;
+  tadribat?: TadribSection[] | null;
   cbt?: BabCbtSection | null;
 }
 

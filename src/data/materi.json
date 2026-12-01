@@ -12,18 +12,66 @@
       "deskripsi": "Mufrodat peralatan sekolah, Qira'ah tentang Umar di Ma'had Al-Quds, serta latihan CBT pilihan ganda dengan variasi cerita baru.",
       "status": "tersedia",
       "mufrodat": [
-        { "id": 1, "arab": "كِتَابٌ", "arti": "Buku" },
-        { "id": 2, "arab": "كُرَّاسَةٌ", "arti": "Buku tulis" },
-        { "id": 3, "arab": "قَلَمٌ", "arti": "Pulpen / Pena" },
-        { "id": 4, "arab": "قَلَمُ رَصَاصٍ", "arti": "Pensil" },
-        { "id": 5, "arab": "مِبْرَاةٌ", "arti": "Rautan pensil" },
-        { "id": 6, "arab": "مِمْحَاةٌ", "arti": "Penghapus" },
-        { "id": 7, "arab": "مِسْطَرَةٌ", "arti": "Penggaris" },
-        { "id": 8, "arab": "مِقْلَمَةٌ", "arti": "Tempat pensil / Kotak pensil" },
-        { "id": 9, "arab": "لَاصِقٌ", "arti": "Selotip / Perekat" },
-        { "id": 10, "arab": "مِقَصٌّ", "arti": "Gunting" },
-        { "id": 11, "arab": "قَلَمُ تَحْدِيدٍ", "arti": "Spidol penanda / Stabilo" },
-        { "id": 12, "arab": "طَامِسٌ", "arti": "Tipe-X / Cairan koreksi" }
+        {
+          "id": 1,
+          "arab": "كِتَابٌ",
+          "arti": "Buku"
+        },
+        {
+          "id": 2,
+          "arab": "كُرَّاسَةٌ",
+          "arti": "Buku tulis"
+        },
+        {
+          "id": 3,
+          "arab": "قَلَمٌ",
+          "arti": "Pulpen / Pena"
+        },
+        {
+          "id": 4,
+          "arab": "قَلَمُ رَصَاصٍ",
+          "arti": "Pensil"
+        },
+        {
+          "id": 5,
+          "arab": "مِبْرَاةٌ",
+          "arti": "Rautan pensil"
+        },
+        {
+          "id": 6,
+          "arab": "مِمْحَاةٌ",
+          "arti": "Penghapus"
+        },
+        {
+          "id": 7,
+          "arab": "مِسْطَرَةٌ",
+          "arti": "Penggaris"
+        },
+        {
+          "id": 8,
+          "arab": "مِقْلَمَةٌ",
+          "arti": "Tempat pensil / Kotak pensil"
+        },
+        {
+          "id": 9,
+          "arab": "لَاصِقٌ",
+          "arti": "Selotip / Perekat"
+        },
+        {
+          "id": 10,
+          "arab": "مِقَصٌّ",
+          "arti": "Gunting"
+        },
+        {
+          "id": 11,
+          "arab": "قَلَمُ تَحْدِيدٍ",
+          "arti": "Spidol penanda / Stabilo"
+        },
+        {
+          "id": 12,
+          "arab": "طَامِسٌ",
+          "arti": "Tipe-X / Cairan koreksi"
+        }
       ],
       "kalam": null,
       "qawaid": null,
@@ -196,7 +244,216 @@
             "pembahasan": "هَلْ عِنْدَكَ مِمْحَاةٌ؟ (Apakah kamu punya penghapus?) adalah ungkapan percakapan yang tepat."
           }
         ]
-      }
+      },
+      "tadribat": [
+        {
+          "id": "b1-t1",
+          "judul": "Latihan 1 — Benar / Salah",
+          "judul_arab": "التَّدْرِيبُ الثَّانِي",
+          "perintah_arab": "قُلْ (صَحِيحٌ) إِذَا كَانَتِ الْجُمْلَةُ صَحِيحَةً وَقُلْ (خَطَأٌ) إِذَا كَانَتِ الْجُمْلَةُ غَيْرَ صَحِيحَةٍ",
+          "perintah_id": "Katakan (صَحِيحٌ / Benar) jika kalimat sesuai teks bacaan, dan (خَطَأٌ / Salah) jika tidak sesuai.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "عُمَرُ طَالِبٌ جَدِيدٌ فِي الْجَامِعَةِ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar adalah santri baru di Ma'had Al-Quds (فِي مَعْهَدِ الْقُدْسِ), bukan di universitas."
+            },
+            {
+              "no": 2,
+              "soal_arab": "ذَهَبَ عُمَرُ إِلَى الْمَقْصَفِ لِشِرَاءِ أَدَوَاتٍ مَدْرَسِيَّةٍ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar pergi ke toko buku (الْمَكْتَبَةِ), bukan ke kantin (الْمَقْصَفِ)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "اِشْتَرَى عُمَرُ مِنَ الْمَكْتَبَةِ أَدَوَاتٍ مَدْرَسِيَّةً",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, Umar memang membeli peralatan sekolah di toko buku."
+            },
+            {
+              "no": 4,
+              "soal_arab": "اِشْتَرَى عُمَرُ مِنَ الْمَكْتَبَةِ كِتَابًا وَكُرَّاسَةً",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, buku dan buku tulis termasuk barang yang dibeli Umar."
+            },
+            {
+              "no": 5,
+              "soal_arab": "اِشْتَرَى عُمَرُ مِنَ الْمَكْتَبَةِ حَقِيبَةً وَمَجَلَّةً",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, tas (حَقِيبَةً) dan majalah (مَجَلَّةً) tidak ada dalam teks bacaan."
+            },
+            {
+              "no": 6,
+              "soal_arab": "رَجَعَ عُمَرُ إِلَى بَيْتِهِ حَزِينًا",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar pulang ke rumahnya dengan gembira (مَسْرُورًا), bukan sedih (حَزِينًا)."
+            }
+          ]
+        },
+        {
+          "id": "b1-t2",
+          "judul": "Latihan 2 — Melengkapi Kalimat",
+          "judul_arab": "التَّدْرِيبُ الثَّالِثُ",
+          "perintah_arab": "اِمْلَأِ الْفَرَاغَاتِ الْآتِيَةَ بِكَلِمَةٍ مُنَاسِبَةٍ",
+          "perintah_id": "Isilah titik-titik berikut dengan kata yang tepat dari pilihan kata yang tersedia.",
+          "pilihan_kata": [
+            "اِشْتَرَى",
+            "مَسْرُورًا",
+            "جَدِيدٌ",
+            "الْمَكْتَبَةِ",
+            "كِتَابًا",
+            "تَعَلَّمَ"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "اِشْتَرَى عُمَرُ مِنَ الْمَكْتَبَةِ ...........",
+              "jawaban_arab": "كِتَابًا",
+              "penjelasan": "Objek (maf'ul bih) yang dibeli Umar dari toko buku adalah sebuah buku (كِتَابًا)."
+            },
+            {
+              "no": 2,
+              "soal_arab": "عُمَرُ طَالِبٌ ........ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ",
+              "jawaban_arab": "جَدِيدٌ",
+              "penjelasan": "Sifat yang cocok untuk طَالِبٌ (santri) adalah جَدِيدٌ (baru)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "........... عُمَرُ مِنَ الْمَكْتَبَةِ أَدَوَاتٍ مَدْرَسِيَّةً",
+              "jawaban_arab": "اِشْتَرَى",
+              "penjelasan": "Kata kerja yang tepat adalah اِشْتَرَى (telah membeli)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "رَجَعَ عُمَرُ إِلَى بَيْتِهِ ..............",
+              "jawaban_arab": "مَسْرُورًا",
+              "penjelasan": "Keadaan Umar saat pulang adalah dengan gembira (مَسْرُورًا)."
+            },
+            {
+              "no": 5,
+              "soal_arab": "ذَهَبَ عُمَرُ إِلَى ...........",
+              "jawaban_arab": "الْمَكْتَبَةِ",
+              "penjelasan": "Setelah huruf jar إِلَى diikuti isim majrur tempat tujuan: الْمَكْتَبَةِ (toko buku)."
+            },
+            {
+              "no": 6,
+              "soal_arab": ".......... عُمَرُ الْقُرْآنَ وَاللُّغَةَ الْعَرَبِيَّةَ",
+              "jawaban_arab": "تَعَلَّمَ",
+              "penjelasan": "Kata kerja yang tepat adalah تَعَلَّمَ (telah belajar)."
+            }
+          ]
+        },
+        {
+          "id": "b1-t3",
+          "judul": "Latihan 3 — Menyusun Kata Menjadi Kalimat",
+          "judul_arab": "ب- تَرْتِيبُ الْكَلِمَاتِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْكَلِمَاتِ لِتَكُونَ جُمْلَةً مُفِيدَةً وَابْدَأْ بِالْكَلِمَةِ الَّتِي تَحْتَهَا خَطٌّ",
+          "perintah_id": "Susunlah kata-kata berikut menjadi kalimat sempurna, dimulai dari kata yang ditandai.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "[هَذَا] – مِقْلَمَةٌ – قَلَمٌ – وَ – هَذِهِ",
+              "jawaban_arab": "هَذَا قَلَمٌ وَهَذِهِ مِقْلَمَةٌ",
+              "penjelasan": "هَذَا untuk mudzakkar (قَلَمٌ) dan هَذِهِ untuk mu'annats (مِقْلَمَةٌ)."
+            },
+            {
+              "no": 2,
+              "soal_arab": "وَ – [هَذِهِ] – كِتَابٌ – هَذَا – كُرَّاسَةٌ",
+              "jawaban_arab": "هَذِهِ كُرَّاسَةٌ وَهَذَا كِتَابٌ",
+              "penjelasan": "Dimulai dari هَذِهِ (mu'annats -> كُرَّاسَةٌ), lalu وَهَذَا (mudzakkar -> كِتَابٌ)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "قَلَمُ رَصَاصٍ – وَ – هَذَا – لَاصِقٌ – [هَذَا]",
+              "jawaban_arab": "هَذَا قَلَمُ رَصَاصٍ وَهَذَا لَاصِقٌ",
+              "penjelasan": "Keduanya mudzakkar sehingga memakai هَذَا (boleh juga هَذَا لَاصِقٌ وَهَذَا قَلَمُ رَصَاصٍ)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "كُرَّاسَةٌ – [هَذِهِ] – كِتَابٌ – وَ – هَذَا",
+              "jawaban_arab": "هَذِهِ كُرَّاسَةٌ وَهَذَا كِتَابٌ",
+              "penjelasan": "هَذِهِ berpasangan dengan كُرَّاسَةٌ dan هَذَا berpasangan dengan كِتَابٌ."
+            },
+            {
+              "no": 5,
+              "soal_arab": "وَ – هَذِهِ – مِبْرَاةٌ – [هَذِهِ] – مِمْحَاةٌ",
+              "jawaban_arab": "هَذِهِ مِبْرَاةٌ وَهَذِهِ مِمْحَاةٌ",
+              "penjelasan": "Keduanya mu'annats (ber-ta' marbuthah) sehingga memakai هَذِهِ."
+            },
+            {
+              "no": 6,
+              "soal_arab": "[هَذَا] – وَ – قَلَمُ تَحْدِيدٍ – هَذِهِ – مِسْطَرَةٌ",
+              "jawaban_arab": "هَذَا قَلَمُ تَحْدِيدٍ وَهَذِهِ مِسْطَرَةٌ",
+              "penjelasan": "قَلَمُ تَحْدِيدٍ mudzakkar (هَذَا) dan مِسْطَرَةٌ mu'annats (هَذِهِ)."
+            }
+          ]
+        },
+        {
+          "id": "b1-t4",
+          "judul": "Latihan 4 — Membuat Kalimat Sempurna",
+          "judul_arab": "ج- تَكْوِينُ الْجُمَلِ",
+          "perintah_arab": "كَوِّنْ جُمْلَةً مُفِيدَةً مِنْ هَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Buatlah kalimat sempurna dari setiap kata berikut (lihat contoh jawaban yang tepat).",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "مَكْتَبَةٌ",
+              "jawaban_arab": "ذَهَبَ عُمَرُ إِلَى الْمَكْتَبَةِ.",
+              "penjelasan": "Contoh kalimat: Umar pergi ke toko buku."
+            },
+            {
+              "no": 2,
+              "soal_arab": "مَقْصَفٌ",
+              "jawaban_arab": "ذَهَبَ الطَّالِبُ إِلَى الْمَقْصَفِ.",
+              "penjelasan": "Contoh kalimat: Santri pergi ke kantin."
+            },
+            {
+              "no": 3,
+              "soal_arab": "حَقِيبَةٌ",
+              "jawaban_arab": "هَذِهِ حَقِيبَةٌ جَدِيدَةٌ.",
+              "penjelasan": "Contoh kalimat: Ini adalah tas baru."
+            },
+            {
+              "no": 4,
+              "soal_arab": "مِقَصٌّ",
+              "jawaban_arab": "اِشْتَرَى عُمَرُ مِقَصًّا مِنَ الْمَكْتَبَةِ.",
+              "penjelasan": "Contoh kalimat: Umar membeli gunting dari toko buku."
+            },
+            {
+              "no": 5,
+              "soal_arab": "مَجَلَّةٌ",
+              "jawaban_arab": "قَرَأَ عُمَرُ مَجَلَّةً مُفِيدَةً.",
+              "penjelasan": "Contoh kalimat: Umar membaca majalah yang bermanfaat."
+            },
+            {
+              "no": 6,
+              "soal_arab": "بَيْتٌ",
+              "jawaban_arab": "رَجَعَ عُمَرُ إِلَى بَيْتِهِ مَسْرُورًا.",
+              "penjelasan": "Contoh kalimat: Umar pulang ke rumahnya dengan gembira."
+            }
+          ]
+        },
+        {
+          "id": "b1-t5",
+          "judul": "Latihan 5 — Menyusun Kalimat Menjadi Cerita",
+          "judul_arab": "د- تَرْتِيبُ الْقِصَّةِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْجُمَلَ لِتَكُونَ قِصَّةً",
+          "perintah_id": "Susunlah 4 kalimat acak berikut agar menjadi cerita yang runtut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "١- اِشْتَرَى مُحَمَّدٌ مِنَ الْمَكْتَبَةِ كِتَابًا وَقَلَمًا وَكُرَّاسَةً\n٢- ذَهَبَ مُحَمَّدٌ إِلَى الْمَكْتَبَةِ لِشِرَاءِ أَدَوَاتٍ مَدْرَسِيَّةٍ\n٣- رَجَعَ مُحَمَّدٌ إِلَى بَيْتِهِ مَسْرُورًا\n٤- مُحَمَّدٌ طَالِبٌ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ",
+              "jawaban_arab": "١- مُحَمَّدٌ طَالِبٌ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ.\n٢- ذَهَبَ مُحَمَّدٌ إِلَى الْمَكْتَبَةِ لِشِرَاءِ أَدَوَاتٍ مَدْرَسِيَّةٍ.\n٣- اِشْتَرَى مُحَمَّدٌ مِنَ الْمَكْتَبَةِ كِتَابًا وَقَلَمًا وَكُرَّاسَةً.\n٤- رَجَعَ مُحَمَّدٌ إِلَى بَيْتِهِ مَسْرُورًا.",
+              "penjelasan": "Urutan logis: (4) Perkenalan Muhammad -> (2) Pergi ke toko buku -> (1) Membeli buku, pulpen & buku tulis -> (3) Pulang ke rumah dengan gembira."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bab-2",
@@ -206,18 +463,66 @@
       "deskripsi": "Mufrodat peralatan kelas, Qawa'id Isim Isyarah (ذَلِكَ وَتِلْكَ), Qira'ah, serta latihan CBT pilihan ganda.",
       "status": "tersedia",
       "mufrodat": [
-        { "id": 1, "arab": "كُرْسِيٌّ", "arti": "Kursi" },
-        { "id": 2, "arab": "مَكْتَبٌ", "arti": "Meja" },
-        { "id": 3, "arab": "سَبُّورَةٌ", "arti": "Papan tulis" },
-        { "id": 4, "arab": "قَلَمُ سَبُّورَةٍ", "arti": "Spidol papan tulis" },
-        { "id": 5, "arab": "مِرْوَحَةٌ", "arti": "Kipas angin" },
-        { "id": 6, "arab": "مِلَفٌّ", "arti": "Map / Berkas" },
-        { "id": 7, "arab": "دَبُّوسٌ", "arti": "Pin / Jarum pentul" },
-        { "id": 8, "arab": "دَبَّاسَةٌ", "arti": "Stepler / Steples" },
-        { "id": 9, "arab": "تِلْفَازٌ", "arti": "Televisi" },
-        { "id": 10, "arab": "غِرَاءٌ", "arti": "Lem" },
-        { "id": 11, "arab": "مِمْسَحَةٌ", "arti": "Penghapus papan tulis" },
-        { "id": 12, "arab": "وَرَقَةٌ", "arti": "Kertas" }
+        {
+          "id": 1,
+          "arab": "كُرْسِيٌّ",
+          "arti": "Kursi"
+        },
+        {
+          "id": 2,
+          "arab": "مَكْتَبٌ",
+          "arti": "Meja"
+        },
+        {
+          "id": 3,
+          "arab": "سَبُّورَةٌ",
+          "arti": "Papan tulis"
+        },
+        {
+          "id": 4,
+          "arab": "قَلَمُ سَبُّورَةٍ",
+          "arti": "Spidol papan tulis"
+        },
+        {
+          "id": 5,
+          "arab": "مِرْوَحَةٌ",
+          "arti": "Kipas angin"
+        },
+        {
+          "id": 6,
+          "arab": "مِلَفٌّ",
+          "arti": "Map / Berkas"
+        },
+        {
+          "id": 7,
+          "arab": "دَبُّوسٌ",
+          "arti": "Pin / Jarum pentul"
+        },
+        {
+          "id": 8,
+          "arab": "دَبَّاسَةٌ",
+          "arti": "Stepler / Steples"
+        },
+        {
+          "id": 9,
+          "arab": "تِلْفَازٌ",
+          "arti": "Televisi"
+        },
+        {
+          "id": 10,
+          "arab": "غِرَاءٌ",
+          "arti": "Lem"
+        },
+        {
+          "id": 11,
+          "arab": "مِمْسَحَةٌ",
+          "arti": "Penghapus papan tulis"
+        },
+        {
+          "id": 12,
+          "arab": "وَرَقَةٌ",
+          "arti": "Kertas"
+        }
       ],
       "kalam": null,
       "qawaid": {
@@ -373,7 +678,7 @@
           },
           {
             "id": "b2-s9",
-            "bab_id": "kalam",
+            "bab_id": "bab-2",
             "maharah": "kalam",
             "instruksi": "Pilihlah jawaban lisan yang tepat saat temanmu menunjuk televisi di pojok kelas.",
             "pertanyaan_arab": "خَالِدٌ: مَا ذَلِكَ فِي زَاوِيَةِ الْفَصْلِ؟\nعُمَرُ: ...................",
@@ -402,7 +707,305 @@
             "pembahasan": "أَيْنَ الْمِمْسَحَةُ؟ artinya 'Di mana penghapus papan tulis?'"
           }
         ]
-      }
+      },
+      "tadribat": [
+        {
+          "id": "b2-t1",
+          "judul": "Latihan 1 — Mengisi Isim Isyarah (ذَلِكَ / تِلْكَ)",
+          "judul_arab": "التَّدْرِيبُ الْأَوَّلُ",
+          "perintah_arab": "ضَعِ اسْمَ الْإِشَارَةِ الصَّحِيحَ لِهَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Letakkan isim isyarah (ذَلِكَ / تِلْكَ) yang tepat untuk setiap kata berikut.",
+          "pilihan_kata": [
+            "ذَلِكَ",
+            "تِلْكَ"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "........... مِلَفٌّ",
+              "jawaban_arab": "ذَلِكَ مِلَفٌّ",
+              "penjelasan": "مِلَفٌّ mudzakkar (tanpa ta' marbuthah), maka memakai ذَلِكَ."
+            },
+            {
+              "no": 2,
+              "soal_arab": "........... مِرْوَحَةٌ",
+              "jawaban_arab": "تِلْكَ مِرْوَحَةٌ",
+              "penjelasan": "مِرْوَحَةٌ mu'annats (ber-ta' marbuthah), maka memakai تِلْكَ."
+            },
+            {
+              "no": 3,
+              "soal_arab": "........... قَلَمُ سَبُّورَةٍ",
+              "jawaban_arab": "ذَلِكَ قَلَمُ سَبُّورَةٍ",
+              "penjelasan": "Kata intinya قَلَمٌ (mudzakkar), sehingga memakai ذَلِكَ."
+            },
+            {
+              "no": 4,
+              "soal_arab": "........... دَبَّاسَةٌ",
+              "jawaban_arab": "تِلْكَ دَبَّاسَةٌ",
+              "penjelasan": "دَبَّاسَةٌ mu'annats (ber-ta' marbuthah), maka memakai تِلْكَ."
+            }
+          ]
+        },
+        {
+          "id": "b2-t2",
+          "judul": "Latihan 2 — Mengisi Kata Sesuai Isim Isyarah",
+          "judul_arab": "التَّدْرِيبُ الثَّانِي",
+          "perintah_arab": "ضَعْ كَلِمَةً جَدِيدَةً مُنَاسِبَةً لِاسْمِ الْإِشَارَةِ",
+          "perintah_id": "Tulislah kata benda baru yang sesuai dengan isim isyarah (ذَلِكَ / تِلْكَ) berikut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "ذَلِكَ ...........",
+              "jawaban_arab": "ذَلِكَ كُرْسِيٌّ",
+              "penjelasan": "Contoh benda mudzakkar: كُرْسِيٌّ (kursi)."
+            },
+            {
+              "no": 2,
+              "soal_arab": "ذَلِكَ ...........",
+              "jawaban_arab": "ذَلِكَ مَكْتَبٌ",
+              "penjelasan": "Contoh benda mudzakkar: مَكْتَبٌ (meja)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "تِلْكَ ...........",
+              "jawaban_arab": "تِلْكَ سَبُّورَةٌ",
+              "penjelasan": "Contoh benda mu'annats: سَبُّورَةٌ (papan tulis)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "تِلْكَ ...........",
+              "jawaban_arab": "تِلْكَ مِمْسَحَةٌ",
+              "penjelasan": "Contoh benda mu'annats: مِمْسَحَةٌ (penghapus papan tulis)."
+            },
+            {
+              "no": 5,
+              "soal_arab": "ذَلِكَ ...........",
+              "jawaban_arab": "ذَلِكَ تِلْفَازٌ",
+              "penjelasan": "Contoh benda mudzakkar: تِلْفَازٌ (televisi)."
+            },
+            {
+              "no": 6,
+              "soal_arab": "تِلْكَ ...........",
+              "jawaban_arab": "تِلْكَ وَرَقَةٌ",
+              "penjelasan": "Contoh benda mu'annats: وَرَقَةٌ (kertas)."
+            },
+            {
+              "no": 7,
+              "soal_arab": "تِلْكَ ...........",
+              "jawaban_arab": "تِلْكَ مِرْوَحَةٌ",
+              "penjelasan": "Contoh benda mu'annats: مِرْوَحَةٌ (kipas angin)."
+            }
+          ]
+        },
+        {
+          "id": "b2-t3",
+          "judul": "Latihan 3 — Benar / Salah",
+          "judul_arab": "التَّدْرِيبُ الثَّانِي (الْقِرَاءَةُ)",
+          "perintah_arab": "قُلْ (صَحِيحٌ) إِذَا كَانَتِ الْجُمْلَةُ صَحِيحَةً وَقُلْ (خَطَأٌ) إِذَا كَانَتِ الْجُمْلَةُ غَيْرَ صَحِيحَةٍ",
+          "perintah_id": "Katakan (صَحِيحٌ / Benar) jika sesuai teks bacaan 'فِي الْفَصْلِ', dan (خَطَأٌ / Salah) jika tidak.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "وَصَلَ عُمَرُ إِلَى الْمَعْهَدِ مُبَكِّرًا",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, Umar tiba di ma'had lebih awal."
+            },
+            {
+              "no": 2,
+              "soal_arab": "اِتَّجَهَ عُمَرُ إِلَى الْمَسْجِدِ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar menuju ke kelas (إِلَى الْفَصْلِ), bukan ke masjid."
+            },
+            {
+              "no": 3,
+              "soal_arab": "وَجَدَ عُمَرُ فِي الْفَصْلِ كَرَاسِيًا وَمَكْتَبًا وَسَبُّورَةً وَتِلْفَازًا",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, seluruh benda tersebut ada di dalam kelas."
+            },
+            {
+              "no": 4,
+              "soal_arab": "وَجَدَ عُمَرُ عَلَى السَّقْفِ سَاعَةً",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, di langit-langit ada kipas angin (مِرْوَحَةً), bukan jam."
+            },
+            {
+              "no": 5,
+              "soal_arab": "جَلَسَ عُمَرُ عَلَى الْكُرْسِيِّ الْخَلْفِيِّ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar duduk di kursi paling depan (الْأَمَامِيِّ), bukan belakang."
+            },
+            {
+              "no": 6,
+              "soal_arab": "مَا اهْتَمَّ عُمَرُ بِالدُّرُوسِ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar memperhatikan pelajaran dengan sungguh-sungguh (اِهْتِمَامًا كَبِيرًا)."
+            }
+          ]
+        },
+        {
+          "id": "b2-t4",
+          "judul": "Latihan 4 — Melengkapi Kalimat",
+          "judul_arab": "التَّدْرِيبُ الثَّالِثُ",
+          "perintah_arab": "اِمْلَأِ الْفَرَاغَاتِ الْآتِيَةَ بِكَلِمَةٍ مُنَاسِبَةٍ",
+          "perintah_id": "Isilah titik-titik berikut dengan kata yang tepat dari pilihan yang tersedia.",
+          "pilihan_kata": [
+            "اِتَّجَهَ",
+            "الْكُرْسِيِّ",
+            "كَرَاسِيًا",
+            "مُبَكِّرًا",
+            "اِهْتَمَّ",
+            "الْمَكْتَبِ"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "وَجَدَ عُمَرُ فِي الْفَصْلِ ...........",
+              "jawaban_arab": "كَرَاسِيًا",
+              "penjelasan": "Umar mendapati kursi-kursi (كَرَاسِيًا) di dalam kelas."
+            },
+            {
+              "no": 2,
+              "soal_arab": "وَصَلَ عُمَرُ إِلَى الْمَعْهَدِ ...........",
+              "jawaban_arab": "مُبَكِّرًا",
+              "penjelasan": "Umar tiba di ma'had lebih awal (مُبَكِّرًا)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "........... عُمَرُ إِلَى الْفَصْلِ",
+              "jawaban_arab": "اِتَّجَهَ",
+              "penjelasan": "Kata kerja yang tepat: اِتَّجَهَ (menuju)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "........... عُمَرُ بِالدُّرُوسِ اِهْتِمَامًا كَبِيرًا",
+              "jawaban_arab": "اِهْتَمَّ",
+              "penjelasan": "Kata kerja yang tepat: اِهْتَمَّ (memperhatikan)."
+            },
+            {
+              "no": 5,
+              "soal_arab": "جَلَسَ عُمَرُ عَلَى ........... الْأَمَامِيِّ",
+              "jawaban_arab": "الْكُرْسِيِّ",
+              "penjelasan": "Umar duduk di atas kursi (الْكُرْسِيِّ) paling depan."
+            },
+            {
+              "no": 6,
+              "soal_arab": "وَجَدَ عُمَرُ عَلَى ........... مِلَفًّا وَغِرَاءً وَدَبُّوسًا وَدَبَّاسَةً وَمِمْسَحَةً وَوَرَقَةً",
+              "jawaban_arab": "الْمَكْتَبِ",
+              "penjelasan": "Benda-benda tersebut berada di atas meja (عَلَى الْمَكْتَبِ)."
+            }
+          ]
+        },
+        {
+          "id": "b2-t5",
+          "judul": "Latihan 5 — Menyusun Kata Menjadi Kalimat",
+          "judul_arab": "ب- تَرْتِيبُ الْكَلِمَاتِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْكَلِمَاتِ لِتَكُونَ جُمْلَةً مُفِيدَةً وَابْدَأْ بِالْكَلِمَةِ الَّتِي تَحْتَهَا خَطٌّ",
+          "perintah_id": "Susunlah kata-kata berikut menjadi kalimat sempurna, dimulai dari kata yang ditandai.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "[ذَلِكَ] – سَبُّورَةٌ – وَ – قَلَمُ سَبُّورَةٍ – تِلْكَ",
+              "jawaban_arab": "ذَلِكَ قَلَمُ سَبُّورَةٍ وَتِلْكَ سَبُّورَةٌ",
+              "penjelasan": "قَلَمُ سَبُّورَةٍ mudzakkar (ذَلِكَ) dan سَبُّورَةٌ mu'annats (تِلْكَ)."
+            },
+            {
+              "no": 2,
+              "soal_arab": "وَ – [تِلْكَ] – مِرْوَحَةٌ – تِلْفَازٌ – ذَلِكَ",
+              "jawaban_arab": "تِلْكَ مِرْوَحَةٌ وَذَلِكَ تِلْفَازٌ",
+              "penjelasan": "مِرْوَحَةٌ mu'annats (تِلْكَ) dan تِلْفَازٌ mudzakkar (ذَلِكَ)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "دَبُّوسٌ – وَ – دَبَّاسَةٌ – [تِلْكَ] – ذَلِكَ",
+              "jawaban_arab": "تِلْكَ دَبَّاسَةٌ وَذَلِكَ دَبُّوسٌ",
+              "penjelasan": "دَبَّاسَةٌ mu'annats (تِلْكَ) dan دَبُّوسٌ mudzakkar (ذَلِكَ)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "مَكْتَبٌ – [ذَلِكَ] – كُرْسِيٌّ – وَ – ذَلِكَ",
+              "jawaban_arab": "ذَلِكَ مَكْتَبٌ وَذَلِكَ كُرْسِيٌّ",
+              "penjelasan": "Keduanya mudzakkar sehingga memakai ذَلِكَ."
+            },
+            {
+              "no": 5,
+              "soal_arab": "وَ – [ذَلِكَ] – غِرَاءٌ – ذَلِكَ – مِلَفٌّ",
+              "jawaban_arab": "ذَلِكَ غِرَاءٌ وَذَلِكَ مِلَفٌّ",
+              "penjelasan": "Keduanya mudzakkar sehingga memakai ذَلِكَ."
+            },
+            {
+              "no": 6,
+              "soal_arab": "وَرَقَةٌ – وَ – تِلْكَ – مِمْسَحَةٌ – [تِلْكَ]",
+              "jawaban_arab": "تِلْكَ وَرَقَةٌ وَتِلْكَ مِمْسَحَةٌ",
+              "penjelasan": "Keduanya mu'annats sehingga memakai تِلْكَ."
+            }
+          ]
+        },
+        {
+          "id": "b2-t6",
+          "judul": "Latihan 6 — Membuat Kalimat Sempurna",
+          "judul_arab": "ج- تَكْوِينُ الْجُمَلِ",
+          "perintah_arab": "كَوِّنْ جُمْلَةً مُفِيدَةً مِنْ هَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Buatlah kalimat sempurna dari setiap kata berikut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "وَصَلَ",
+              "jawaban_arab": "وَصَلَ عُمَرُ إِلَى الْمَعْهَدِ مُبَكِّرًا.",
+              "penjelasan": "Contoh: Umar tiba di ma'had lebih awal."
+            },
+            {
+              "no": 2,
+              "soal_arab": "فَصْلٌ",
+              "jawaban_arab": "هَذَا فَصْلٌ نَظِيفٌ.",
+              "penjelasan": "Contoh: Ini adalah kelas yang bersih."
+            },
+            {
+              "no": 3,
+              "soal_arab": "اِتَّجَهَ",
+              "jawaban_arab": "اِتَّجَهَ الطَّالِبُ إِلَى الْفَصْلِ.",
+              "penjelasan": "Contoh: Santri menuju ke kelas."
+            },
+            {
+              "no": 4,
+              "soal_arab": "اِسْتَمَعَ",
+              "jawaban_arab": "اِسْتَمَعَ عُمَرُ إِلَى الْمُدَرِّسِ.",
+              "penjelasan": "Contoh: Umar mendengarkan guru."
+            },
+            {
+              "no": 5,
+              "soal_arab": "اِهْتَمَّ",
+              "jawaban_arab": "اِهْتَمَّ الطَّالِبُ بِالدُّرُوسِ.",
+              "penjelasan": "Contoh: Santri memperhatikan pelajaran."
+            },
+            {
+              "no": 6,
+              "soal_arab": "مِرْوَحَةٌ",
+              "jawaban_arab": "تِلْكَ مِرْوَحَةٌ عَلَى السَّقْفِ.",
+              "penjelasan": "Contoh: Itu adalah kipas angin di langit-langit."
+            }
+          ]
+        },
+        {
+          "id": "b2-t7",
+          "judul": "Latihan 7 — Menyusun Kalimat Menjadi Cerita",
+          "judul_arab": "د- تَرْتِيبُ الْقِصَّةِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْجُمَلَ لِتَكُونَ قِصَّةً",
+          "perintah_id": "Susunlah 5 kalimat berikut agar menjadi cerita yang runtut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "١- اِتَّجَهَ إِلَى الْفَصْلِ\n٢- جَلَسَ عَلَى الْكُرْسِيِّ الْأَمَامِيِّ\n٣- وَصَلَ هِشَامٌ إِلَى الْمَعْهَدِ مُبَكِّرًا\n٤- اِسْتَمَعَ إِلَى الْمُدَرِّسِ\n٥- وَجَدَ فِي الْفَصْلِ كَرَاسِيًا وَمَكْتَبًا وَسَبُّورَةً",
+              "jawaban_arab": "١- وَصَلَ هِشَامٌ إِلَى الْمَعْهَدِ مُبَكِّرًا.\n٢- اِتَّجَهَ إِلَى الْفَصْلِ.\n٣- وَجَدَ فِي الْفَصْلِ كَرَاسِيًا وَمَكْتَبًا وَسَبُّورَةً.\n٤- جَلَسَ عَلَى الْكُرْسِيِّ الْأَمَامِيِّ.\n٥- اِسْتَمَعَ إِلَى الْمُدَرِّسِ.",
+              "penjelasan": "Urutan: (3) Tiba di ma'had -> (1) Menuju kelas -> (5) Mendapati perabot kelas -> (2) Duduk di kursi depan -> (4) Mendengarkan guru."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bab-3",
@@ -412,31 +1015,115 @@
       "deskripsi": "Mufrodat lingkungan ma'had, Al-Kalam (percakapan perkenalan), Qira'ah, Qawa'id Isim Dhamir (أَنَا وَأَنْتَ وَأَنْتِ), dan latihan CBT.",
       "status": "tersedia",
       "mufrodat": [
-        { "id": 1, "arab": "طَالِبَةٌ", "arti": "Siswi / Santriwati" },
-        { "id": 2, "arab": "طَالِبٌ", "arti": "Siswa / Santri" },
-        { "id": 3, "arab": "فَصْلٌ", "arti": "Kelas" },
-        { "id": 4, "arab": "حَقِيبَةٌ", "arti": "Tas" },
-        { "id": 5, "arab": "سَيَّارَةٌ", "arti": "Mobil" },
-        { "id": 6, "arab": "الْقُرْآنُ", "arti": "Al-Qur'an" },
-        { "id": 7, "arab": "دَرَّاجَةٌ نَارِيَّةٌ", "arti": "Sepeda motor" },
-        { "id": 8, "arab": "حَافِلَةٌ", "arti": "Bus" },
-        { "id": 9, "arab": "جَرَسٌ", "arti": "Bel / Lonceng" },
-        { "id": 10, "arab": "كُرْسِيٌّ", "arti": "Kursi" },
-        { "id": 11, "arab": "مَعْهَدٌ", "arti": "Ma'had / Pesantren" },
-        { "id": 12, "arab": "ظَهْرٌ", "arti": "Punggung" }
+        {
+          "id": 1,
+          "arab": "طَالِبَةٌ",
+          "arti": "Siswi / Santriwati"
+        },
+        {
+          "id": 2,
+          "arab": "طَالِبٌ",
+          "arti": "Siswa / Santri"
+        },
+        {
+          "id": 3,
+          "arab": "فَصْلٌ",
+          "arti": "Kelas"
+        },
+        {
+          "id": 4,
+          "arab": "حَقِيبَةٌ",
+          "arti": "Tas"
+        },
+        {
+          "id": 5,
+          "arab": "سَيَّارَةٌ",
+          "arti": "Mobil"
+        },
+        {
+          "id": 6,
+          "arab": "الْقُرْآنُ",
+          "arti": "Al-Qur'an"
+        },
+        {
+          "id": 7,
+          "arab": "دَرَّاجَةٌ نَارِيَّةٌ",
+          "arti": "Sepeda motor"
+        },
+        {
+          "id": 8,
+          "arab": "حَافِلَةٌ",
+          "arti": "Bus"
+        },
+        {
+          "id": 9,
+          "arab": "جَرَسٌ",
+          "arti": "Bel / Lonceng"
+        },
+        {
+          "id": 10,
+          "arab": "كُرْسِيٌّ",
+          "arti": "Kursi"
+        },
+        {
+          "id": 11,
+          "arab": "مَعْهَدٌ",
+          "arti": "Ma'had / Pesantren"
+        },
+        {
+          "id": 12,
+          "arab": "ظَهْرٌ",
+          "arti": "Punggung"
+        }
       ],
       "kalam": {
         "judul_arab": "الْحِوَارُ — تَعَارُفٌ",
         "dialog": [
-          { "pembicara": "عُمَرُ", "arab": "السَّلَامُ عَلَيْكُمْ", "arti": "Assalamu'alaikum." },
-          { "pembicara": "خَالِدٌ", "arab": "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ", "arti": "Wa'alaikumussalam warahmatullah." },
-          { "pembicara": "عُمَرُ", "arab": "كَيْفَ حَالُكَ؟", "arti": "Bagaimana kabarmu?" },
-          { "pembicara": "خَالِدٌ", "arab": "الْحَمْدُ لِلَّهِ، أَنَا بِخَيْرٍ. وَأَنْتَ كَيْفَ حَالُكَ؟", "arti": "Alhamdulillah, aku baik-baik saja. Dan kamu, bagaimana kabarmu?" },
-          { "pembicara": "عُمَرُ", "arab": "بِخَيْرٍ وَالْحَمْدُ لِلَّهِ", "arti": "Baik, alhamdulillah." },
-          { "pembicara": "عُمَرُ", "arab": "مَا اسْمُكَ؟", "arti": "Siapa namamu?" },
-          { "pembicara": "خَالِدٌ", "arab": "اِسْمِي خَالِدٌ، وَأَنْتَ مَا اسْمُكَ؟", "arti": "Namaku Khalid, dan kamu siapa namamu?" },
-          { "pembicara": "عُمَرُ", "arab": "اِسْمِي عُمَرُ، أَهْلًا وَسَهْلًا", "arti": "Namaku Umar, selamat datang." },
-          { "pembicara": "خَالِدٌ", "arab": "أَهْلًا بِكَ", "arti": "Selamat datang juga." }
+          {
+            "pembicara": "عُمَرُ",
+            "arab": "السَّلَامُ عَلَيْكُمْ",
+            "arti": "Assalamu'alaikum."
+          },
+          {
+            "pembicara": "خَالِدٌ",
+            "arab": "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ",
+            "arti": "Wa'alaikumussalam warahmatullah."
+          },
+          {
+            "pembicara": "عُمَرُ",
+            "arab": "كَيْفَ حَالُكَ؟",
+            "arti": "Bagaimana kabarmu?"
+          },
+          {
+            "pembicara": "خَالِدٌ",
+            "arab": "الْحَمْدُ لِلَّهِ، أَنَا بِخَيْرٍ. وَأَنْتَ كَيْفَ حَالُكَ؟",
+            "arti": "Alhamdulillah, aku baik-baik saja. Dan kamu, bagaimana kabarmu?"
+          },
+          {
+            "pembicara": "عُمَرُ",
+            "arab": "بِخَيْرٍ وَالْحَمْدُ لِلَّهِ",
+            "arti": "Baik, alhamdulillah."
+          },
+          {
+            "pembicara": "عُمَرُ",
+            "arab": "مَا اسْمُكَ؟",
+            "arti": "Siapa namamu?"
+          },
+          {
+            "pembicara": "خَالِدٌ",
+            "arab": "اِسْمِي خَالِدٌ، وَأَنْتَ مَا اسْمُكَ؟",
+            "arti": "Namaku Khalid, dan kamu siapa namamu?"
+          },
+          {
+            "pembicara": "عُمَرُ",
+            "arab": "اِسْمِي عُمَرُ، أَهْلًا وَسَهْلًا",
+            "arti": "Namaku Umar, selamat datang."
+          },
+          {
+            "pembicara": "خَالِدٌ",
+            "arab": "أَهْلًا بِكَ",
+            "arti": "Selamat datang juga."
+          }
         ]
       },
       "qawaid": {
@@ -444,9 +1131,18 @@
         "judul_id": "Kata Ganti Orang Pertama & Kedua: Ana, Anta, Anti",
         "penjelasan": "أَنَا (Saya) adalah kata ganti orang pertama (mutakallim) untuk laki-laki maupun perempuan; أَنْتَ (Kamu laki-laki) untuk orang kedua mudzakkar (mukhathab); dan أَنْتِ (Kamu perempuan) untuk orang kedua mu'annats (mukhathabah).",
         "aturan": [
-          { "judul": "أَنَا (Saya — Mutakallim Laki-laki & Perempuan)", "contoh_arab": "أَنَا اِسْمُ الضَّمِيرِ لِلْمُتَكَلِّمِ الْمُذَكَّرِ وَالْمُؤَنَّثِ، مِثْلُ : أَنَا عُمَرُ وَأَنَا عَائِشَةُ." },
-          { "judul": "أَنْتَ (Kamu Laki-laki — Mukhathab Mudzakkar)", "contoh_arab": "أَنْتَ اِسْمُ الضَّمِيرِ لِلْمُخَاطَبِ الْمُذَكَّرِ، مِثْلُ : أَنْتَ خَالِدٌ." },
-          { "judul": "أَنْتِ (Kamu Perempuan — Mukhathabah Mu'annats)", "contoh_arab": "أَنْتِ اِسْمُ الضَّمِيرِ لِلْمُخَاطَبِ الْمُؤَنَّثِ، مِثْلُ : أَنْتِ خَدِيجَةُ." }
+          {
+            "judul": "أَنَا (Saya — Mutakallim Laki-laki & Perempuan)",
+            "contoh_arab": "أَنَا اِسْمُ الضَّمِيرِ لِلْمُتَكَلِّمِ الْمُذَكَّرِ وَالْمُؤَنَّثِ، مِثْلُ : أَنَا عُمَرُ وَأَنَا عَائِشَةُ."
+          },
+          {
+            "judul": "أَنْتَ (Kamu Laki-laki — Mukhathab Mudzakkar)",
+            "contoh_arab": "أَنْتَ اِسْمُ الضَّمِيرِ لِلْمُخَاطَبِ الْمُذَكَّرِ، مِثْلُ : أَنْتَ خَالِدٌ."
+          },
+          {
+            "judul": "أَنْتِ (Kamu Perempuan — Mukhathabah Mu'annats)",
+            "contoh_arab": "أَنْتِ اِسْمُ الضَّمِيرِ لِلْمُخَاطَبِ الْمُؤَنَّثِ، مِثْلُ : أَنْتِ خَدِيجَةُ."
+          }
         ]
       },
       "qiraah": {
@@ -620,7 +1316,348 @@
             "pembahasan": "مَا اسْمُكَ؟ artinya 'Siapa namamu?' (untuk laki-laki)."
           }
         ]
-      }
+      },
+      "tadribat": [
+        {
+          "id": "b3-t1",
+          "judul": "Latihan 1 — Latihan Percakapan (Al-Kalam)",
+          "judul_arab": "تَدْرِيبَاتُ الْكَلَامِ",
+          "perintah_arab": "تَبَادَلِ الْحِوَارَ مَعَ زَمِيلِكَ كَمَا فِي النَّمُوذَجِ",
+          "perintah_id": "Lakukan percakapan secara bergantian bersama temanmu seperti contoh berikut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "+ : السَّلَامُ عَلَيْكُمْ\n- : ...................\n+ : كَيْفَ حَالُكَ؟\n- : ...................\n+ : بِخَيْرٍ وَالْحَمْدُ لِلَّهِ",
+              "jawaban_arab": "- : وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ\n- : الْحَمْدُ لِلَّهِ، أَنَا بِخَيْرٍ. وَأَنْتَ كَيْفَ حَالُكَ؟",
+              "penjelasan": "Pola salam dan menanyakan kabar timbal balik dalam percakapan perkenalan (ta'aruf)."
+            }
+          ]
+        },
+        {
+          "id": "b3-t2",
+          "judul": "Latihan 2 — Menjawab Pertanyaan Sesuai Teks",
+          "judul_arab": "التَّدْرِيبُ الْأَوَّلُ (الْقِرَاءَةُ)",
+          "perintah_arab": "أَجِبْ عَنْ هَذِهِ الْأَسْئِلَةِ",
+          "perintah_id": "Jawablah pertanyaan berikut berdasarkan teks Qira'ah 'تَعَارُفٌ'.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "مَاذَا حَمَلَ عُمَرُ عَلَى ظَهْرِهِ؟",
+              "jawaban_arab": "حَمَلَ عُمَرُ حَقِيبَتَهُ عَلَى ظَهْرِهِ.",
+              "penjelasan": "Umar menggendong tasnya di punggungnya."
+            },
+            {
+              "no": 2,
+              "soal_arab": "كَيْفَ ذَهَبَ عُمَرُ إِلَى الْمَعْهَدِ؟",
+              "jawaban_arab": "ذَهَبَ عُمَرُ إِلَى الْمَعْهَدِ بِدَرَّاجَتِهِ النَّارِيَّةِ.",
+              "penjelasan": "Umar pergi ke ma'had dengan sepeda motornya."
+            },
+            {
+              "no": 3,
+              "soal_arab": "مَتَى وَصَلَ عُمَرُ إِلَى الْمَعْهَدِ؟",
+              "jawaban_arab": "وَصَلَ عُمَرُ عِنْدَمَا رَنَّ الْجَرَسُ.",
+              "penjelasan": "Umar tiba ketika bel berbunyi."
+            },
+            {
+              "no": 4,
+              "soal_arab": "هَلْ جَاءَ عُمَرُ إِلَى الْمَعْهَدِ مُتَأَخِّرًا؟",
+              "jawaban_arab": "لَا، بَلْ وَصَلَ عِنْدَمَا رَنَّ الْجَرَسُ.",
+              "penjelasan": "Tidak terlambat, ia tiba tepat saat bel berbunyi."
+            },
+            {
+              "no": 5,
+              "soal_arab": "لِمَاذَا بَحَثَ عُمَرُ عَنْ كُرْسِيٍّ؟",
+              "jawaban_arab": "بَحَثَ عُمَرُ عَنْ كُرْسِيٍّ لِيَجْلِسَ عَلَيْهِ.",
+              "penjelasan": "Umar mencari kursi untuk didudukinya."
+            },
+            {
+              "no": 6,
+              "soal_arab": "مَا اسْمُ الطَّالِبِ الَّذِي جَلَسَ بِجَانِبِ عُمَرَ؟",
+              "jawaban_arab": "اِسْمُهُ خَالِدٌ.",
+              "penjelasan": "Nama santri baru yang duduk di samping Umar adalah Khalid."
+            }
+          ]
+        },
+        {
+          "id": "b3-t3",
+          "judul": "Latihan 3 — Benar / Salah",
+          "judul_arab": "التَّدْرِيبُ الثَّانِي",
+          "perintah_arab": "قُلْ (صَحِيحٌ) إِذَا كَانَتِ الْجُمْلَةُ صَحِيحَةً وَقُلْ (خَطَأٌ) إِذَا كَانَتِ الْجُمْلَةُ غَيْرَ صَحِيحَةٍ",
+          "perintah_id": "Katakan (صَحِيحٌ / Benar) atau (خَطَأٌ / Salah) sesuai teks Qira'ah Bab 3.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "بَدَأَ عُمَرُ دِرَاسَتَهُ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, sesuai kalimat pertama teks Qira'ah."
+            },
+            {
+              "no": 2,
+              "soal_arab": "حَمَلَ عُمَرُ دَرَّاجَتَهُ النَّارِيَّةَ عَلَى ظَهْرِهِ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, yang digendong di punggung adalah tasnya (حَقِيبَتَهُ), bukan sepeda motornya."
+            },
+            {
+              "no": 3,
+              "soal_arab": "ذَهَبَ عُمَرُ إِلَى الْمَعْهَدِ بِالْحَافِلَةِ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, Umar naik sepeda motor (بِدَرَّاجَتِهِ النَّارِيَّةِ), bukan bus."
+            },
+            {
+              "no": 4,
+              "soal_arab": "وَصَلَ عُمَرُ عِنْدَمَا رَنَّ الْجَرَسُ",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, sesuai teks bacaan."
+            },
+            {
+              "no": 5,
+              "soal_arab": "بَحَثَ عُمَرُ عَنْ كُرْسِيٍّ لِيَجْلِسَ عَلَيْهِ",
+              "jawaban_arab": "صَحِيحٌ",
+              "penjelasan": "Benar, sesuai teks bacaan."
+            },
+            {
+              "no": 6,
+              "soal_arab": "جَلَسَ بِجَانِبِهِ طَالِبٌ جَدِيدٌ اِسْمُهُ طَارِقٌ",
+              "jawaban_arab": "خَطَأٌ",
+              "penjelasan": "Salah, nama santri baru tersebut adalah Khalid (خَالِدٌ), bukan Tariq."
+            }
+          ]
+        },
+        {
+          "id": "b3-t4",
+          "judul": "Latihan 4 — Melengkapi Kalimat",
+          "judul_arab": "التَّدْرِيبُ الثَّالِثُ",
+          "perintah_arab": "اِمْلَأِ الْفَرَاغَاتِ الْآتِيَةَ بِكَلِمَةٍ مُنَاسِبَةٍ",
+          "perintah_id": "Isilah titik-titik berikut dengan kata yang tepat dari pilihan yang tersedia.",
+          "pilihan_kata": [
+            "طَالِبٌ",
+            "أَجَابَ",
+            "الدَّرَّاجَةِ النَّارِيَّةِ",
+            "ظَهْرِهِ",
+            "الْجَرَسُ",
+            "بَدَأَ"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "ذَهَبَ عُمَرُ إِلَى الْمَعْهَدِ بِـ ...........",
+              "jawaban_arab": "الدَّرَّاجَةِ النَّارِيَّةِ",
+              "penjelasan": "Umar pergi ke ma'had dengan sepeda motor."
+            },
+            {
+              "no": 2,
+              "soal_arab": "وَصَلَ عُمَرُ عِنْدَمَا رَنَّ ...........",
+              "jawaban_arab": "الْجَرَسُ",
+              "penjelasan": "Ketika bel (الْجَرَسُ) berbunyi."
+            },
+            {
+              "no": 3,
+              "soal_arab": "حَمَلَ عُمَرُ عَلَى ........... حَقِيبَتَهُ",
+              "jawaban_arab": "ظَهْرِهِ",
+              "penjelasan": "Umar menggendong tasnya di punggungnya (ظَهْرِهِ)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "جَلَسَ بِجَانِبِهِ ........... جَدِيدٌ",
+              "jawaban_arab": "طَالِبٌ",
+              "penjelasan": "Duduk di sampingnya seorang santri baru (طَالِبٌ جَدِيدٌ)."
+            },
+            {
+              "no": 5,
+              "soal_arab": "سَأَلَهُ عُمَرُ عَنِ اسْمِهِ وَ ........... أَنَّهُ خَالِدٌ",
+              "jawaban_arab": "أَجَابَ",
+              "penjelasan": "Ia menjawab (أَجَابَ) bahwa namanya Khalid."
+            },
+            {
+              "no": 6,
+              "soal_arab": "........... عُمَرُ دِرَاسَتَهُ فِي مَعْهَدِ الْقُدْسِ لِتَعْلِيمِ الْقُرْآنِ وَاللُّغَةِ الْعَرَبِيَّةِ",
+              "jawaban_arab": "بَدَأَ",
+              "penjelasan": "Umar memulai (بَدَأَ) pendidikannya di Ma'had Al-Quds."
+            }
+          ]
+        },
+        {
+          "id": "b3-t5",
+          "judul": "Latihan 5 — Mengisi Isim Dhamir (أَنَا / أَنْتَ / أَنْتِ)",
+          "judul_arab": "التَّدْرِيبُ الْأَوَّلُ (الْقَوَاعِدُ)",
+          "perintah_arab": "ضَعِ اسْمَ الضَّمِيرِ (أَنَا / أَنْتَ / أَنْتِ) لِهَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Letakkan isim dhamir yang tepat sesuai keterangan Mutakallim (pembicara) atau Mukhathab (lawan bicara).",
+          "pilihan_kata": [
+            "أَنَا",
+            "أَنْتَ",
+            "أَنْتِ"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "........... أَحْمَدُ (الْمُتَكَلِّمُ)",
+              "jawaban_arab": "أَنَا أَحْمَدُ",
+              "penjelasan": "Mutakallim (orang pertama) selalu memakai أَنَا."
+            },
+            {
+              "no": 2,
+              "soal_arab": "........... عُمَرُ (الْمُخَاطَبُ)",
+              "jawaban_arab": "أَنْتَ عُمَرُ",
+              "penjelasan": "Mukhathab laki-laki memakai أَنْتَ."
+            },
+            {
+              "no": 3,
+              "soal_arab": "........... عَائِشَةُ (الْمُتَكَلِّمُ)",
+              "jawaban_arab": "أَنَا عَائِشَةُ",
+              "penjelasan": "Mutakallim (baik laki-laki maupun perempuan) memakai أَنَا."
+            },
+            {
+              "no": 4,
+              "soal_arab": "........... طَارِقٌ (الْمُتَكَلِّمُ)",
+              "jawaban_arab": "أَنَا طَارِقٌ",
+              "penjelasan": "Mutakallim memakai أَنَا."
+            },
+            {
+              "no": 5,
+              "soal_arab": "........... لَيْلَى (الْمُخَاطَبُ)",
+              "jawaban_arab": "أَنْتِ لَيْلَى",
+              "penjelasan": "Mukhathab perempuan (Laila) memakai أَنْتِ."
+            },
+            {
+              "no": 6,
+              "soal_arab": "........... سَمِيرَةُ (الْمُتَكَلِّمُ)",
+              "jawaban_arab": "أَنَا سَمِيرَةُ",
+              "penjelasan": "Mutakallim memakai أَنَا."
+            },
+            {
+              "no": 7,
+              "soal_arab": "........... عَبْدُ اللهِ (الْمُخَاطَبُ)",
+              "jawaban_arab": "أَنْتَ عَبْدُ اللهِ",
+              "penjelasan": "Mukhathab laki-laki memakai أَنْتَ."
+            },
+            {
+              "no": 8,
+              "soal_arab": "........... عَبْدُ الرَّحِيمِ (الْمُتَكَلِّمُ)",
+              "jawaban_arab": "أَنَا عَبْدُ الرَّحِيمِ",
+              "penjelasan": "Mutakallim memakai أَنَا."
+            },
+            {
+              "no": 9,
+              "soal_arab": "........... نَفِيسَةُ (الْمُخَاطَبُ)",
+              "jawaban_arab": "أَنْتِ نَفِيسَةُ",
+              "penjelasan": "Mukhathab perempuan memakai أَنْتِ."
+            },
+            {
+              "no": 10,
+              "soal_arab": "........... سَارَّةُ (الْمُخَاطَبُ)",
+              "jawaban_arab": "أَنْتِ سَارَّةُ",
+              "penjelasan": "Mukhathab perempuan memakai أَنْتِ."
+            },
+            {
+              "no": 11,
+              "soal_arab": "........... عَبْدُ الرَّحْمَنِ (الْمُتَكَلِّمُ)",
+              "jawaban_arab": "أَنَا عَبْدُ الرَّحْمَنِ",
+              "penjelasan": "Mutakallim memakai أَنَا."
+            },
+            {
+              "no": 12,
+              "soal_arab": "........... خَدِيجَةُ (الْمُخَاطَبُ)",
+              "jawaban_arab": "أَنْتِ خَدِيجَةُ",
+              "penjelasan": "Mukhathab perempuan memakai أَنْتِ."
+            }
+          ]
+        },
+        {
+          "id": "b3-t6",
+          "judul": "Latihan 6 — Menyusun Kata Menjadi Kalimat",
+          "judul_arab": "ب- تَرْتِيبُ الْكَلِمَاتِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْكَلِمَاتِ لِتَكُونَ جُمْلَةً مُفِيدَةً وَابْدَأْ بِالْكَلِمَةِ الَّتِي تَحْتَهَا خَطٌّ",
+          "perintah_id": "Susunlah kata-kata berikut menjadi kalimat sempurna dimulai dari kata yang ditandai.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "[أَنَا] – وَ – أَحْمَدُ – فَضِيلَةُ – أَنْتِ",
+              "jawaban_arab": "أَنَا أَحْمَدُ وَأَنْتِ فَضِيلَةُ",
+              "penjelasan": "أَنْتِ khusus perempuan (فَضِيلَةُ), maka أَنَا berpasangan dengan أَحْمَدُ."
+            },
+            {
+              "no": 2,
+              "soal_arab": "وَ – أُسَامَةُ – [أَنْتَ] – أَنْتِ – حُمَيْرَةُ",
+              "jawaban_arab": "أَنْتَ أُسَامَةُ وَأَنْتِ حُمَيْرَةُ",
+              "penjelasan": "أُسَامَةُ adalah nama laki-laki (أَنْتَ), حُمَيْرَةُ perempuan (أَنْتِ)."
+            },
+            {
+              "no": 3,
+              "soal_arab": "[أَنْتِ] – وَ – عَزِيزَةُ – أَنْتَ – سَلْمَانُ",
+              "jawaban_arab": "أَنْتِ عَزِيزَةُ وَأَنْتَ سَلْمَانُ",
+              "penjelasan": "عَزِيزَةُ perempuan (أَنْتِ), سَلْمَانُ laki-laki (أَنْتَ)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "عَبْدُ اللهِ – [أَنَا] – أَنْتَ – وَ – أَبُو بَكْرٍ",
+              "jawaban_arab": "أَنَا عَبْدُ اللهِ وَأَنْتَ أَبُو بَكْرٍ",
+              "penjelasan": "Keduanya nama laki-laki (boleh dibalik posisinya, diawali أَنَا)."
+            },
+            {
+              "no": 5,
+              "soal_arab": "وَ – [أَنْتِ] – عَابِدَةُ – أَنْتِ – مُطِيعَةُ",
+              "jawaban_arab": "أَنْتِ عَابِدَةُ وَأَنْتِ مُطِيعَةُ",
+              "penjelasan": "Keduanya nama perempuan sehingga memakai أَنْتِ."
+            },
+            {
+              "no": 6,
+              "soal_arab": "سَعِيدٌ – وَ – [أَنَا] – مَيْمُونَةُ – أَنْتِ",
+              "jawaban_arab": "أَنَا سَعِيدٌ وَأَنْتِ مَيْمُونَةُ",
+              "penjelasan": "مَيْمُونَةُ perempuan (أَنْتِ), maka أَنَا berpasangan dengan سَعِيدٌ."
+            }
+          ]
+        },
+        {
+          "id": "b3-t7",
+          "judul": "Latihan 7 — Membuat Kalimat Sempurna",
+          "judul_arab": "ج- تَكْوِينُ الْجُمَلِ",
+          "perintah_arab": "كَوِّنْ جُمْلَةً مُفِيدَةً مِنْ هَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Buatlah kalimat sempurna dari setiap kata berikut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "أَسْرَعَ",
+              "jawaban_arab": "أَسْرَعَ عُمَرُ إِلَى الْفَصْلِ.",
+              "penjelasan": "Contoh: Umar bergegas ke kelas."
+            },
+            {
+              "no": 2,
+              "soal_arab": "سَيَّارَةٌ",
+              "jawaban_arab": "ذَهَبَ أَبِي بِالسَّيَّارَةِ.",
+              "penjelasan": "Contoh: Ayahku pergi dengan mobil."
+            },
+            {
+              "no": 3,
+              "soal_arab": "حَقِيبَةٌ",
+              "jawaban_arab": "حَمَلَ الطَّالِبُ حَقِيبَتَهُ عَلَى ظَهْرِهِ.",
+              "penjelasan": "Contoh: Santri menggendong tasnya di punggungnya."
+            },
+            {
+              "no": 4,
+              "soal_arab": "دَرَّاجَةٌ نَارِيَّةٌ",
+              "jawaban_arab": "ذَهَبَ عُمَرُ إِلَى الْمَعْهَدِ بِدَرَّاجَتِهِ النَّارِيَّةِ.",
+              "penjelasan": "Contoh: Umar pergi ke ma'had dengan sepeda motornya."
+            },
+            {
+              "no": 5,
+              "soal_arab": "جَرَسٌ",
+              "jawaban_arab": "رَنَّ الْجَرَسُ فِي الصَّبَاحِ.",
+              "penjelasan": "Contoh: Bel berbunyi di pagi hari."
+            },
+            {
+              "no": 6,
+              "soal_arab": "وَصَلَ",
+              "jawaban_arab": "وَصَلَ خَالِدٌ إِلَى الْمَعْهَدِ.",
+              "penjelasan": "Contoh: Khalid tiba di ma'had."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bab-4",
@@ -630,28 +1667,100 @@
       "deskripsi": "Mufrodat kota, makanan & taman, Al-Kalam (asal kota & kewarganegaraan), Qira'ah, Qawa'id Isim Dhamir (هُوَ وَهِيَ), dan latihan CBT.",
       "status": "tersedia",
       "mufrodat": [
-        { "id": 1, "arab": "وَجْبَةٌ ثَقِيلَةٌ", "arti": "Makanan berat" },
-        { "id": 2, "arab": "حَدِيقَةٌ", "arti": "Taman / Kebun" },
-        { "id": 3, "arab": "سَاعَةٌ", "arti": "Jam" },
-        { "id": 4, "arab": "طَرِيقٌ", "arti": "Jalan" },
-        { "id": 5, "arab": "جَاكَرْتَا", "arti": "Jakarta" },
-        { "id": 6, "arab": "مَكَّةُ الْمُكَرَّمَةُ", "arti": "Makkah Al-Mukarramah" },
-        { "id": 7, "arab": "وَجْبَةٌ خَفِيفَةٌ", "arti": "Makanan ringan / Camilan" },
-        { "id": 8, "arab": "غَزَّةُ", "arti": "Gaza" },
-        { "id": 9, "arab": "شَارِعٌ", "arti": "Jalan raya" },
-        { "id": 10, "arab": "الْمَدِينَةُ الْمُنَوَّرَةُ", "arti": "Madinah Al-Munawwarah" },
-        { "id": 11, "arab": "فَاكِهَةٌ", "arti": "Buah-buahan" },
-        { "id": 12, "arab": "الْخُرْطُومُ", "arti": "Khartoum" }
+        {
+          "id": 1,
+          "arab": "وَجْبَةٌ ثَقِيلَةٌ",
+          "arti": "Makanan berat"
+        },
+        {
+          "id": 2,
+          "arab": "حَدِيقَةٌ",
+          "arti": "Taman / Kebun"
+        },
+        {
+          "id": 3,
+          "arab": "سَاعَةٌ",
+          "arti": "Jam"
+        },
+        {
+          "id": 4,
+          "arab": "طَرِيقٌ",
+          "arti": "Jalan"
+        },
+        {
+          "id": 5,
+          "arab": "جَاكَرْتَا",
+          "arti": "Jakarta"
+        },
+        {
+          "id": 6,
+          "arab": "مَكَّةُ الْمُكَرَّمَةُ",
+          "arti": "Makkah Al-Mukarramah"
+        },
+        {
+          "id": 7,
+          "arab": "وَجْبَةٌ خَفِيفَةٌ",
+          "arti": "Makanan ringan / Camilan"
+        },
+        {
+          "id": 8,
+          "arab": "غَزَّةُ",
+          "arti": "Gaza"
+        },
+        {
+          "id": 9,
+          "arab": "شَارِعٌ",
+          "arti": "Jalan raya"
+        },
+        {
+          "id": 10,
+          "arab": "الْمَدِينَةُ الْمُنَوَّرَةُ",
+          "arti": "Madinah Al-Munawwarah"
+        },
+        {
+          "id": 11,
+          "arab": "فَاكِهَةٌ",
+          "arti": "Buah-buahan"
+        },
+        {
+          "id": 12,
+          "arab": "الْخُرْطُومُ",
+          "arti": "Khartoum"
+        }
       ],
       "kalam": {
         "judul_arab": "الْحِوَارُ — السُّؤَالُ عَنِ الْجِنْسِيَّةِ وَالْمَدِينَةِ",
         "dialog": [
-          { "pembicara": "الطَّالِبُ ١", "arab": "مَنْ هُوَ؟", "arti": "Siapa dia?" },
-          { "pembicara": "الطَّالِبُ ٢", "arab": "هُوَ صَدِيقِي، اِسْمُهُ أَحْمَدُ.", "arti": "Dia temanku, namanya Ahmad." },
-          { "pembicara": "الطَّالِبُ ١", "arab": "مِنْ أَيْنَ جِئْتَ؟", "arti": "Dari mana kamu datang?" },
-          { "pembicara": "أَحْمَدُ", "arab": "جِئْتُ مِنْ مَكَّةَ.", "arti": "Aku datang dari Makkah." },
-          { "pembicara": "الطَّالِبُ ١", "arab": "مَا جِنْسِيَّتُكَ؟", "arti": "Apa kewarganegaraanmu?" },
-          { "pembicara": "أَحْمَدُ", "arab": "أَنَا سُعُودِيٌّ.", "arti": "Aku berkewarganegaraan Saudi." }
+          {
+            "pembicara": "الطَّالِبُ ١",
+            "arab": "مَنْ هُوَ؟",
+            "arti": "Siapa dia?"
+          },
+          {
+            "pembicara": "الطَّالِبُ ٢",
+            "arab": "هُوَ صَدِيقِي، اِسْمُهُ أَحْمَدُ.",
+            "arti": "Dia temanku, namanya Ahmad."
+          },
+          {
+            "pembicara": "الطَّالِبُ ١",
+            "arab": "مِنْ أَيْنَ جِئْتَ؟",
+            "arti": "Dari mana kamu datang?"
+          },
+          {
+            "pembicara": "أَحْمَدُ",
+            "arab": "جِئْتُ مِنْ مَكَّةَ.",
+            "arti": "Aku datang dari Makkah."
+          },
+          {
+            "pembicara": "الطَّالِبُ ١",
+            "arab": "مَا جِنْسِيَّتُكَ؟",
+            "arti": "Apa kewarganegaraanmu?"
+          },
+          {
+            "pembicara": "أَحْمَدُ",
+            "arab": "أَنَا سُعُودِيٌّ.",
+            "arti": "Aku berkewarganegaraan Saudi."
+          }
         ]
       },
       "qawaid": {
@@ -659,8 +1768,14 @@
         "judul_id": "Kata Ganti Orang Ketiga: Huwa & Hiya",
         "penjelasan": "هُوَ (Dia laki-laki) adalah kata ganti orang ketiga mudzakkar (gha'ib), sedangkan هِيَ (Dia perempuan) adalah kata ganti orang ketiga mu'annats (gha'ibah).",
         "aturan": [
-          { "judul": "هُوَ (Dia Laki-laki — Gha'ib Mudzakkar)", "contoh_arab": "هُوَ اِسْمُ الضَّمِيرِ لِلْغَائِبِ الْمُذَكَّرِ، مِثْلُ : هُوَ أَحْمَدُ." },
-          { "judul": "هِيَ (Dia Perempuan — Gha'ibah Mu'annats)", "contoh_arab": "هِيَ اِسْمُ الضَّمِيرِ لِلْغَائِبِ الْمُؤَنَّثِ، مِثْلُ : هِيَ فَاطِمَةُ." }
+          {
+            "judul": "هُوَ (Dia Laki-laki — Gha'ib Mudzakkar)",
+            "contoh_arab": "هُوَ اِسْمُ الضَّمِيرِ لِلْغَائِبِ الْمُذَكَّرِ، مِثْلُ : هُوَ أَحْمَدُ."
+          },
+          {
+            "judul": "هِيَ (Dia Perempuan — Gha'ibah Mu'annats)",
+            "contoh_arab": "هِيَ اِسْمُ الضَّمِيرِ لِلْغَائِبِ الْمُؤَنَّثِ، مِثْلُ : هِيَ فَاطِمَةُ."
+          }
         ]
       },
       "qiraah": {
@@ -834,7 +1949,248 @@
             "pembahasan": "Untuk memperkenalkan adik laki-laki digunakan هُوَ أَخِي الصَّغِيرُ، اِسْمُهُ أُسَامَةُ."
           }
         ]
-      }
+      },
+      "tadribat": [
+        {
+          "id": "b4-t1",
+          "judul": "Latihan 1 — Percakapan Memperkenalkan Orang & Kewarganegaraan",
+          "judul_arab": "تَدْرِيبَاتُ الْكَلَامِ",
+          "perintah_arab": "تَبَادَلِ الْحِوَارَ مَعَ زَمِيلِكَ كَمَا فِي النَّمُوذَجِ",
+          "perintah_id": "Latihan dialog menanyakan identitas kerabat/teman dan asal kota serta kewarganegaraan.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "أَبِي / حَسَنٌ (Pola: مَنْ هُوَ؟ — مَا اسْمُهُ؟)",
+              "jawaban_arab": "مَنْ هُوَ؟ هُوَ أَبِي. مَا اسْمُهُ؟ اِسْمُهُ حَسَنٌ.",
+              "penjelasan": "Untuk mudzakkar gunakan هُوَ dan akhiran ـهُ."
+            },
+            {
+              "no": 2,
+              "soal_arab": "أُخْتِي الْكَبِيرَةُ / عَائِشَةُ (Pola: مَنْ هِيَ؟ — مَا اسْمُهَا؟)",
+              "jawaban_arab": "مَنْ هِيَ؟ هِيَ أُخْتِي الْكَبِيرَةُ. مَا اسْمُهَا؟ اِسْمُهَا عَائِشَةُ.",
+              "penjelasan": "Untuk mu'annats gunakan هِيَ dan akhiran ـهَا."
+            },
+            {
+              "no": 3,
+              "soal_arab": "جَاكَرْتَا / إِنْدُونِيسِيَا (Pola: مِنْ أَيْنَ جِئْتَ؟ — مَا جِنْسِيَّتُكَ؟)",
+              "jawaban_arab": "مِنْ أَيْنَ جِئْتَ؟ جِئْتُ مِنْ جَاكَرْتَا. مَا جِنْسِيَّتُكَ؟ أَنَا إِنْدُونِيسِيٌّ.",
+              "penjelasan": "Asal Jakarta -> kewarganegaraan Indonesia (إِنْدُونِيسِيٌّ / إِنْدُونِيسِيَّةٌ)."
+            },
+            {
+              "no": 4,
+              "soal_arab": "غَزَّةُ / فِلَسْطِينُ",
+              "jawaban_arab": "جِئْتُ مِنْ غَزَّةَ. أَنَا فِلَسْطِينِيٌّ.",
+              "penjelasan": "Asal Gaza -> kewarganegaraan Palestina (فِلَسْطِينِيٌّ)."
+            },
+            {
+              "no": 5,
+              "soal_arab": "الْخُرْطُومُ / السُّودَانُ",
+              "jawaban_arab": "جِئْتُ مِنَ الْخُرْطُومِ. أَنَا سُودَانِيٌّ.",
+              "penjelasan": "Asal Khartoum -> kewarganegaraan Sudan (سُودَانِيٌّ)."
+            },
+            {
+              "no": 6,
+              "soal_arab": "كُوَالَا لَمْبُورُ / مَالِيزِيَا",
+              "jawaban_arab": "جِئْتُ مِنْ كُوَالَا لَمْبُورَ. أَنَا مَالِيزِيٌّ.",
+              "penjelasan": "Asal Kuala Lumpur -> kewarganegaraan Malaysia (مَالِيزِيٌّ)."
+            }
+          ]
+        },
+        {
+          "id": "b4-t2",
+          "judul": "Latihan 2 — Mengisi Isim Dhamir (هُوَ / هِيَ)",
+          "judul_arab": "التَّدْرِيبُ الْأَوَّلُ (الْقَوَاعِدُ)",
+          "perintah_arab": "ضَعِ اسْمَ الضَّمِيرِ (هُوَ / هِيَ) لِهَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Letakkan isim dhamir (هُوَ / هِيَ) yang tepat untuk setiap nama berikut.",
+          "pilihan_kata": [
+            "هُوَ",
+            "هِيَ"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "........... عُمَرُ",
+              "jawaban_arab": "هُوَ عُمَرُ",
+              "penjelasan": "Umar adalah nama laki-laki -> هُوَ."
+            },
+            {
+              "no": 2,
+              "soal_arab": "........... عَبْدُ اللهِ",
+              "jawaban_arab": "هُوَ عَبْدُ اللهِ",
+              "penjelasan": "Abdullah adalah nama laki-laki -> هُوَ."
+            },
+            {
+              "no": 3,
+              "soal_arab": "........... سَمِيرَةُ",
+              "jawaban_arab": "هِيَ سَمِيرَةُ",
+              "penjelasan": "Samirah adalah nama perempuan -> هِيَ."
+            },
+            {
+              "no": 4,
+              "soal_arab": "........... أَحْمَدُ",
+              "jawaban_arab": "هُوَ أَحْمَدُ",
+              "penjelasan": "Ahmad adalah nama laki-laki -> هُوَ."
+            },
+            {
+              "no": 5,
+              "soal_arab": "........... لَيْلَى",
+              "jawaban_arab": "هِيَ لَيْلَى",
+              "penjelasan": "Laila adalah nama perempuan -> هِيَ."
+            },
+            {
+              "no": 6,
+              "soal_arab": "........... عَبْدُ الْحَمِيدِ",
+              "jawaban_arab": "هُوَ عَبْدُ الْحَمِيدِ",
+              "penjelasan": "Abdul Hamid adalah nama laki-laki -> هُوَ."
+            },
+            {
+              "no": 7,
+              "soal_arab": "........... مَرْيَمُ",
+              "jawaban_arab": "هِيَ مَرْيَمُ",
+              "penjelasan": "Maryam adalah nama perempuan -> هِيَ."
+            },
+            {
+              "no": 8,
+              "soal_arab": "........... حَلِيمَةُ",
+              "jawaban_arab": "هِيَ حَلِيمَةُ",
+              "penjelasan": "Halimah adalah nama perempuan -> هِيَ."
+            },
+            {
+              "no": 9,
+              "soal_arab": "........... أُسَامَةُ",
+              "jawaban_arab": "هُوَ أُسَامَةُ",
+              "penjelasan": "Perhatian: Usamah adalah nama laki-laki meski berakhiran ta' marbuthah -> هُوَ."
+            },
+            {
+              "no": 10,
+              "soal_arab": "........... حَبِيبَةُ",
+              "jawaban_arab": "هِيَ حَبِيبَةُ",
+              "penjelasan": "Habibah adalah nama perempuan -> هِيَ."
+            },
+            {
+              "no": 11,
+              "soal_arab": "........... عَبْدُ الرَّحْمَنِ",
+              "jawaban_arab": "هُوَ عَبْدُ الرَّحْمَنِ",
+              "penjelasan": "Abdurrahman adalah nama laki-laki -> هُوَ."
+            },
+            {
+              "no": 12,
+              "soal_arab": "........... مَيْمُونَةُ",
+              "jawaban_arab": "هِيَ مَيْمُونَةُ",
+              "penjelasan": "Maimunah adalah nama perempuan -> هِيَ."
+            }
+          ]
+        },
+        {
+          "id": "b4-t3",
+          "judul": "Latihan 3 — Menyusun Kata Menjadi Kalimat",
+          "judul_arab": "ب- تَرْتِيبُ الْكَلِمَاتِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْكَلِمَاتِ لِتَكُونَ جُمْلَةً مُفِيدَةً وَابْدَأْ بِالْكَلِمَةِ الَّتِي تَحْتَهَا خَطٌّ",
+          "perintah_id": "Susunlah kata-kata berikut menjadi kalimat sempurna dimulai dari kata yang ditandai.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "جَاكَرْتَا – مِنْ – [أَحْمَدُ] – إِنْدُونِيسِيٌّ – هُوَ",
+              "jawaban_arab": "أَحْمَدُ مِنْ جَاكَرْتَا، هُوَ إِنْدُونِيسِيٌّ",
+              "penjelasan": "Ahmad dari Jakarta, ia berkewarganegaraan Indonesia."
+            },
+            {
+              "no": 2,
+              "soal_arab": "مِنْ – [أُسَامَةُ] – مَكَّةَ – هُوَ – الْمُكَرَّمَةِ – سُعُودِيٌّ",
+              "jawaban_arab": "أُسَامَةُ مِنْ مَكَّةَ الْمُكَرَّمَةِ، هُوَ سُعُودِيٌّ",
+              "penjelasan": "Usamah dari Makkah Al-Mukarramah, ia berkewarganegaraan Saudi."
+            },
+            {
+              "no": 3,
+              "soal_arab": "الْكُوَيْتِ – كُوَيْتِيَّةٌ – هِيَ – مِنْ – [سَلْمَى]",
+              "jawaban_arab": "سَلْمَى مِنَ الْكُوَيْتِ، هِيَ كُوَيْتِيَّةٌ",
+              "penjelasan": "Salma dari Kuwait, ia berkewarganegaraan Kuwait."
+            },
+            {
+              "no": 4,
+              "soal_arab": "[عَبْدُ اللهِ] – وَاشِنْطُنَ – مِنْ – أَمْرِيكِيٌّ – هُوَ",
+              "jawaban_arab": "عَبْدُ اللهِ مِنْ وَاشِنْطُنَ، هُوَ أَمْرِيكِيٌّ",
+              "penjelasan": "Abdullah dari Washington, ia berkewarganegaraan Amerika."
+            },
+            {
+              "no": 5,
+              "soal_arab": "هِيَ – كُوَالَا لَمْبُورَ – مِنْ – [لَيْلَى] – مَالِيزِيَّةٌ",
+              "jawaban_arab": "لَيْلَى مِنْ كُوَالَا لَمْبُورَ، هِيَ مَالِيزِيَّةٌ",
+              "penjelasan": "Laila dari Kuala Lumpur, ia berkewarganegaraan Malaysia."
+            },
+            {
+              "no": 6,
+              "soal_arab": "غَزَّةَ – فِلَسْطِينِيٌّ – [مُحَمَّدٌ] – مِنْ – هُوَ",
+              "jawaban_arab": "مُحَمَّدٌ مِنْ غَزَّةَ، هُوَ فِلَسْطِينِيٌّ",
+              "penjelasan": "Muhammad dari Gaza, ia berkewarganegaraan Palestina."
+            }
+          ]
+        },
+        {
+          "id": "b4-t4",
+          "judul": "Latihan 4 — Membuat Kalimat Sempurna",
+          "judul_arab": "ج- تَكْوِينُ الْجُمَلِ",
+          "perintah_arab": "كَوِّنْ جُمْلَةً مُفِيدَةً مِنْ هَذِهِ الْكَلِمَةِ",
+          "perintah_id": "Buatlah kalimat sempurna dari setiap kata berikut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "حَدِيقَةٌ",
+              "jawaban_arab": "ذَهَبَ عُمَرُ إِلَى الْحَدِيقَةِ.",
+              "penjelasan": "Contoh: Umar pergi ke taman."
+            },
+            {
+              "no": 2,
+              "soal_arab": "جِنْسِيَّةٌ",
+              "jawaban_arab": "أَحْمَدُ سُعُودِيُّ الْجِنْسِيَّةِ.",
+              "penjelasan": "Contoh: Ahmad berkewarganegaraan Saudi."
+            },
+            {
+              "no": 3,
+              "soal_arab": "تَنَاوَلَ",
+              "jawaban_arab": "تَنَاوَلَ عُمَرُ وَجْبَةً خَفِيفَةً.",
+              "penjelasan": "Contoh: Umar menyantap makanan ringan."
+            },
+            {
+              "no": 4,
+              "soal_arab": "عَادَ",
+              "jawaban_arab": "عَادَ الطُّلَّابُ إِلَى الْفَصْلِ.",
+              "penjelasan": "Contoh: Para santri kembali ke kelas."
+            },
+            {
+              "no": 5,
+              "soal_arab": "جَلَسَ",
+              "jawaban_arab": "جَلَسَ الصَّدِيقَانِ فِي الْحَدِيقَةِ.",
+              "penjelasan": "Contoh: Dua sahabat itu duduk di taman."
+            },
+            {
+              "no": 6,
+              "soal_arab": "اِلْتَقَى",
+              "jawaban_arab": "اِلْتَقَى عُمَرُ مَعَ صَدِيقِهِ خَالِدٍ.",
+              "penjelasan": "Contoh: Umar bertemu dengan temannya, Khalid."
+            }
+          ]
+        },
+        {
+          "id": "b4-t5",
+          "judul": "Latihan 5 — Menyusun Kalimat Menjadi Cerita",
+          "judul_arab": "د- تَرْتِيبُ الْقِصَّةِ",
+          "perintah_arab": "رَتِّبْ هَذِهِ الْجُمَلَ لِتَكُونَ قِصَّةً",
+          "perintah_id": "Susunlah 5 kalimat berikut agar menjadi cerita yang runtut.",
+          "pilihan_kata": [],
+          "items": [
+            {
+              "no": 1,
+              "soal_arab": "١- اِلْتَقَى عُمَرُ مَعَ صَدِيقِهِ خَالِدٍ وَكَانَ مَعَهُ صَدِيقُهُ أَحْمَدُ\n٢- ثُمَّ ذَهَبُوا مَعًا إِلَى الْحَدِيقَةِ لِيَجْلِسُوا وَيَتَكَلَّمُوا وَيَتَعَارَفُوا وَيَتَنَاوَلُوا وَجْبَةً خَفِيفَةً\n٣- ذَهَبَ عُمَرُ إِلَى الْحَدِيقَةِ\n٤- عَادُوا إِلَى فُصُولِهِمْ لِيُوَاصِلُوا الدَّرْسَ\n٥- أَحْمَدُ طَالِبٌ جَاءَ مِنْ مَكَّةَ الْمُكَرَّمَةِ وَهُوَ سُعُودِيُّ الْجِنْسِيَّةِ",
+              "jawaban_arab": "١- ذَهَبَ عُمَرُ إِلَى الْحَدِيقَةِ.\n٢- اِلْتَقَى عُمَرُ مَعَ صَدِيقِهِ خَالِدٍ وَكَانَ مَعَهُ صَدِيقُهُ أَحْمَدُ.\n٣- أَحْمَدُ طَالِبٌ جَاءَ مِنْ مَكَّةَ الْمُكَرَّمَةِ وَهُوَ سُعُودِيُّ الْجِنْسِيَّةِ.\n٤- ثُمَّ ذَهَبُوا مَعًا إِلَى الْحَدِيقَةِ لِيَجْلِسُوا وَيَتَكَلَّمُوا وَيَتَعَارَفُوا وَيَتَنَاوَلُوا وَجْبَةً خَفِيفَةً.\n٥- عَادُوا إِلَى فُصُولِهِمْ لِيُوَاصِلُوا الدَّرْسَ.",
+              "penjelasan": "Urutan logis: (3) Umar pergi ke taman -> (1) Bertemu Khalid & Ahmad -> (5) Pengenalan Ahmad -> (2) Pergi bersama ke taman makan camilan -> (4) Kembali ke kelas melanjutkan pelajaran."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

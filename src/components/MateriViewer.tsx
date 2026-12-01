@@ -9,14 +9,16 @@ import {
   EyeOff,
   Languages,
   MessageSquare,
+  PenLine,
   Scale,
   Sparkles,
 } from "lucide-react";
 import { useStudentProfile } from "@/components/StudentProfileProvider";
+import TadribatPanel from "@/components/TadribatPanel";
 import { logMateriVisitOncePerSession } from "@/lib/student-activity";
 import type { BabMateri } from "@/types/materi";
 
-type SubTabKey = "mufrodat" | "kalam" | "qawaid" | "qiraah";
+type SubTabKey = "mufrodat" | "kalam" | "qawaid" | "qiraah" | "tadribat";
 
 interface MateriViewerProps {
   allBab: BabMateri[];
@@ -48,6 +50,9 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
       ? [{ key: "qawaid" as const, label: "Qawa'id", icon: Scale }]
       : []),
     { key: "qiraah", label: "Qira'ah", icon: BookOpenText },
+    ...((activeBab.tadribat?.length ?? 0) > 0
+      ? [{ key: "tadribat" as const, label: "Tadribat", icon: PenLine }]
+      : []),
   ];
 
   const [activeTab, setActiveTab] = useState<SubTabKey>("mufrodat");
@@ -436,6 +441,10 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
               ))}
             </div>
           </div>
+        )}
+        {/* Panel Tadribat */}
+        {effectiveTab === "tadribat" && activeBab.tadribat && (
+          <TadribatPanel sections={activeBab.tadribat} />
         )}
       </div>
     </div>
