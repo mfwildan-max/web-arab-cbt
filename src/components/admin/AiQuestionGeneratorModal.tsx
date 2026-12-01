@@ -8,23 +8,57 @@ import {
   uploadWavBlobToSupabase,
 } from "@/lib/audio-ai";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
-import { sanitizeQuestionForDb } from "@/lib/cbt-question";
+import {
+  deduplicateQuestions,
+  sanitizeQuestionForDb,
+} from "@/lib/cbt-question";
 import { buildBabContextForAI, getAllBab } from "@/lib/materi";
 import { formatSupabaseError, getSupabaseClient } from "@/lib/supabase";
-import type { CBTQuestion, JawabanOption, MaharahType } from "@/types/materi";
+import type {
+  CBTQuestion,
+  DifficultyLevel,
+  JawabanOption,
+  MaharahType,
+} from "@/types/materi";
 
 interface AiQuestionGeneratorModalProps {
   open: boolean;
   defaultBabId: string;
+  existingQuestions?: CBTQuestion[];
   onClose: () => void;
   onSaved: () => void;
 }
 
 const QUESTION_COUNTS = [3, 5, 10] as const;
 const ANSWER_KEYS: JawabanOption[] = ["A", "B", "C", "D"];
+const DIFFICULTY_OPTIONS: ReadonlyArray<{
+  value: DifficultyLevel;
+  label: string;
+  description: string;
+}> = [
+  {
+    value: "mudah",
+    label: "Mudah",
+    description:
+      "Kalimat/dialog singkat (1–2 kalimat), makna tersurat langsung, pengecoh jelas berbeda.",
+  },
+  {
+    value: "menengah",
+    label: "Menengah",
+    description:
+      "Cerita/dialog 2–3 kalimat keseharian, uji pemahaman isi & kaidah dasar.",
+  },
+  {
+    value: "sulit",
+    label: "Sulit",
+    description:
+      "Cerita/dialog 3–4 kalimat bernuansa penalaran & ketelitian kaidah dengan pengecoh mirip.",
+  },
+];
 
 function AiGeneratorBody({
   defaultBabId,
+  existingQuestions = [],
   onClose,
   onSaved,
 }: Omit<AiQuestionGeneratorModalProps, "open">) {
@@ -37,8 +71,29 @@ function AiGeneratorBody({
 
   const [babId, setBabId] = useState(defaultBabId);
   const [maharah, setMaharah] = useState<MaharahType>("qiroah");
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>("menengah");
   const [jumlah, setJumlah] = useState<number>(5);
   const [konteks, setKonteks] = useState(() => getBabContext(defaultBabId));
+
+  const existingForBab = useMemo(
+    () =>
+      existingQuestions
+        .filter((q) => q.bab_id === babId)
+        .map((q) => ({
+          pertanyaan_arab: q.pertanyaan_arab.trim(),
+          stimulus_snippet: q.stimulus_teks
+            ? q.stimulus_teks.replace(/\s+/g, " ").trim().slice(0, 120)
+            : "",
+        })),
+    [existingQuestions, babId]
+  );
+
+  const selectedDifficultyMeta = useMemo(
+    () =>
+      DIFFICULTY_OPTIONS.find((d) => d.value === difficulty) ??
+      DIFFICULTY_OPTIONS[1],
+    [difficulty]
+  );
 
   const [generating, setGenerating] = useState(false);
   const [batchAudioStatus, setBatchAudioStatus] = useState("");
@@ -69,8 +124,10 @@ function AiGeneratorBody({
         body: JSON.stringify({
           bab_id: babId,
           maharah,
+          difficulty,
           jumlah,
           konteks,
+          existingQuestions: existingForBab,
         }),
       });
 
@@ -83,7 +140,10 @@ function AiGeneratorBody({
         throw new Error(data.error || "Gagal membuat soal dengan Gemini AI.");
       }
 
-      const generated = data.questions;
+      const generated = deduplicateQuestions(
+        data.questions,
+        existingForBab.map((item) => item.pertanyaan_arab)
+      );
       setPreviewQuestions(generated);
       setGenerating(false);
 
@@ -257,7 +317,7 @@ function AiGeneratorBody({
   return (
     <div className="p-6 space-y-6">
       <form onSubmit={handleGenerate} className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-1.5">
             <label
               htmlFor="ai-bab"
@@ -302,6 +362,27 @@ function AiGeneratorBody({
 
           <div className="space-y-1.5">
             <label
+              htmlFor="ai-difficulty"
+              className="block text-sm font-bold text-slate-700 dark:text-slate-200"
+            >
+              Tingkat Kesulitan
+            </label>
+            <select
+              id="ai-difficulty"
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
+            >
+              {DIFFICULTY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
               htmlFor="ai-jumlah"
               className="block text-sm font-bold text-slate-700 dark:text-slate-200"
             >
@@ -320,6 +401,18 @@ function AiGeneratorBody({
               ))}
             </select>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 bg-emerald-50/60 dark:bg-emerald-500/10 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+          <p>
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+              Mode {selectedDifficultyMeta.label}:
+            </span>{" "}
+            {selectedDifficultyMeta.description} (tetap memakai mufrodat bab).
+          </p>
+          <span className="font-medium text-slate-500 dark:text-slate-400">
+            Anti-duplikat aktif: {existingForBab.length} soal bab tersimpan
+          </span>
         </div>
 
         <div className="space-y-1.5">
@@ -594,6 +687,7 @@ function AiGeneratorBody({
 export default function AiQuestionGeneratorModal({
   open,
   defaultBabId,
+  existingQuestions,
   onClose,
   onSaved,
 }: AiQuestionGeneratorModalProps) {
@@ -651,6 +745,7 @@ export default function AiQuestionGeneratorModal({
         <AiGeneratorBody
           key={defaultBabId}
           defaultBabId={defaultBabId}
+          existingQuestions={existingQuestions}
           onClose={onClose}
           onSaved={onSaved}
         />

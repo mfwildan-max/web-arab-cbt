@@ -1,5 +1,7 @@
 export type MaharahType = "qiroah" | "istima" | "kitabah" | "kalam";
 
+export type DifficultyLevel = "mudah" | "menengah" | "sulit";
+
 export type JawabanOption = "A" | "B" | "C" | "D";
 
 export interface MufrodatItem {

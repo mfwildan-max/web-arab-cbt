@@ -557,6 +557,7 @@ export default function AdminQuestionsTab() {
       <AiQuestionGeneratorModal
         open={aiOpen}
         defaultBabId={babFilter !== "semua" ? babFilter : allBab[0]?.id ?? "bab-1"}
+        existingQuestions={questions}
         onClose={() => setAiOpen(false)}
         onSaved={() => void fetchQuestions()}
       />

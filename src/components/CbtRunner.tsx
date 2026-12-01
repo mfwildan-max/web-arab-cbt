@@ -24,6 +24,7 @@ import QuestionStimulusBox from "@/components/QuestionStimulusBox";
 import { useStudentProfile } from "@/components/StudentProfileProvider";
 import ThemeToggle from "@/components/ThemeToggle";
 import { containsArabic, formatDurationMMSS } from "@/lib/arabic";
+import { deduplicateQuestions } from "@/lib/cbt-question";
 import {
   CBT_ALL_MAHARAH_QUOTA,
   CBT_SESSION_QUOTA,
@@ -86,7 +87,7 @@ export default function CbtRunner() {
 
   // Questions state
   const [babQuestions, setBabQuestions] = useState<CBTQuestion[]>(() =>
-    getFallbackQuestions(initialBabId)
+    deduplicateQuestions(getFallbackQuestions(initialBabId))
   );
   const [questionSource, setQuestionSource] = useState<"supabase" | "lokal">(
     "lokal"
@@ -156,7 +157,7 @@ export default function CbtRunner() {
           if (!active) return;
 
           if (!error && Array.isArray(data) && data.length > 0) {
-            setBabQuestions(data as CBTQuestion[]);
+            setBabQuestions(deduplicateQuestions(data as CBTQuestion[]));
             setQuestionSource("supabase");
             setLoadingQuestions(false);
             return;
@@ -167,7 +168,7 @@ export default function CbtRunner() {
       }
 
       if (!active) return;
-      setBabQuestions(getFallbackQuestions(selectedBabId));
+      setBabQuestions(deduplicateQuestions(getFallbackQuestions(selectedBabId)));
       setQuestionSource("lokal");
       setLoadingQuestions(false);
     }
@@ -326,24 +327,33 @@ export default function CbtRunner() {
 
       const saved = readActiveCbtSession();
       if (saved) {
-        const durationSec = Math.max(
-          1,
-          Math.round((saved.endTime - saved.startedAt) / 1000)
-        );
-        const remaining = computeRemainingSeconds(saved.endTime);
+        const restoredQuestions = deduplicateQuestions(saved.questions);
+        if (restoredQuestions.length > 0) {
+          const durationSec = Math.max(
+            1,
+            Math.round((saved.endTime - saved.startedAt) / 1000)
+          );
+          const remaining = computeRemainingSeconds(saved.endTime);
+          const safeIndex = Math.min(
+            Math.max(0, saved.currentIndex),
+            restoredQuestions.length - 1
+          );
 
-        submittedRef.current = false;
-        setManualBabId(saved.babId);
-        setMaharahFilter(saved.maharahFilter);
-        setExamQuestions(saved.questions);
-        setAnswers(saved.answers);
-        setCurrentIndex(saved.currentIndex);
-        setTotalDurationSeconds(durationSec);
-        setExamEndTime(saved.endTime);
-        setSecondsLeft(remaining);
-        setSaveMessage("");
-        setSaveError("");
-        setPhase("exam");
+          submittedRef.current = false;
+          setManualBabId(saved.babId);
+          setMaharahFilter(saved.maharahFilter);
+          setExamQuestions(restoredQuestions);
+          setAnswers(saved.answers);
+          setCurrentIndex(safeIndex);
+          setTotalDurationSeconds(durationSec);
+          setExamEndTime(saved.endTime);
+          setSecondsLeft(remaining);
+          setSaveMessage("");
+          setSaveError("");
+          setPhase("exam");
+        } else {
+          clearActiveCbtSession();
+        }
       }
 
       setSessionRestored(true);

@@ -64,3 +64,45 @@ export function sanitizeQuestionForDb(
     pembahasan: String(q.pembahasan ?? "").trim(),
   };
 }
+
+/**
+ * Menormalkan teks pertanyaan Arab untuk deteksi duplikat (hapus tanda baca/simbol & rapikan spasi).
+ */
+export function normalizeQuestionText(text: string): string {
+  return (text ?? "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u0640\p{P}\p{S}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Menghapus soal duplikat berdasarkan ID maupun teks pertanyaan_arab yang sudah dinormalisasi.
+ */
+export function deduplicateQuestions<
+  T extends Pick<CBTQuestion, "id" | "pertanyaan_arab">
+>(questions: readonly T[], extraExcludedTexts: readonly string[] = []): T[] {
+  const seenIds = new Set<string>();
+  const seenTexts = new Set<string>();
+
+  for (const text of extraExcludedTexts) {
+    const norm = normalizeQuestionText(text);
+    if (norm) seenTexts.add(norm);
+  }
+
+  const unique: T[] = [];
+  for (const q of questions) {
+    const id = typeof q.id === "string" ? q.id.trim() : "";
+    const normText = normalizeQuestionText(q.pertanyaan_arab);
+
+    if (id && seenIds.has(id)) continue;
+    if (normText && seenTexts.has(normText)) continue;
+
+    if (id) seenIds.add(id);
+    if (normText) seenTexts.add(normText);
+    unique.push(q);
+  }
+
+  return unique;
+}

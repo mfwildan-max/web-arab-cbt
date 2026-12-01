@@ -1,3 +1,4 @@
+import { deduplicateQuestions } from "@/lib/cbt-question";
 import type { CBTQuestion, JawabanOption, MaharahType } from "@/types/materi";
 
 export const CBT_SESSION_QUOTA = 10;
@@ -77,9 +78,10 @@ export function selectBalancedAllMaharahQuestions(
   babId: string,
   quota: number = CBT_ALL_MAHARAH_QUOTA
 ): CBTQuestion[] {
-  if (pool.length === 0) return [];
+  const uniquePool = deduplicateQuestions(pool);
+  if (uniquePool.length === 0) return [];
 
-  const targetCount = Math.min(quota, pool.length);
+  const targetCount = Math.min(quota, uniquePool.length);
   const lastIds = new Set(readLastQuestionIdsMap()[babId] ?? []);
 
   // Kelompokkan dan acak per maharah (prioritaskan yang belum muncul)
@@ -88,7 +90,7 @@ export function selectBalancedAllMaharahQuestions(
     buckets.set(
       m,
       orderPrioritizingUnseen(
-        pool.filter((q) => q.maharah === m),
+        uniquePool.filter((q) => q.maharah === m),
         lastIds
       )
     );
@@ -129,11 +131,12 @@ export function selectAndShuffleSessionQuestions(
   babId: string,
   maharahFilter: MaharahType | "semua" = "semua"
 ): CBTQuestion[] {
-  if (pool.length === 0) return [];
+  const uniquePool = deduplicateQuestions(pool);
+  if (uniquePool.length === 0) return [];
 
   if (maharahFilter === "semua") {
     return selectBalancedAllMaharahQuestions(
-      pool,
+      uniquePool,
       babId,
       CBT_ALL_MAHARAH_QUOTA
     );
@@ -142,12 +145,12 @@ export function selectAndShuffleSessionQuestions(
   const quota = CBT_SESSION_QUOTA;
   let chosen: CBTQuestion[];
 
-  if (pool.length > quota) {
+  if (uniquePool.length > quota) {
     const lastIds = new Set(readLastQuestionIdsMap()[babId] ?? []);
-    const prioritized = orderPrioritizingUnseen(pool, lastIds);
+    const prioritized = orderPrioritizingUnseen(uniquePool, lastIds);
     chosen = fisherYatesShuffle(prioritized.slice(0, quota));
   } else {
-    chosen = fisherYatesShuffle(pool);
+    chosen = fisherYatesShuffle(uniquePool);
   }
 
   writeLastQuestionIdsForBab(
