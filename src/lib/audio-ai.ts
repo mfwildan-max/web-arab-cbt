@@ -1,5 +1,32 @@
 import { CBT_MEDIA_BUCKET, getSupabaseClient } from "@/lib/supabase";
 
+export class AudioAiError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = "AudioAiError";
+    this.status = status;
+  }
+}
+
+export function isAudioQuotaError(err: unknown): boolean {
+  if (err instanceof AudioAiError && err.status === 429) {
+    return true;
+  }
+  const msg =
+    err instanceof Error
+      ? err.message.toUpperCase()
+      : typeof err === "string"
+      ? err.toUpperCase()
+      : "";
+  return (
+    msg.includes("429") ||
+    msg.includes("RESOURCE_EXHAUSTED") ||
+    msg.includes("QUOTA")
+  );
+}
+
 function generateUniqueAudioId(): string {
   if (
     typeof crypto !== "undefined" &&
@@ -16,7 +43,9 @@ export async function fetchArabicAudioBlob(
 ): Promise<Blob> {
   const cleanText = text.trim();
   if (!cleanText) {
-    throw new Error("Teks stimulus kosong, tidak dapat membuat audio AI.");
+    throw new AudioAiError(
+      "Teks stimulus kosong, tidak dapat membuat audio AI."
+    );
   }
 
   const res = await fetch("/api/generate-audio", {
@@ -34,7 +63,7 @@ export async function fetchArabicAudioBlob(
     } catch {
       // Ignore parse error on non-JSON responses
     }
-    throw new Error(errMsg);
+    throw new AudioAiError(errMsg, res.status);
   }
 
   return await res.blob();
@@ -54,7 +83,7 @@ export async function uploadAudioBlobToSupabase(
   const ext = isMp3 ? "mp3" : "wav";
   const contentType = isMp3 ? "audio/mpeg" : "audio/wav";
 
-  const filePath = `${folder}/istima-${generateUniqueAudioId()}.${ext}`;
+  const filePath = `${folder}/studio-kore-${generateUniqueAudioId()}.${ext}`;
 
   const { error: uploadError } = await client.storage
     .from(CBT_MEDIA_BUCKET)

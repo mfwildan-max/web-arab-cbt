@@ -377,7 +377,10 @@ export async function POST(request: Request) {
   } catch (err) {
     const status =
       err instanceof GeminiTtsAttemptError && err.status
-        ? err.status === 401 || err.status === 403 || err.status === 400
+        ? err.status === 401 ||
+          err.status === 403 ||
+          err.status === 400 ||
+          err.status === 429
           ? err.status
           : 503
         : 503;

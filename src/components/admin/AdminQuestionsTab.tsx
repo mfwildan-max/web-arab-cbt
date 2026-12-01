@@ -17,6 +17,7 @@ import AiQuestionGeneratorModal from "@/components/admin/AiQuestionGeneratorModa
 import QuestionFormModal from "@/components/admin/QuestionFormModal";
 import {
   fetchArabicAudioBlob,
+  isAudioQuotaError,
   uploadAudioBlobToSupabase,
 } from "@/lib/audio-ai";
 import { sanitizeQuestionForDb } from "@/lib/cbt-question";
@@ -180,6 +181,14 @@ export default function AdminQuestionsTab() {
     [questions]
   );
 
+  const pendingStudioAudioQuestions = useMemo(
+    () =>
+      istimaQuestions.filter(
+        (q) => !q.audio_url || !q.audio_url.includes("studio-kore-")
+      ),
+    [istimaQuestions]
+  );
+
   const runIstimaAudioBatch = async (
     targets: CBTQuestion[],
     progressLabel: string,
@@ -192,14 +201,16 @@ export default function AdminQuestionsTab() {
     setStatusMsg("");
     setFailedAudioIds([]);
     let successCount = 0;
+    let quotaStopped = false;
+    let remainingOnQuotaStop = 0;
     const failedLabels: string[] = [];
     const nextFailedIds: string[] = [];
 
     try {
       for (let i = 0; i < targets.length; i += 1) {
         if (i > 0) {
-          // Jeda 1 detik antar soal untuk menghindari rate limit Gemini TTS
-          await new Promise((resolve) => setTimeout(resolve, 1_000));
+          // Jeda 4 detik antar soal agar aman dari rate limit per menit (RPM) Gemini API
+          await new Promise((resolve) => setTimeout(resolve, 4_000));
         }
 
         const q = targets[i];
@@ -243,6 +254,12 @@ export default function AdminQuestionsTab() {
           );
         } catch (itemErr) {
           console.error(`Gagal memproses audio ${displayLabel}:`, itemErr);
+          if (isAudioQuotaError(itemErr)) {
+            quotaStopped = true;
+            remainingOnQuotaStop = targets.length - i;
+            nextFailedIds.push(...targets.slice(i).map((item) => item.id));
+            break;
+          }
           failedLabels.push(displayLabel);
           nextFailedIds.push(q.id);
         }
@@ -256,7 +273,11 @@ export default function AdminQuestionsTab() {
         );
       }
 
-      if (failedLabels.length > 0) {
+      if (quotaStopped) {
+        setErrorMsg(
+          `Kuota harian / batas rate Gemini API habis (Error 429). Proses batch dihentikan otomatis agar hemat kuota — ${remainingOnQuotaStop} soal tersisa dapat dilanjutkan kembali setelah reset kuota.`
+        );
+      } else if (failedLabels.length > 0) {
         setErrorMsg(
           `${failedLabels.length} soal gagal diproses (${failedLabels.join(
             ", "
@@ -331,8 +352,16 @@ export default function AdminQuestionsTab() {
       return;
     }
 
+    if (pendingStudioAudioQuestions.length === 0) {
+      setStatusMsg(
+        "Semua soal Istima' sudah menggunakan audio studio (studio-kore-). Tidak ada soal yang perlu diperbarui."
+      );
+      setErrorMsg("");
+      return;
+    }
+
     await runIstimaAudioBatch(
-      istimaQuestions,
+      pendingStudioAudioQuestions,
       "Memperbarui audio",
       "memperbarui"
     );
@@ -406,7 +435,16 @@ export default function AdminQuestionsTab() {
 
             <button
               type="button"
-              onClick={() => regenConfirmDialogRef.current?.showModal()}
+              onClick={() => {
+                if (pendingStudioAudioQuestions.length === 0) {
+                  setErrorMsg("");
+                  setStatusMsg(
+                    "Semua soal Istima' sudah menggunakan audio studio (studio-kore-). Tidak ada soal yang perlu diperbarui."
+                  );
+                  return;
+                }
+                regenConfirmDialogRef.current?.showModal();
+              }}
               disabled={
                 Boolean(batchAudioProgress) ||
                 importing ||
@@ -415,8 +453,10 @@ export default function AdminQuestionsTab() {
               }
               className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:opacity-50 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-200 transition-all duration-200"
             >
-              <RotateCcw className="h-4 w-4" />
-              <span>Buat Ulang Semua Audio Istima&apos;</span>
+              <RotateCcw className="h-4 w-4 shrink-0" />
+              <span>
+                Perbarui Audio Istima&apos; (Lewati yang Sudah Studio)
+              </span>
             </button>
 
             <button
@@ -677,7 +717,7 @@ export default function AdminQuestionsTab() {
         onSaved={() => void fetchQuestions()}
       />
 
-      {/* Modal Konfirmasi Buat Ulang Semua Audio Istima' */}
+      {/* Modal Konfirmasi Perbarui Audio Istima' (Lewati yang Sudah Studio) */}
       <dialog
         ref={regenConfirmDialogRef}
         aria-labelledby="regen-audio-confirm-title"
@@ -692,18 +732,22 @@ export default function AdminQuestionsTab() {
           id="regen-audio-confirm-title"
           className="text-lg font-bold text-slate-800 dark:text-slate-100"
         >
-          Buat Ulang Semua Audio Istima&apos;?
+          Perbarui Audio Istima&apos; (Lewati yang Sudah Studio)?
         </h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Sistem akan membuat ulang file audio unik untuk{" "}
+          Sistem akan memproses{" "}
           <strong className="text-slate-800 dark:text-white">
-            {istimaQuestions.length} soal Istima&apos;
+            {pendingStudioAudioQuestions.length} soal Istima&apos;
           </strong>{" "}
-          langsung dari teks stimulus masing-masing soal dan memperbarui{" "}
+          yang belum memakai audio{" "}
           <code className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 text-xs">
-            audio_url
+            studio-kore-
           </code>{" "}
-          di Supabase.
+          dengan jeda 4 detik antar soal (
+          <strong className="text-emerald-700 dark:text-emerald-400">
+            {istimaQuestions.length - pendingStudioAudioQuestions.length} soal
+          </strong>{" "}
+          yang sudah studio otomatis dilewati).
         </p>
         <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
           <button
@@ -719,7 +763,7 @@ export default function AdminQuestionsTab() {
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950"
           >
             <RotateCcw className="h-4 w-4" />
-            <span>Ya, Buat Ulang Semua</span>
+            <span>Ya, Perbarui Audio</span>
           </button>
         </div>
       </dialog>
