@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Amiri, Plus_Jakarta_Sans } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import { StudentProfileProvider } from "@/components/StudentProfileProvider";
@@ -23,6 +23,12 @@ export const metadata: Metadata = {
   title: "Al-Quds Arabic Learning & CBT | Nurul Islam Tengaran",
   description:
     "Platform pembelajaran Bahasa Arab modern dan Computer-Based Test (CBT) 4 Maharah untuk santri Pondok Pesantren Nurul Islam Tengaran.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 const themeInitScript = `

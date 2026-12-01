@@ -71,10 +71,10 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Pemilih Bab 1-4 (Scrollable Pills di HP) */}
       <nav aria-label="Pilih Bab Materi">
-        <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {allBab.map((bab) => {
             const isCurrent = bab.id === activeBab.id;
             return (
@@ -82,14 +82,16 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                 key={bab.id}
                 href={`/materi/${bab.id}`}
                 aria-current={isCurrent ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 min-h-[48px] text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 min-h-[42px] sm:min-h-[46px] text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                   isCurrent
                     ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500 shadow-sm"
                     : "bg-white/95 text-slate-600 border-slate-200/80 hover:bg-slate-100 hover:text-slate-900 dark:bg-slate-900/90 dark:text-slate-300 dark:border-slate-800 dark:hover:bg-slate-800"
                 }`}
               >
                 <span>Bab {bab.nomor}:</span>
-                <span className="max-w-[180px] truncate">{bab.judul}</span>
+                <span className="max-w-[160px] sm:max-w-[190px] truncate">
+                  {bab.judul}
+                </span>
               </Link>
             );
           })}
@@ -97,10 +99,10 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
       </nav>
 
       {/* Header Bab Aktif */}
-      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 transition-all duration-200">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 transition-all duration-200">
+        <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
               Bab {activeBab.nomor}
             </span>
             <h1
@@ -109,17 +111,17 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
             >
               {activeBab.judul_arab}
             </h1>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100">
+            <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
               {activeBab.judul}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
               {activeBab.deskripsi}
             </p>
           </div>
 
           <Link
             href={`/cbt?bab=${activeBab.id}`}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-5 min-h-[48px] text-sm shadow-sm transition-all duration-200"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-4 sm:px-5 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm shadow-sm transition-all duration-200"
           >
             <ClipboardCheck className="h-4 w-4" />
             <span>Kerjakan CBT Bab {activeBab.nomor}</span>
@@ -132,7 +134,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
         <div
           role="tablist"
           aria-label="Bagian Materi Bab"
-          className="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-200/80 dark:border-slate-800 pb-px"
+          className="flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar border-b border-slate-200/80 dark:border-slate-800 pb-px"
         >
           {availableTabs.map((tab) => {
             const Icon = tab.icon;
@@ -145,7 +147,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                 id={`tab-${tab.key}`}
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.key)}
-                className={`relative inline-flex shrink-0 items-center gap-2 px-4 min-h-[48px] text-sm font-semibold whitespace-nowrap transition-all duration-200 rounded-t-xl ${
+                className={`relative inline-flex shrink-0 items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 rounded-t-xl ${
                   selected
                     ? "text-emerald-700 dark:text-emerald-300 bg-white/95 dark:bg-slate-900 border border-b-0 border-slate-200/80 dark:border-slate-800"
                     : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/50 border border-transparent"
@@ -175,11 +177,11 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
           <div
             role="tabpanel"
             aria-labelledby="tab-mufrodat"
-            className="space-y-4"
+            className="space-y-3.5 sm:space-y-4"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-3.5 sm:p-4">
               <div>
-                <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
+                <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
                   Daftar Mufrodat ({activeBab.mufrodat.length} Kosakata)
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -192,7 +194,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                 type="button"
                 aria-pressed={hafalanMode}
                 onClick={toggleHafalanMode}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 min-h-[48px] text-sm font-semibold transition-all duration-200 ${
+                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
                   hafalanMode
                     ? "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
                     : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700"
@@ -212,7 +214,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {activeBab.mufrodat.map((item) => {
                 const isHidden =
                   hafalanMode && !revealedIds[String(item.id)];
@@ -222,7 +224,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                     type="button"
                     onClick={() => toggleRevealCard(item.id)}
                     disabled={!hafalanMode}
-                    className={`text-left bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 flex flex-col justify-between gap-3 transition-all duration-200 min-h-[120px] ${
+                    className={`text-left bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 flex flex-col justify-between gap-2.5 transition-all duration-200 min-h-[104px] sm:min-h-[120px] ${
                       hafalanMode
                         ? "cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-500/50 active:scale-[0.99]"
                         : "cursor-default hover:border-slate-300 dark:hover:border-slate-700"
@@ -241,7 +243,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                           Ketuk untuk lihat arti
                         </span>
                       ) : (
-                        <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
                           {item.arti}
                         </p>
                       )}
@@ -258,9 +260,9 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
           <div
             role="tabpanel"
             aria-labelledby="tab-kalam"
-            className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 space-y-5"
+            className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
           >
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3 sm:pb-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 Hiwar / Percakapan
               </p>
@@ -272,7 +274,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
               </h3>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {activeBab.kalam.dialog.map((line, idx) => {
                 const isFirstSpeaker = idx % 2 === 0;
                 return (
@@ -283,7 +285,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                     }`}
                   >
                     <div
-                      className={`max-w-full sm:max-w-[85%] rounded-2xl border p-4 sm:p-5 space-y-2 transition-all duration-200 ${
+                      className={`max-w-full sm:max-w-[85%] rounded-xl md:rounded-2xl border p-3.5 sm:p-4 lg:p-5 space-y-1.5 sm:space-y-2 transition-all duration-200 ${
                         isFirstSpeaker
                           ? "bg-emerald-50/80 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30"
                           : "bg-slate-50 border-slate-200 dark:bg-slate-800/70 dark:border-slate-700"
@@ -291,7 +293,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                     >
                       <div className="flex items-center justify-end gap-2">
                         <span
-                          className={`inline-flex items-center rounded-full px-3 py-0.5 text-xs font-bold font-arabic ${
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold font-arabic ${
                             isFirstSpeaker
                               ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950"
                               : "bg-slate-700 text-white dark:bg-slate-600"
@@ -307,7 +309,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                       >
                         {line.arab}
                       </p>
-                      <p className="text-sm text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-700/70 pt-2">
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-slate-700/70 pt-2">
                         {line.arti}
                       </p>
                     </div>
@@ -323,9 +325,9 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
           <div
             role="tabpanel"
             aria-labelledby="tab-qawaid"
-            className="space-y-4"
+            className="space-y-3.5 sm:space-y-4"
           >
-            <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 space-y-3">
+            <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 Tata Bahasa Arab (Qawa&apos;id)
               </p>
@@ -335,19 +337,19 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
               >
                 {activeBab.qawaid.judul_arab}
               </h3>
-              <h4 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+              <h4 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
                 {activeBab.qawaid.judul_id}
               </h4>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {activeBab.qawaid.penjelasan}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-3.5 sm:gap-4">
               {activeBab.qawaid.aturan.map((rule, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 space-y-3 transition-all duration-200"
+                  className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 space-y-2.5 sm:space-y-3 transition-all duration-200"
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 text-xs font-bold">
@@ -360,7 +362,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                       {rule.judul}
                     </h5>
                   </div>
-                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-4">
+                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3.5 sm:p-4">
                     <p
                       className="arabic-text text-slate-800 dark:text-slate-100 text-right"
                       dir="rtl"
@@ -379,9 +381,9 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
           <div
             role="tabpanel"
             aria-labelledby="tab-qiraah"
-            className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 space-y-5"
+            className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5 sm:pb-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   Teks Bacaan (Qira&apos;ah)
@@ -398,7 +400,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                 type="button"
                 aria-pressed={showTranslation}
                 onClick={() => setShowTranslation((prev) => !prev)}
-                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 min-h-[48px] text-sm font-semibold transition-all duration-200 ${
+                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
                   showTranslation
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
                     : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700"
@@ -413,11 +415,11 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
               </button>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-3.5 sm:space-y-4">
               {activeBab.qiraah.paragraf_arab.map((paragraf, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800 p-4 sm:p-5 space-y-3"
+                  className="rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3"
                 >
                   <p
                     className="arabic-text text-slate-800 dark:text-slate-100 text-right"
@@ -426,7 +428,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
                     {paragraf}
                   </p>
                   {showTranslation && activeBab.qiraah.terjemahan[idx] && (
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-slate-800 pt-3">
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-slate-800 pt-2.5 sm:pt-3">
                       {activeBab.qiraah.terjemahan[idx]}
                     </p>
                   )}

@@ -128,7 +128,7 @@ export default function QuestionStimulusBox({
             type="button"
             aria-expanded={qiraahOpen}
             onClick={() => setQiraahOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-2 px-4 min-h-[48px] text-left text-xs sm:text-sm font-bold text-blue-800 dark:text-blue-200 hover:bg-blue-100/60 dark:hover:bg-blue-500/15 transition-colors"
+            className="flex w-full items-center justify-between gap-2 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[48px] text-left text-xs sm:text-sm font-bold text-blue-800 dark:text-blue-200 hover:bg-blue-100/60 dark:hover:bg-blue-500/15 transition-colors"
           >
             <span className="inline-flex items-center gap-2">
               <BookOpenText className="h-4 w-4 shrink-0" />
@@ -141,7 +141,7 @@ export default function QuestionStimulusBox({
             )}
           </button>
           {qiraahOpen && (
-            <div className="border-t border-blue-200/70 dark:border-blue-500/20 bg-white/80 dark:bg-slate-950/60 p-4 sm:p-5">
+            <div className="border-t border-blue-200/70 dark:border-blue-500/20 bg-white/80 dark:bg-slate-950/60 p-3.5 sm:p-4 lg:p-5">
               <p
                 className="arabic-text text-slate-800 dark:text-slate-100 text-right whitespace-pre-line"
                 dir="rtl"
@@ -155,7 +155,7 @@ export default function QuestionStimulusBox({
 
       {/* Maharah Istima': Pemutar Audio MP3 / WAV atau Gemini TTS on-demand dengan cache */}
       {showIstimaBox && (
-        <div className="rounded-xl border border-purple-200/80 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-500/10 p-4 space-y-3">
+        <div className="rounded-xl border border-purple-200/80 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-500/10 p-3 sm:p-4 space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-purple-800 dark:text-purple-200">
             <Volume2 className="h-4 w-4 shrink-0" />
             <span>Bahan Menyimak (Istima&apos;)</span>
@@ -168,11 +168,11 @@ export default function QuestionStimulusBox({
                 ref={audioRef}
                 controls
                 autoPlay={shouldAutoPlay}
-                className="w-full"
+                className="w-full h-10 sm:h-11"
                 src={effectiveAudioUrl}
               />
               {mode === "exam" && (
-                <p className="text-xs text-purple-700/80 dark:text-purple-300/80">
+                <p className="text-[11px] sm:text-xs text-purple-700/80 dark:text-purple-300/80">
                   Dengarkan audio dengan saksama. Transkrip teks disembunyikan
                   selama ujian berlangsung.
                 </p>
@@ -248,12 +248,12 @@ export default function QuestionStimulusBox({
 
       {/* Maharah Kalam / Kitabah: Konteks Dialog / Bahan Soal */}
       {showKalamKitabahStimulus && (
-        <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-500/10 p-4 space-y-2.5">
+        <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-500/10 p-3 sm:p-4 space-y-2">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200">
             <MessageSquare className="h-4 w-4 shrink-0" />
             <span>Konteks Dialog / Bahan Soal</span>
           </div>
-          <div className="rounded-xl bg-white/85 dark:bg-slate-950/60 border border-emerald-200/60 dark:border-emerald-500/20 p-4">
+          <div className="rounded-xl bg-white/85 dark:bg-slate-950/60 border border-emerald-200/60 dark:border-emerald-500/20 p-3.5 sm:p-4">
             <p
               className="arabic-text text-slate-800 dark:text-slate-100 text-right whitespace-pre-line"
               dir="rtl"

@@ -132,15 +132,15 @@ export default function AdminDashboard() {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-md bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8 space-y-6">
+      <div className="mx-auto max-w-md bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 lg:p-8 space-y-5">
         <div className="text-center space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">
             Login Admin Ustadz / Pengajar
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Masuk menggunakan akun Supabase Auth untuk mengelola bank soal dan
             rekap nilai santri.
           </p>
@@ -150,7 +150,7 @@ export default function AdminDashboard() {
           <div className="space-y-1.5">
             <label
               htmlFor="admin-email"
-              className="block text-sm font-bold text-slate-700 dark:text-slate-200"
+              className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200"
             >
               Email Admin
             </label>
@@ -162,14 +162,14 @@ export default function AdminDashboard() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@nurulislam.sch.id"
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[48px] text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[46px] text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="admin-password"
-              className="block text-sm font-bold text-slate-700 dark:text-slate-200"
+              className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200"
             >
               Password
             </label>
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[48px] text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[46px] text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
           </div>
 
@@ -212,15 +212,15 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Header Admin */}
-      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
             <ShieldCheck className="h-3.5 w-3.5" />
             Panel Admin Aktif
           </span>
-          <h1 className="mt-2 text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100">
+          <h1 className="mt-1.5 text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
             Manajemen CBT &amp; Nilai Santri
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">

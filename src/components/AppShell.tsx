@@ -691,7 +691,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Mobile Top Header (< md) */}
-      <header className="flex md:hidden sticky top-0 z-30 h-16 items-center justify-between gap-2 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800 px-3.5 transition-colors duration-200">
+      <header className="flex md:hidden sticky top-0 z-30 h-14 items-center justify-between gap-2 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800 px-3.5 transition-colors duration-200">
         <BrandLogo locked={isCbtLocked} onLockedClick={showCbtLockToast} />
         <div className="flex items-center gap-1.5 shrink-0">
           <HeaderProfileMenu
@@ -867,9 +867,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        <main className="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+        <main className="flex-1 w-full max-w-5xl mx-auto px-3.5 py-4 sm:px-5 sm:py-5 md:px-6 md:py-6 lg:px-8 lg:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8">
           {shouldRedirectToCbt ? (
-            <div className="rounded-2xl border border-amber-200/80 dark:border-amber-500/30 bg-white/95 dark:bg-slate-900/90 p-8 text-center space-y-2.5 shadow-sm">
+            <div className="rounded-xl md:rounded-2xl border border-amber-200/80 dark:border-amber-500/30 bg-white/95 dark:bg-slate-900/90 p-5 sm:p-8 text-center space-y-2.5 shadow-sm">
               <Lock className="h-6 w-6 mx-auto text-amber-500 dark:text-amber-400" />
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 Ujian CBT sedang berlangsung
@@ -887,7 +887,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Navigation Bar (< md) */}
       <nav
         aria-label="Navigasi Bawah"
-        className="fixed bottom-0 inset-x-0 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-t border-slate-200/80 dark:border-slate-800 z-40 md:hidden transition-colors duration-200"
+        className="fixed bottom-0 inset-x-0 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-t border-slate-200/80 dark:border-slate-800 pb-[env(safe-area-inset-bottom)] z-40 md:hidden transition-colors duration-200"
       >
         <div className="grid grid-cols-3">
           {MAIN_NAV_ITEMS.map((item) => {
@@ -902,7 +902,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   aria-disabled="true"
                   onClick={showCbtLockToast}
-                  className="relative flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] text-xs font-semibold text-slate-400 dark:text-slate-500 opacity-75 cursor-not-allowed transition-all duration-200"
+                  className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[54px] text-[11px] font-semibold text-slate-400 dark:text-slate-500 opacity-75 cursor-not-allowed transition-all duration-200"
                 >
                   <span className="relative inline-flex items-center justify-center">
                     <Icon className="h-5 w-5 shrink-0" />
@@ -921,7 +921,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] text-xs font-semibold transition-all duration-200 ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[54px] text-[11px] font-semibold transition-all duration-200 ${
                   active
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"

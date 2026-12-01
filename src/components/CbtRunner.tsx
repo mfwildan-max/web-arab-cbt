@@ -525,17 +525,17 @@ export default function CbtRunner() {
   // =========================================================================
   if (phase === "setup") {
     return (
-      <div className="space-y-6">
-        <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-              <ClipboardCheck className="h-6 w-6" />
+      <div className="space-y-4 md:space-y-6">
+        <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6">
+          <div className="flex items-start gap-3 sm:gap-4">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
+              <ClipboardCheck className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100">
+              <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
                 Latihan CBT Bahasa Arab
               </h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                 Uji pemahaman materi 4 Maharah dengan soal pilihan ganda
                 berwaktu (soal &amp; pilihan diacak otomatis).
               </p>
@@ -545,13 +545,13 @@ export default function CbtRunner() {
 
         <form
           onSubmit={handleStartExam}
-          className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8 space-y-6"
+          className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-5"
         >
           {/* Pilih Bab */}
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2">
             <label
               htmlFor="cbt-bab"
-              className="block text-sm font-bold text-slate-800 dark:text-slate-100"
+              className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100"
             >
               1. Pilih Bab Pembelajaran
             </label>
@@ -559,7 +559,7 @@ export default function CbtRunner() {
               id="cbt-bab"
               value={selectedBabId}
               onChange={(e) => setManualBabId(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 min-h-[48px] text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[48px] text-[16px] sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             >
               {allBab.map((bab) => (
                 <option key={bab.id} value={bab.id}>
@@ -570,15 +570,15 @@ export default function CbtRunner() {
           </div>
 
           {/* Filter Maharah */}
-          <fieldset className="space-y-2.5">
-            <legend className="text-sm font-bold text-slate-800 dark:text-slate-100">
+          <fieldset className="space-y-2">
+            <legend className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
               2. Filter Maharah (Opsional)
             </legend>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
               <button
                 type="button"
                 onClick={() => setMaharahFilter("semua")}
-                className={`rounded-xl border px-3 min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                className={`rounded-xl border px-3 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
                   maharahFilter === "semua"
                     ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
                     : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
@@ -593,7 +593,7 @@ export default function CbtRunner() {
                     key={m.value}
                     type="button"
                     onClick={() => setMaharahFilter(m.value)}
-                    className={`rounded-xl border px-3 min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                    className={`rounded-xl border px-3 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
                       active
                         ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
                         : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
@@ -607,21 +607,21 @@ export default function CbtRunner() {
           </fieldset>
 
           {/* Profil Siswa Aktif */}
-          <div className="space-y-2">
-            <span className="block text-sm font-bold text-slate-800 dark:text-slate-100">
+          <div className="space-y-1.5 sm:space-y-2">
+            <span className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
               3. Identitas Siswa Aktif
             </span>
             {hydrated && profile ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-4 py-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
-                    <UserRound className="h-5 w-5" />
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-3.5 py-2.5 sm:px-4 sm:py-3">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
+                    <UserRound className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <p className="truncate text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                       {profile.nama}
                     </p>
-                    <p className="truncate text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    <p className="truncate text-[11px] sm:text-xs font-medium text-emerald-700 dark:text-emerald-300">
                       Kelas Bahasa Arab: {profile.kelas}
                     </p>
                   </div>
@@ -629,14 +629,14 @@ export default function CbtRunner() {
                 <button
                   type="button"
                   onClick={openProfileModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-500/40 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 px-3.5 min-h-[40px] text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all duration-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-500/40 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 px-3 min-h-[40px] text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all duration-200"
                 >
                   <UserRoundPen className="h-3.5 w-3.5" />
                   <span>Ubah</span>
                 </button>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2.5 sm:px-4 sm:py-3">
                 <p className="text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300">
                   Profil siswa belum diisi. Lengkapi nama &amp; kelas sebelum
                   mulai.
@@ -654,48 +654,46 @@ export default function CbtRunner() {
           </div>
 
           {/* Info Ringkasan Soal & Timer */}
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5">
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-5">
             {loadingQuestions ? (
-              <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
                 <span>Memuat bank soal untuk Bab {activeBab?.nomor}...</span>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Jumlah Soal Sesi Ini
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Jumlah Soal
                   </p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                    {sessionQuestionCount} Soal PG
+                  <p className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                    {sessionQuestionCount} PG
                   </p>
                   {maharahFilter === "semua" && sessionQuestionCount > 0 && (
-                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                      Campuran merata 4 Maharah (maks. {CBT_ALL_MAHARAH_QUOTA})
+                    <p className="text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 font-medium leading-tight">
+                      4 Maharah (maks. {CBT_ALL_MAHARAH_QUOTA})
                     </p>
                   )}
                   {filteredQuestions.length > sessionQuota && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Diacak dari {filteredQuestions.length} bank soal
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                      Acak dari {filteredQuestions.length} soal
                     </p>
                   )}
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                     Durasi Timer
                   </p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                  <p className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
                     {estimatedMinutes > 0 ? `${estimatedMinutes} Menit` : "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Sumber Bank Soal
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Sumber Soal
                   </p>
-                  <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                    {questionSource === "supabase"
-                      ? "Database Supabase"
-                      : "Materi Bawaan (Lokal)"}
+                  <p className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                    {questionSource === "supabase" ? "Supabase" : "Lokal"}
                   </p>
                 </div>
               </div>
@@ -739,42 +737,42 @@ export default function CbtRunner() {
         : 0;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-3.5 md:space-y-5">
         {/* Sticky Header: Nama Bab, Progress Bar, Countdown Timer, ThemeToggle */}
-        <div className="sticky top-0 lg:top-4 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-4 space-y-3 transition-colors duration-200">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="sticky top-0 lg:top-4 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-sm px-3.5 py-2.5 sm:p-4 space-y-2 transition-colors duration-200">
+          <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                 {activeNama} • {activeKelas}
               </p>
-              <h1 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 truncate">
+              <h1 className="text-xs sm:text-sm md:text-base font-bold text-slate-800 dark:text-slate-100 truncate">
                 Bab {activeBab?.nomor}: {activeBab?.judul}
               </h1>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <ThemeToggle />
               <div
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 min-h-[48px] text-sm font-bold tabular-nums transition-all duration-200 ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 sm:px-3.5 min-h-[40px] sm:min-h-[44px] text-xs sm:text-sm font-bold tabular-nums transition-all duration-200 ${
                   isLowTime
                     ? "bg-red-50 text-red-700 border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40 animate-pulse"
                     : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
                 }`}
               >
-                <Clock className="h-4 w-4 shrink-0" />
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span>{formatDurationMMSS(secondsLeft)}</span>
               </div>
             </div>
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
               <span>
                 Terjawab {answeredCount} dari {examQuestions.length} soal
               </span>
               <span>{progressPct}%</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-1.5 sm:h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
@@ -783,18 +781,18 @@ export default function CbtRunner() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
           {/* Kartu Soal (1 Soal per Layar) */}
-          <section className="lg:col-span-8 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-7 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+          <section className="lg:col-span-8 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 sm:pb-4">
+              <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                 Soal {currentIndex + 1} dari {examQuestions.length}
               </span>
               <MaharahBadge maharah={currentQuestion.maharah} />
             </div>
 
-            <div className="space-y-4">
-              <p className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300">
+            <div className="space-y-3 sm:space-y-4">
+              <p className="text-xs sm:text-sm md:text-base font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
                 {currentQuestion.instruksi}
               </p>
 
@@ -807,7 +805,7 @@ export default function CbtRunner() {
                 onCacheAudioUrl={handleCacheAudioUrl}
               />
 
-              <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-4 sm:p-5">
+              <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3.5 sm:p-4 lg:p-5">
                 <p
                   className="arabic-text text-slate-800 dark:text-slate-100 text-right font-semibold whitespace-pre-line"
                   dir="rtl"
@@ -818,7 +816,7 @@ export default function CbtRunner() {
             </div>
 
             {/* 4 Pilihan Ganda A, B, C, D */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
               {OPTION_KEYS.map((key) => {
                 const text = getOptionValue(currentQuestion, key);
                 const selected = answers[currentQuestion.id] === key;
@@ -829,14 +827,14 @@ export default function CbtRunner() {
                     key={key}
                     type="button"
                     onClick={() => handleSelectOption(currentQuestion.id, key)}
-                    className={`flex items-center gap-3 rounded-xl border p-4 text-left min-h-[48px] transition-all duration-200 ${
+                    className={`flex items-center gap-2.5 sm:gap-3 rounded-xl border p-3 sm:p-4 text-left min-h-[46px] transition-all duration-200 ${
                       selected
                         ? "ring-2 ring-emerald-600 dark:ring-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-slate-900 dark:text-white"
                         : "bg-white dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:border-slate-300 dark:hover:border-slate-700 text-slate-800 dark:text-slate-100"
                     }`}
                   >
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold border transition-colors ${
+                      className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold border transition-colors ${
                         selected
                           ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
                           : "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
@@ -848,8 +846,8 @@ export default function CbtRunner() {
                       dir={isArabic ? "rtl" : "ltr"}
                       className={`flex-1 ${
                         isArabic
-                          ? "arabic-text text-right leading-relaxed"
-                          : "text-sm sm:text-base font-medium"
+                          ? "arabic-text text-right"
+                          : "text-xs sm:text-sm font-medium"
                       }`}
                     >
                       {text}
@@ -860,42 +858,43 @@ export default function CbtRunner() {
             </div>
 
             {/* Navigasi Soal */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => handleNavigateQuestion(currentIndex - 1)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-3 sm:px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span>Sebelumnya</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => mobileNavDialogRef.current?.showModal()}
-                className="inline-flex lg:hidden items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+                className="inline-flex lg:hidden items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 sm:px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
               >
-                <LayoutGrid className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Daftar Soal</span>
+                <LayoutGrid className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="sm:hidden">Soal</span>
+                <span className="hidden sm:inline">Daftar Soal</span>
               </button>
 
               {currentIndex < examQuestions.length - 1 ? (
                 <button
                   type="button"
                   onClick={() => handleNavigateQuestion(currentIndex + 1)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-3.5 sm:px-5 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
                 >
                   <span>Selanjutnya</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => confirmDialogRef.current?.showModal()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-3.5 sm:px-5 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
                 >
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>Selesai &amp; Kumpulkan</span>
                 </button>
               )}
@@ -1068,42 +1067,42 @@ export default function CbtRunner() {
   // STEP 3: HASIL SKOR & PEMBAHASAN
   // =========================================================================
   return (
-    <div className="space-y-6">
-      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-6 sm:p-8 text-center space-y-4">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-          <Award className="h-8 w-8" />
+    <div className="space-y-4 md:space-y-6">
+      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-6 lg:p-8 text-center space-y-3.5 sm:space-y-4">
+        <div className="mx-auto flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
+          <Award className="h-6 w-6 sm:h-8 sm:w-8" />
         </div>
 
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             Hasil Latihan CBT
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 dark:text-slate-100">
             Skor Kamu: {finalScore}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             {activeNama} ({activeKelas}) • Bab {activeBab?.nomor}: {activeBab?.judul}
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-3 pt-2">
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Benar</p>
-            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2 sm:gap-3 pt-1">
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-2.5 sm:p-3">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Benar</p>
+            <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
               {correctCount}/{examQuestions.length}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-2.5 sm:p-3">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
               Salah/Kosong
             </p>
-            <p className="text-lg font-bold text-slate-700 dark:text-slate-200">
+            <p className="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-200">
               {examQuestions.length - correctCount}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Durasi</p>
-            <p className="text-lg font-bold text-slate-700 dark:text-slate-200">
+          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-2.5 sm:p-3">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Durasi</p>
+            <p className="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-200">
               {formatDurationMMSS(elapsedSeconds)}
             </p>
           </div>
@@ -1150,11 +1149,11 @@ export default function CbtRunner() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+      <section className="space-y-3.5 sm:space-y-4">
+        <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
           Pembahasan Jawaban ({examQuestions.length} Soal)
         </h2>
-        <div className="space-y-4">
+        <div className="space-y-3.5 sm:space-y-4">
           {examQuestions.map((q, idx) => {
             const userChoice = answers[q.id];
             const isCorrect = userChoice === q.jawaban_benar;
@@ -1166,7 +1165,7 @@ export default function CbtRunner() {
             return (
               <article
                 key={q.id}
-                className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 sm:p-6 space-y-4"
+                className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
