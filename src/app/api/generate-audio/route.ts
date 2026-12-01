@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 const INTERACTIONS_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
 const GEMINI_TTS_MODELS = [
-  "gemini-3.8-flash-tts",
   "gemini-3.8-flash-lite-tts",
+  "gemini-3.8-flash-tts",
 ] as const;
 const GEMINI_ATTEMPT_TIMEOUT_MS = 30_000;
 const MAX_RETRIES_PER_MODEL = 2;
@@ -292,6 +292,7 @@ async function generateStudioGeminiWav(
   apiKey: string
 ): Promise<Buffer> {
   let lastError: GeminiTtsAttemptError | null = null;
+  const attemptErrors: string[] = [];
 
   for (const modelName of GEMINI_TTS_MODELS) {
     for (let attempt = 0; attempt <= MAX_RETRIES_PER_MODEL; attempt += 1) {
@@ -308,12 +309,17 @@ async function generateStudioGeminiWav(
               );
         lastError = attemptErr;
 
-        // Jika model tidak ditemukan (404), langsung coba model fallback berikutnya
-        if (attemptErr.status === 404) {
+        // Catat pesan asli per model agar penyebab kegagalan terlihat jelas
+        if (!attemptErrors.includes(attemptErr.message)) {
+          attemptErrors.push(attemptErr.message);
+        }
+
+        // Jika model diblokir/tidak tersedia (403/404), langsung pindah ke model berikutnya
+        if (attemptErr.status === 403 || attemptErr.status === 404) {
           break;
         }
 
-        // Jika bukan error sementara (mis. API key invalid 400/401/403), hentikan segera
+        // Untuk error input/auth non-model (400/401), hentikan segera
         if (!attemptErr.retryable) {
           throw attemptErr;
         }
@@ -325,13 +331,11 @@ async function generateStudioGeminiWav(
     }
   }
 
-  throw (
-    lastError ??
-    new GeminiTtsAttemptError(
-      "Server Gemini TTS sedang sibuk. Silakan klik ulang untuk membuat audio studio.",
-      503,
-      true
-    )
+  throw new GeminiTtsAttemptError(
+    attemptErrors.join(" | ") ||
+      "Gagal menghubungi seluruh model Gemini TTS (Kore).",
+    lastError?.status ?? 503,
+    false
   );
 }
 
@@ -377,21 +381,22 @@ export async function POST(request: Request) {
   } catch (err) {
     const status =
       err instanceof GeminiTtsAttemptError && err.status
-        ? err.status === 401 ||
+        ? err.status === 400 ||
+          err.status === 401 ||
           err.status === 403 ||
-          err.status === 400 ||
-          err.status === 429
+          err.status === 404 ||
+          err.status === 429 ||
+          err.status === 502 ||
+          err.status === 503
           ? err.status
           : 503
         : 503;
     const detail =
-      err instanceof Error
-        ? err.message
-        : "Server Gemini TTS sedang sibuk atau tidak merespons.";
+      err instanceof Error ? err.message : String(err ?? "Unknown TTS error");
 
     return NextResponse.json(
       {
-        error: `Gagal membuat audio studio Gemini TTS (Kore). ${detail} Silakan klik ulang beberapa saat lagi.`,
+        error: detail,
       },
       { status }
     );

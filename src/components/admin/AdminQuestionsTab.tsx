@@ -201,9 +201,9 @@ export default function AdminQuestionsTab() {
     setStatusMsg("");
     setFailedAudioIds([]);
     let successCount = 0;
-    let quotaStopped = false;
+    let quotaStopMessage = "";
     let remainingOnQuotaStop = 0;
-    const failedLabels: string[] = [];
+    const failedDetails: Array<{ label: string; reason: string }> = [];
     const nextFailedIds: string[] = [];
 
     try {
@@ -228,7 +228,10 @@ export default function AdminQuestionsTab() {
           q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
 
         if (!script) {
-          failedLabels.push(`${displayLabel} (teks kosong)`);
+          failedDetails.push({
+            label: displayLabel,
+            reason: "Teks stimulus & pertanyaan kosong.",
+          });
           nextFailedIds.push(q.id);
           continue;
         }
@@ -254,13 +257,17 @@ export default function AdminQuestionsTab() {
           );
         } catch (itemErr) {
           console.error(`Gagal memproses audio ${displayLabel}:`, itemErr);
+          const rawReason = formatSupabaseError(
+            itemErr,
+            itemErr instanceof Error ? itemErr.message : String(itemErr)
+          );
           if (isAudioQuotaError(itemErr)) {
-            quotaStopped = true;
+            quotaStopMessage = `${displayLabel}: ${rawReason}`;
             remainingOnQuotaStop = targets.length - i;
             nextFailedIds.push(...targets.slice(i).map((item) => item.id));
             break;
           }
-          failedLabels.push(displayLabel);
+          failedDetails.push({ label: displayLabel, reason: rawReason });
           nextFailedIds.push(q.id);
         }
       }
@@ -273,16 +280,15 @@ export default function AdminQuestionsTab() {
         );
       }
 
-      if (quotaStopped) {
+      if (quotaStopMessage) {
         setErrorMsg(
-          `Kuota harian / batas rate Gemini API habis (Error 429). Proses batch dihentikan otomatis agar hemat kuota — ${remainingOnQuotaStop} soal tersisa dapat dilanjutkan kembali setelah reset kuota.`
+          `Proses dihentikan (${remainingOnQuotaStop} soal tersisa dapat dilanjutkan setelah reset kuota). Error server: ${quotaStopMessage}`
         );
-      } else if (failedLabels.length > 0) {
-        setErrorMsg(
-          `${failedLabels.length} soal gagal diproses (${failedLabels.join(
-            ", "
-          )}) karena server sedang sibuk. Silakan klik tombol "Buat Ulang Audio AI" khusus pada soal tersebut.`
-        );
+      } else if (failedDetails.length > 0) {
+        const detailText = failedDetails
+          .map((item) => `${item.label} (${item.reason})`)
+          .join(" | ");
+        setErrorMsg(`${failedDetails.length} soal gagal: ${detailText}`);
       }
     } finally {
       setBatchAudioProgress("");
@@ -324,7 +330,7 @@ export default function AdminQuestionsTab() {
       setErrorMsg(
         `Gagal membuat ulang audio soal: ${formatSupabaseError(
           err,
-          "Server Gemini TTS sedang sibuk. Silakan coba klik Buat Ulang Audio AI lagi."
+          err instanceof Error ? err.message : String(err)
         )}`
       );
     } finally {
