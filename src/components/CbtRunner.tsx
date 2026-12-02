@@ -44,6 +44,7 @@ import {
   filterHistoryForStudent,
   getMaharahProgressForBab,
   getTryoutUnlockStatus,
+  syncStudentCbtHistory,
   useCBTHistory,
 } from "@/lib/history";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
@@ -282,6 +283,7 @@ export default function CbtRunner() {
 
     appendCBTHistory({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      student_id: profile?.id,
       nama_siswa: activeNama,
       kelas: activeKelas,
       bab_id: selectedBabId,
@@ -295,44 +297,52 @@ export default function CbtRunner() {
     });
 
     try {
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          const { error } = await client.from("cbt_results").insert({
+      try {
+        const res = await fetch("/api/cbt/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            student_id: profile?.id ?? null,
             nama_siswa: activeNama,
             kelas: activeKelas,
             bab_id: selectedBabId,
             bab_judul: babJudul,
+            maharah_filter: maharahFilter,
             skor: score,
             jumlah_benar: correct,
             total_soal: total,
             durasi_detik: usedSeconds,
             jawaban_detail: jawabanDetail,
-          });
-          if (error) {
-            console.error("Gagal menyimpan hasil CBT ke Supabase:", error);
-            setSaveError(
-              `Gagal menyimpan ke Supabase: ${error.message}${
-                error.details ? ` (${error.details})` : ""
-              }`
-            );
-            setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
-          } else {
-            setSaveMessage(
-              "Skor berhasil disimpan ke database & riwayat perangkat."
-            );
-          }
-        } catch (err) {
-          console.error("Error saat insert cbt_results:", err);
-          const msg =
-            err instanceof Error
-              ? err.message
-              : "Tidak dapat terhubung ke Supabase.";
-          setSaveError(`Gagal menyimpan ke Supabase: ${msg}`);
+          }),
+        });
+
+        const payload = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          error?: string;
+        } | null;
+
+        if (!res.ok || !payload?.ok) {
+          const errMsg =
+            payload?.error || `HTTP ${res.status} saat menyimpan hasil ujian.`;
+          console.error("Gagal menyimpan hasil CBT ke Supabase:", errMsg);
+          setSaveError(`Gagal menyimpan ke Supabase: ${errMsg}`);
           setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
+        } else {
+          setSaveMessage(
+            "Skor berhasil disimpan ke database & riwayat perangkat."
+          );
+          if (profile) {
+            void syncStudentCbtHistory(profile);
+          }
         }
-      } else {
-        setSaveMessage("Skor tersimpan di riwayat perangkat (mode lokal).");
+      } catch (err) {
+        console.error("Error saat submit /api/cbt/submit:", err);
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Tidak dapat terhubung ke server.";
+        setSaveError(`Gagal menyimpan ke Supabase: ${msg}`);
+        setSaveMessage("Riwayat skor tetap tersimpan di perangkat ini.");
       }
     } finally {
       clearActiveCbtSession();
@@ -343,6 +353,7 @@ export default function CbtRunner() {
     totalDurationSeconds,
     examEndTime,
     secondsLeft,
+    profile,
     activeNama,
     activeKelas,
     selectedBabId,

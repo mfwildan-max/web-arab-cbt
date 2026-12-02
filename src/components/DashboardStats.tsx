@@ -3,7 +3,11 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { Award, BookMarked, CheckCircle2, Clock } from "lucide-react";
 import { useStudentProfile } from "@/components/StudentProfileProvider";
-import { HISTORY_CHANGE_EVENT, HISTORY_STORAGE_KEY } from "@/lib/history";
+import {
+  HISTORY_CHANGE_EVENT,
+  HISTORY_STORAGE_KEY,
+  filterHistoryForStudent,
+} from "@/lib/history";
 import type { LocalCBTHistoryItem } from "@/types/materi";
 
 interface DashboardStatsProps {
@@ -48,13 +52,7 @@ export default function DashboardStats({ totalBab }: DashboardStatsProps) {
     try {
       const parsed = JSON.parse(rawHistory);
       if (!Array.isArray(parsed)) return [];
-      const targetNama = profile.nama.trim().toLowerCase();
-      const targetKelas = profile.kelas.trim().toLowerCase();
-      return (parsed as LocalCBTHistoryItem[]).filter(
-        (item) =>
-          item.nama_siswa.trim().toLowerCase() === targetNama &&
-          item.kelas.trim().toLowerCase() === targetKelas
-      );
+      return filterHistoryForStudent(parsed as LocalCBTHistoryItem[], profile);
     } catch {
       return [];
     }

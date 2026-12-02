@@ -1,64 +1,105 @@
 export interface StudentProfile {
+  id: string;
+  username: string;
+  email: string;
+  nama_lengkap: string;
+  /** Alias kompatibilitas untuk komponen UI yang membaca profile.nama */
   nama: string;
   kelas: string;
+  has_password: boolean;
 }
 
-export const STUDENT_PROFILE_KEY = "student_profile";
-export const STUDENT_PROFILE_EVENT = "alquds-student-profile-change";
+export const STUDENT_PROFILE_KEY = "arab_cbt_student_profile_v1";
+export const STUDENT_PROFILE_EVENT = "arab-cbt-profile-change";
 
-export function parseStudentProfile(raw: string): StudentProfile | null {
+function safeParseJson(raw: string | null): unknown {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<StudentProfile>;
-    const nama = typeof parsed.nama === "string" ? parsed.nama.trim() : "";
-    const kelas = typeof parsed.kelas === "string" ? parsed.kelas.trim() : "";
-    if (!nama || !kelas) return null;
-    return { nama, kelas };
+    return JSON.parse(raw);
   } catch {
     return null;
   }
 }
 
-export function readStudentProfileRaw(): string {
-  if (typeof window === "undefined") return "";
+export function parseStudentProfile(raw: string | null): StudentProfile | null {
+  const parsed = safeParseJson(raw);
+  if (!parsed || typeof parsed !== "object") return null;
+
+  const obj = parsed as Record<string, unknown>;
+  const id = typeof obj.id === "string" ? obj.id.trim() : "";
+  const username = typeof obj.username === "string" ? obj.username.trim() : "";
+  const email = typeof obj.email === "string" ? obj.email.trim() : "";
+  const namaLengkapRaw =
+    typeof obj.nama_lengkap === "string"
+      ? obj.nama_lengkap.trim()
+      : typeof obj.nama === "string"
+        ? obj.nama.trim()
+        : "";
+  const kelas = typeof obj.kelas === "string" ? obj.kelas.trim() : "";
+
+  if (!id || !namaLengkapRaw || !kelas) return null;
+
+  const hasPassword =
+    typeof obj.has_password === "boolean"
+      ? obj.has_password
+      : Boolean(username);
+
+  return {
+    id,
+    username,
+    email,
+    nama_lengkap: namaLengkapRaw,
+    nama: namaLengkapRaw,
+    kelas,
+    has_password: hasPassword,
+  };
+}
+
+/**
+ * Baca profil mentah dari localStorage (ingat saya) atau sessionStorage (sementara).
+ */
+export function readStudentProfileRaw(): string | null {
+  if (typeof window === "undefined") return null;
   try {
-    const fromLocal = window.localStorage.getItem(STUDENT_PROFILE_KEY);
-    if (fromLocal && parseStudentProfile(fromLocal)) return fromLocal;
-
-    const fromSession = window.sessionStorage.getItem(STUDENT_PROFILE_KEY);
-    if (fromSession && parseStudentProfile(fromSession)) return fromSession;
-
-    return "";
+    const remembered = window.localStorage.getItem(STUDENT_PROFILE_KEY);
+    if (remembered) return remembered;
   } catch {
-    return "";
+    // ignore storage errors
+  }
+  try {
+    return window.sessionStorage.getItem(STUDENT_PROFILE_KEY);
+  } catch {
+    return null;
   }
 }
 
 export function isStudentProfileRemembered(): boolean {
   if (typeof window === "undefined") return true;
   try {
-    const fromLocal = window.localStorage.getItem(STUDENT_PROFILE_KEY);
-    if (fromLocal && parseStudentProfile(fromLocal)) return true;
-
-    const fromSession = window.sessionStorage.getItem(STUDENT_PROFILE_KEY);
-    if (fromSession && parseStudentProfile(fromSession)) return false;
-
-    return true;
+    if (window.localStorage.getItem(STUDENT_PROFILE_KEY)) return true;
+    if (window.sessionStorage.getItem(STUDENT_PROFILE_KEY)) return false;
   } catch {
-    return true;
+    // ignore
   }
+  return true;
 }
 
 export function saveStudentProfile(
   profile: StudentProfile,
-  rememberMe = true
+  rememberMe: boolean
 ): void {
   if (typeof window === "undefined") return;
-  const clean: StudentProfile = {
-    nama: profile.nama.trim(),
+  const normalizedName = (profile.nama_lengkap || profile.nama).trim();
+  const payload = JSON.stringify({
+    id: profile.id.trim(),
+    username: profile.username.trim(),
+    email: profile.email.trim(),
+    nama_lengkap: normalizedName,
+    nama: normalizedName,
     kelas: profile.kelas.trim(),
-  };
-  const payload = JSON.stringify(clean);
+    has_password: Boolean(profile.has_password),
+  });
+
   try {
     if (rememberMe) {
       window.localStorage.setItem(STUDENT_PROFILE_KEY, payload);
@@ -69,7 +110,7 @@ export function saveStudentProfile(
     }
     window.dispatchEvent(new Event(STUDENT_PROFILE_EVENT));
   } catch {
-    // Ignore storage quota errors
+    // ignore storage errors
   }
 }
 
@@ -80,6 +121,6 @@ export function clearStudentProfile(): void {
     window.sessionStorage.removeItem(STUDENT_PROFILE_KEY);
     window.dispatchEvent(new Event(STUDENT_PROFILE_EVENT));
   } catch {
-    // Ignore storage errors
+    // ignore storage errors
   }
 }

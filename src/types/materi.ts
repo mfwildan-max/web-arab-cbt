@@ -113,10 +113,12 @@ export interface JawabanDetailItem {
 
 export interface CBTResult {
   id?: string;
+  student_id?: string | null;
   nama_siswa: string;
   kelas: string;
   bab_id: string;
   bab_judul?: string;
+  maharah_filter?: string;
   skor: number;
   jumlah_benar: number;
   total_soal: number;
@@ -127,6 +129,7 @@ export interface CBTResult {
 
 export interface LocalCBTHistoryItem {
   id: string;
+  student_id?: string;
   nama_siswa: string;
   kelas: string;
   bab_id: string;
@@ -137,6 +140,16 @@ export interface LocalCBTHistoryItem {
   jawaban_benar_count: number;
   skor: number;
   tanggal: string;
+}
+
+export interface StudentAccount {
+  id: string;
+  username: string | null;
+  email: string | null;
+  nama_lengkap: string;
+  kelas: string;
+  has_password?: boolean;
+  created_at?: string;
 }
 
 export interface StudentActivity {

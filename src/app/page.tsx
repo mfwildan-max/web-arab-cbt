@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, ClipboardCheck } from "lucide-react";
+import AccountSecurityBanner from "@/components/AccountSecurityBanner";
 import DashboardGreeting from "@/components/DashboardGreeting";
 import DashboardStats from "@/components/DashboardStats";
 import { getAllBab } from "@/lib/materi";
@@ -59,6 +60,9 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Banner Pengamanan Akun (hanya tampil bila belum punya username/password) */}
+      <AccountSecurityBanner />
 
       {/* 3 Kartu Ringkasan (LocalStorage) */}
       <DashboardStats totalBab={allBab.length} />

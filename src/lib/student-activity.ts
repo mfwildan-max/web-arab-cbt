@@ -1,57 +1,65 @@
-import { getSupabaseClient } from "@/lib/supabase";
 import type { StudentProfile } from "@/lib/student-profile";
 
 export interface LogActivityPayload {
   nama_siswa: string;
   kelas: string;
   aktivitas: string;
-  bab_terakhir: string;
+  bab_terakhir?: string | null;
 }
 
+const LOGGED_MATERI_PREFIX = "arab_cbt_logged_materi_v1:";
+
+/**
+ * Catat aktivitas siswa melalui API /api/student-activity (non-blocking, gagal diam-diam).
+ */
 export async function logStudentActivity(
   payload: LogActivityPayload
 ): Promise<void> {
-  const client = getSupabaseClient();
-  if (!client) return;
+  if (typeof window === "undefined") return;
+
+  const nama = payload.nama_siswa.trim();
+  const kelas = payload.kelas.trim();
+  const aktivitas = payload.aktivitas.trim();
+  if (!nama || !aktivitas) return;
 
   try {
-    const { error } = await client.from("student_activities").insert({
-      nama_siswa: payload.nama_siswa.trim(),
-      kelas: payload.kelas.trim(),
-      aktivitas: payload.aktivitas,
-      bab_terakhir: payload.bab_terakhir,
+    await fetch("/api/student-activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nama_siswa: nama,
+        kelas,
+        aktivitas,
+        bab_terakhir: payload.bab_terakhir?.trim() || null,
+      }),
     });
-    if (error) {
-      console.error("Gagal mencatat student_activities:", error);
-    }
-  } catch (err) {
-    console.error("Error saat mencatat student_activities:", err);
+  } catch {
+    // Non-blocking telemetry
   }
 }
 
+/**
+ * Catat kunjungan materi maksimal 1x per (bab + siswa) pada tab sesi yang sama.
+ */
 export function logMateriVisitOncePerSession(
   babId: string,
   babJudul: string,
-  profile: StudentProfile
+  profile: StudentProfile | null
 ): void {
-  if (typeof window === "undefined") return;
-  const sessionKey = `alquds_materi_logged_${profile.nama
-    .trim()
-    .toLowerCase()}_${profile.kelas.trim().toLowerCase()}_${babId}`;
+  if (typeof window === "undefined" || !profile) return;
 
+  const sessionKey = `${LOGGED_MATERI_PREFIX}${profile.id}:${babId}`;
   try {
-    if (window.sessionStorage.getItem(sessionKey) === "1") {
-      return;
-    }
+    if (window.sessionStorage.getItem(sessionKey)) return;
     window.sessionStorage.setItem(sessionKey, "1");
   } catch {
-    // Proceed even if sessionStorage is restricted
+    // Continue even if sessionStorage is restricted
   }
 
   void logStudentActivity({
-    nama_siswa: profile.nama,
+    nama_siswa: profile.nama_lengkap || profile.nama,
     kelas: profile.kelas,
-    aktivitas: "Membaca Materi",
-    bab_terakhir: babJudul,
+    aktivitas: `Membaca Materi ${babJudul}`,
+    bab_terakhir: babId,
   });
 }
