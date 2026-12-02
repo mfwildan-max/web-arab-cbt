@@ -15,18 +15,18 @@ import {
 import { usePathname } from "next/navigation";
 import {
   AlertCircle,
-  BookOpenCheck,
-  CheckCircle2,
+  BookOpen,
   Eye,
   EyeOff,
   GraduationCap,
   Info,
   KeyRound,
+  Loader2,
   LogIn,
   LogOut,
   ShieldCheck,
-  Sparkles,
   User,
+  UserCheck,
   X,
 } from "lucide-react";
 import {
@@ -62,19 +62,6 @@ interface StudentProfileContextValue {
 const StudentProfileContext = createContext<StudentProfileContextValue | null>(
   null
 );
-
-const KELAS_SUGGESTIONS = [
-  "X IPA 1",
-  "X IPA 2",
-  "X IPS 1",
-  "XI IPA 1",
-  "XI Agama",
-  "XII Bahasa",
-  "Kelas Bahasa Arab A",
-  "Kelas Bahasa Arab B",
-  "Mahasiswa PBA 1",
-  "Umum",
-];
 
 function subscribeProfileStore(callback: () => void) {
   const onStorage = (e: StorageEvent) => {
@@ -181,7 +168,7 @@ function translateAuthRpcError(err: unknown, mode: AuthTabMode): string {
       lower.includes("tidak ditemukan") ||
       lower.includes("not found")
     ) {
-      return "Nama / Username / Email atau kata sandi salah. Silakan periksa kembali.";
+      return "Nama / Username / Email atau password salah. Silakan periksa kembali.";
     }
   }
 
@@ -189,7 +176,7 @@ function translateAuthRpcError(err: unknown, mode: AuthTabMode): string {
     err,
     mode === "quick"
       ? "Gagal memproses data masuk. Periksa kembali nama dan kelas Anda."
-      : "Gagal masuk dengan akun. Pastikan identitas dan kata sandi benar."
+      : "Gagal masuk dengan akun. Pastikan identitas dan password benar."
   );
 }
 
@@ -238,11 +225,11 @@ function AuthCardForm({
     const cleanKelas = quickKelas.trim();
 
     if (cleanNama.length < 2) {
-      setErrorMsg("Nama lengkap wajib diisi (minimal 2 huruf).");
+      setErrorMsg("Nama Lengkap dan Kelas Bahasa Arab wajib diisi.");
       return;
     }
     if (!cleanKelas) {
-      setErrorMsg("Kelas Bahasa Arab wajib diisi.");
+      setErrorMsg("Nama Lengkap dan Kelas Bahasa Arab wajib diisi.");
       return;
     }
     if (!isSupabaseConfigured) {
@@ -273,11 +260,10 @@ function AuthCardForm({
 
       const studentRow = parseRpcStudentRow(data);
       if (!studentRow) {
-        setErrorMsg("Gagal memproses profil siswa. Silakan coba lagi.");
+        setErrorMsg("Gagal memproses profil santri. Silakan coba lagi.");
         return;
       }
 
-      // Jika akun ini sudah diamankan dengan password, arahkan ke Tab 2
       if (studentRow.has_password) {
         setIdentifier(studentRow.nama_lengkap || cleanNama);
         setLoginPassword("");
@@ -344,7 +330,7 @@ function AuthCardForm({
       const loggedIn = parseRpcStudentRow(data, true);
       if (!loggedIn) {
         setErrorMsg(
-          "Nama / Username / Email atau kata sandi salah. Silakan periksa kembali."
+          "Nama / Username / Email atau password salah. Silakan periksa kembali."
         );
         return;
       }
@@ -360,53 +346,70 @@ function AuthCardForm({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-emerald-200/80 bg-white shadow-2xl shadow-emerald-950/15 dark:border-emerald-800/60 dark:bg-zinc-900">
-      {/* Header Dekoratif */}
-      <div className="relative bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 px-5 py-5 text-white sm:px-6">
-        <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-xl" />
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm ring-1 ring-white/25">
-              <GraduationCap className="h-6 w-6 text-amber-300" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/90">
-                Portal Siswa Bahasa Arab Al-Quds
-              </p>
-              <h2 className="mt-0.5 text-lg font-bold tracking-tight sm:text-xl">
-                {tab === "quick"
-                  ? "Selamat Datang, Siswa!"
-                  : "Login Akun Siswa"}
-              </h2>
-            </div>
-          </div>
+    <div className="w-full">
+      {/* Garis aksen gradasi emerald-teal */}
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600"
+      />
 
+      <div className="p-4 sm:p-6 space-y-3.5">
+        {/* Header Nuansa Pesantren */}
+        <div className="relative text-center space-y-2 pt-0.5">
           {isModal && onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              aria-label="Tutup dialog akun"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25"
+              aria-label="Tutup modal profil"
+              className="absolute -top-1 -right-1 inline-flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 min-h-[44px] min-w-[44px] transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
           )}
+
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm ring-4 ring-emerald-500/15 dark:ring-emerald-400/20">
+            <GraduationCap className="h-5 w-5" />
+          </div>
+
+          <div className="space-y-0.5 px-6">
+            <p className="text-xs sm:text-sm font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
+              Al-Quds Arabic Learning &amp; CBT
+            </p>
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Nurul Islam Tengaran
+            </p>
+          </div>
+
+          <h2
+            id="student-onboarding-title"
+            className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 pt-0.5"
+          >
+            Ahlan wa Sahlan, Santri!
+          </h2>
         </div>
 
-        <p className="mt-2.5 text-xs leading-relaxed text-emerald-50/90">
-          {tab === "quick"
-            ? "Masukkan nama lengkap dan kelasmu untuk mulai belajar & mengerjakan CBT. Riwayat skor tersimpan otomatis di akunmu."
-            : "Sudah pernah membuat Username & Password? Masuk di sini untuk memulihkan seluruh riwayat CBT dan Try Out."}
-        </p>
+        {/* Kotak Sapaan Bahasa Arab Emerald Lembut */}
+        <div className="rounded-xl bg-emerald-50/75 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 px-3.5 py-2.5 text-center space-y-1">
+          <p
+            className="arabic-text text-base sm:text-lg leading-[1.9] text-emerald-800 dark:text-emerald-300 font-bold"
+            dir="rtl"
+          >
+            أَهْلًا وَسَهْلًا وَمَرْحَبًا بِكُمْ فِي مَعْهَدِ نُورِ الْإِسْلَامِ
+          </p>
+          <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+            Wajib mengisi nama lengkap dan kelas Bahasa Arab terlebih dahulu
+            sebelum mengakses materi dan ujian CBT.
+          </p>
+        </div>
 
-        {/* Info akun aktif bila dibuka dari menu Ganti Akun */}
+        {/* Info akun aktif jika dibuka untuk ganti/keluar akun */}
         {isModal && profile && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-2 text-xs ring-1 ring-white/15">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-950/60 px-3 py-2 text-xs">
             <div className="min-w-0">
-              <p className="truncate font-semibold text-white">
+              <p className="truncate font-semibold text-slate-800 dark:text-slate-100">
                 Aktif: {profile.nama_lengkap} ({profile.kelas})
               </p>
-              <p className="truncate text-[11px] text-emerald-100/80">
+              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                 {profile.username
                   ? `@${profile.username}${profile.email ? ` • ${profile.email}` : ""}`
                   : "Belum atur username & password"}
@@ -416,7 +419,7 @@ function AuthCardForm({
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-rose-500/85 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-500"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Keluar
@@ -424,54 +427,45 @@ function AuthCardForm({
             )}
           </div>
         )}
-      </div>
 
-      {/* 2 Tab Navigasi Ramah */}
-      <div className="px-5 pt-4 sm:px-6">
+        {/* 2 Tab Ringkas */}
         <div
           role="tablist"
-          aria-label="Pilihan Masuk Siswa"
-          className="grid grid-cols-2 gap-1.5 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-800/80"
+          aria-label="Pilihan Masuk Santri"
+          className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 border border-slate-200/70 dark:border-slate-700/70"
         >
           <button
             type="button"
             role="tab"
             aria-selected={tab === "quick"}
             onClick={() => switchTab("quick")}
-            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+            className={`flex min-h-[42px] items-center justify-center rounded-lg px-2 text-center text-[11px] sm:text-xs font-semibold transition ${
               tab === "quick"
-                ? "bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-400"
-                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span className="leading-tight">Masuk (Nama &amp; Kelas)</span>
+            Masuk (Nama &amp; Kelas)
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={tab === "account"}
             onClick={() => switchTab("account")}
-            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+            className={`flex min-h-[42px] items-center justify-center rounded-lg px-2 text-center text-[11px] sm:text-xs font-semibold transition ${
               tab === "account"
-                ? "bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-400"
-                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <KeyRound className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span className="leading-tight">
-              Login Akun (Jika Ter-logout)
-            </span>
+            Login Akun (Jika Ter-logout)
           </button>
         </div>
-      </div>
 
-      {/* Form Body */}
-      <div className="px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
         {infoMsg && (
           <div
             role="status"
-            className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+            className="flex items-start gap-2 rounded-xl border border-amber-300/80 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
           >
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>{infoMsg}</span>
@@ -481,7 +475,7 @@ function AuthCardForm({
         {errorMsg && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+            className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-300"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
@@ -489,130 +483,170 @@ function AuthCardForm({
         )}
 
         {tab === "quick" ? (
-          <form onSubmit={handleQuickEntrySubmit} className="space-y-3.5">
-            <div>
+          <form onSubmit={handleQuickEntrySubmit} className="space-y-3">
+            <div className="space-y-1">
               <label
-                htmlFor="student-quick-nama"
-                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                htmlFor="onboarding-nama"
+                className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                Nama Lengkap (Tulis Nama Asli)
+                Nama Lengkap (Tulis Nama Asli){" "}
+                <span className="text-red-500">*</span>
               </label>
-              <input
-                id="student-quick-nama"
-                type="text"
-                autoComplete="name"
-                value={quickNama}
-                onChange={(e) => {
-                  setQuickNama(e.target.value);
-                  if (errorMsg) setErrorMsg(null);
-                }}
-                placeholder="Contoh: Ahmad Fauzi Al-Mubarak"
-                required
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-[16px] text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:focus:border-emerald-500 dark:focus:bg-zinc-900 sm:text-sm"
-              />
+              <div className="relative">
+                <User
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500"
+                />
+                <input
+                  id="onboarding-nama"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  aria-describedby="onboarding-nama-hint"
+                  value={quickNama}
+                  onChange={(e) => {
+                    setQuickNama(e.target.value);
+                    if (errorMsg) setErrorMsg(null);
+                  }}
+                  placeholder="Contoh: Ahmad Fauzan"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-3.5 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors"
+                />
+              </div>
+              <p
+                id="onboarding-nama-hint"
+                className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug"
+              >
+                Gunakan nama asli (bukan panggilan) agar skor CBT tercatat sesuai
+                daftar hadir.
+              </p>
             </div>
 
-            <div>
+            <div className="space-y-1">
               <label
-                htmlFor="student-quick-kelas"
-                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                htmlFor="onboarding-kelas"
+                className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200"
               >
-                <BookOpenCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                Kelas Bahasa Arab
+                Kelas Bahasa Arab <span className="text-red-500">*</span>
               </label>
-              <input
-                id="student-quick-kelas"
-                type="text"
-                list="student-kelas-suggestions"
-                value={quickKelas}
-                onChange={(e) => {
-                  setQuickKelas(e.target.value);
-                  if (errorMsg) setErrorMsg(null);
-                }}
-                placeholder="Contoh: X IPA 1 atau Kelas Bahasa Arab A"
-                required
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-[16px] text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:focus:border-emerald-500 dark:focus:bg-zinc-900 sm:text-sm"
-              />
-              <datalist id="student-kelas-suggestions">
-                {KELAS_SUGGESTIONS.map((item) => (
-                  <option key={item} value={item} />
-                ))}
-              </datalist>
+              <div className="relative">
+                <BookOpen
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500"
+                />
+                <input
+                  id="onboarding-kelas"
+                  type="text"
+                  required
+                  value={quickKelas}
+                  onChange={(e) => {
+                    setQuickKelas(e.target.value);
+                    if (errorMsg) setErrorMsg(null);
+                  }}
+                  placeholder="Contoh: Dasar 1-A / Dasar 1-H"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-3.5 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors"
+                />
+              </div>
             </div>
 
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3 py-2 text-xs text-zinc-700 transition hover:bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-300 dark:hover:bg-zinc-800/70">
+            <label
+              htmlFor="onboarding-remember"
+              className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-950/60 px-3 py-2.5 min-h-[44px] cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-500/40 transition-colors"
+            >
               <input
+                id="onboarding-remember"
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500 dark:border-zinc-600"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded accent-emerald-600 dark:accent-emerald-500 cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2"
               />
-              <span className="font-medium">Ingat saya di perangkat ini</span>
+              <span className="min-w-0 space-y-0.5">
+                <span className="block text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  Ingat saya di perangkat ini
+                </span>
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                  Akun tetap masuk di perangkat ini kecuali kamu klik Keluar /
+                  Ganti Akun.
+                </span>
+              </span>
             </label>
 
-            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
+            <div className="space-y-2 pt-1">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-emerald-500 dark:to-teal-500 dark:hover:from-emerald-400 dark:hover:to-teal-400 px-5 min-h-[46px] text-sm font-semibold text-white dark:text-slate-950 shadow-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <UserCheck className="h-4 w-4" />
+                )}
+                <span>
+                  {submitting ? "Memproses..." : "Simpan & Mulai Belajar"}
+                </span>
+              </button>
               {isModal && onCancel && (
                 <button
                   type="button"
                   onClick={onCancel}
                   disabled={submitting}
-                  className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  className="w-full inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
                 >
                   Batal
                 </button>
               )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-              >
-                <LogIn className="h-4 w-4" />
-                {submitting ? "Memproses..." : "Masuk & Mulai Belajar"}
-              </button>
             </div>
           </form>
         ) : (
-          <form onSubmit={handleAccountLoginSubmit} className="space-y-3.5">
-            <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <form onSubmit={handleAccountLoginSubmit} className="space-y-3">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 text-center">
               Login menggunakan{" "}
-              <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
                 Nama / Username / Email &amp; Password
               </span>
             </p>
 
-            <div>
+            <div className="space-y-1">
               <label
                 htmlFor="student-login-identifier"
-                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200"
               >
-                <User className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                Nama Lengkap / Username / Email
-              </label>
-              <input
-                id="student-login-identifier"
-                type="text"
-                autoComplete="username"
-                value={identifier}
-                onChange={(e) => {
-                  setIdentifier(e.target.value);
-                  if (errorMsg) setErrorMsg(null);
-                }}
-                placeholder="contoh: Ahmad Fauzi, ahmad_fauzi, atau email"
-                required
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-[16px] text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:focus:border-emerald-500 dark:focus:bg-zinc-900 sm:text-sm"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="student-login-password"
-                className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
-              >
-                <KeyRound className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                Password
+                Nama Lengkap / Username / Email{" "}
+                <span className="text-red-500">*</span>
               </label>
               <div className="relative">
+                <User
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500"
+                />
+                <input
+                  id="student-login-identifier"
+                  type="text"
+                  autoComplete="username"
+                  value={identifier}
+                  onChange={(e) => {
+                    setIdentifier(e.target.value);
+                    if (errorMsg) setErrorMsg(null);
+                  }}
+                  placeholder="Contoh: Ahmad Fauzan atau username"
+                  required
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-3.5 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="student-login-password"
+                className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200"
+              >
+                Password <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <KeyRound
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500"
+                />
                 <input
                   id="student-login-password"
                   type={showLoginPassword ? "text" : "password"}
@@ -624,7 +658,7 @@ function AuthCardForm({
                   }}
                   placeholder="Masukkan password akunmu"
                   required
-                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2.5 pl-3.5 pr-12 text-[16px] text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:focus:border-emerald-500 dark:focus:bg-zinc-900 sm:text-sm"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-12 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors"
                 />
                 <button
                   type="button"
@@ -634,7 +668,7 @@ function AuthCardForm({
                       ? "Sembunyikan password"
                       : "Lihat password"
                   }
-                  className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-200/70 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                  className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   {showLoginPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -645,43 +679,58 @@ function AuthCardForm({
               </div>
             </div>
 
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3 py-2 text-xs text-zinc-700 transition hover:bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-300 dark:hover:bg-zinc-800/70">
+            <label
+              htmlFor="account-remember"
+              className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-950/60 px-3 py-2.5 min-h-[44px] cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-500/40 transition-colors"
+            >
               <input
+                id="account-remember"
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500 dark:border-zinc-600"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded accent-emerald-600 dark:accent-emerald-500 cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2"
               />
-              <span className="font-medium">Ingat saya di perangkat ini</span>
+              <span className="min-w-0 space-y-0.5">
+                <span className="block text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  Ingat saya di perangkat ini
+                </span>
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                  Akun tetap masuk di perangkat ini kecuali kamu klik Keluar /
+                  Ganti Akun.
+                </span>
+              </span>
             </label>
 
-            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
+            <div className="space-y-2 pt-1">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-emerald-500 dark:to-teal-500 dark:hover:from-emerald-400 dark:hover:to-teal-400 px-5 min-h-[46px] text-sm font-semibold text-white dark:text-slate-950 shadow-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogIn className="h-4 w-4" />
+                )}
+                <span>{submitting ? "Memeriksa Akun..." : "Masuk dengan Akun"}</span>
+              </button>
               {isModal && onCancel && (
                 <button
                   type="button"
                   onClick={onCancel}
                   disabled={submitting}
-                  className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  className="w-full inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
                 >
                   Batal
                 </button>
               )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-              >
-                <LogIn className="h-4 w-4" />
-                {submitting ? "Memeriksa Akun..." : "Masuk dengan Akun"}
-              </button>
             </div>
           </form>
         )}
 
-        <p className="mt-3.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-zinc-500 dark:text-zinc-400">
+        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          Data belajar &amp; skor CBT tersinkronisasi aman dengan database
-          kelas.
+          Data belajar &amp; skor CBT tersinkronisasi aman dengan database.
         </p>
       </div>
     </div>
@@ -690,7 +739,7 @@ function AuthCardForm({
 
 export function StudentProfileProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   const rawProfile = useSyncExternalStore(
     subscribeProfileStore,
@@ -746,15 +795,16 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
     setIsModalOpen(false);
   }, [isCbtLocked]);
 
-  // Sinkronkan riwayat ujian dari Supabase setiap kali sesi siswa aktif / berubah
   useEffect(() => {
     if (!hydrated || !profile?.id) return;
     void syncStudentCbtHistory(profile);
   }, [hydrated, profile]);
 
-  // Sinkronisasi native top-layer <dialog> untuk dialog ganti/keluar akun
+  const isWaitingHydration = !isAdminRoute && !hydrated;
+  const isMandatoryGateActive = !isAdminRoute && hydrated && profile === null;
   const showEditDialog =
-    hydrated && !isAdminRoute && isModalOpen && profile !== null;
+    hydrated && !isAdminRoute && !isCbtLocked && isModalOpen && profile !== null;
+
   useEffect(() => {
     const dialog = editDialogRef.current;
     if (!dialog) return;
@@ -774,8 +824,8 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
       void logStudentActivity({
         nama_siswa: next.nama_lengkap,
         kelas: next.kelas,
-        aktivitas: "Masuk Portal",
-        bab_terakhir: null,
+        aktivitas: "Masuk Platform",
+        bab_terakhir: "-",
       });
 
       void syncStudentCbtHistory(next);
@@ -802,21 +852,27 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  // Layar blokir penuh ketika belum login (bukan halaman /admin)
-  const mustLoginGate = hydrated && !isAdminRoute && profile === null;
-
   return (
     <StudentProfileContext.Provider value={contextValue}>
-      {children}
-
-      {mustLoginGate && (
+      {isWaitingHydration ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
+          <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-600 dark:text-emerald-400" />
+            <span>Memuat platform belajar...</span>
+          </div>
+        </div>
+      ) : isMandatoryGateActive ? (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Masuk Portal Siswa"
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/75 p-4 backdrop-blur-md"
+          aria-labelledby="student-onboarding-title"
+          className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 dark:bg-slate-950/85 backdrop-blur-md px-4 py-5 flex items-center justify-center"
         >
-          <div className="my-auto w-full max-w-md">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.22),transparent_60%)]"
+          />
+          <div className="relative my-auto w-[calc(100%-2rem)] max-w-[420px] rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl">
             <AuthCardForm
               profile={null}
               isModal={false}
@@ -824,6 +880,8 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
             />
           </div>
         </div>
+      ) : (
+        children
       )}
 
       {profile !== null && !isAdminRoute && (
@@ -833,8 +891,13 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
             e.preventDefault();
             closeProfileModal();
           }}
-          aria-label="Ganti Akun atau Masuk Akun Lain"
-          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-transparent p-0 backdrop:bg-zinc-950/70 backdrop:backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === editDialogRef.current) {
+              closeProfileModal();
+            }
+          }}
+          aria-labelledby="student-onboarding-title"
+          className="m-auto w-[calc(100%-2rem)] max-w-[420px] rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-0 shadow-2xl"
         >
           {showEditDialog && (
             <AuthCardForm
