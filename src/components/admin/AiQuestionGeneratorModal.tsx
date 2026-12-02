@@ -1,10 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Loader2, Sparkles, Trash2, Volume2, X } from "lucide-react";
+import {
+  Check,
+  Loader2,
+  Sparkles,
+  Trash2,
+  Trophy,
+  Volume2,
+  X,
+} from "lucide-react";
 import MaharahBadge from "@/components/MaharahBadge";
 import {
   fetchArabicAudioBlob,
+  isAudioQuotaError,
   uploadWavBlobToSupabase,
 } from "@/lib/audio-ai";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
@@ -12,8 +21,13 @@ import {
   deduplicateQuestions,
   sanitizeQuestionForDb,
 } from "@/lib/cbt-question";
-import { buildBabContextForAI, getAllBab } from "@/lib/materi";
+import {
+  buildBabContextForAI,
+  buildCombinedBabContextForTryout,
+  getAllBab,
+} from "@/lib/materi";
 import { formatSupabaseError, getSupabaseClient } from "@/lib/supabase";
+import { isTryoutBabId, TRYOUT_PACKAGES } from "@/lib/tryout";
 import type {
   CBTQuestion,
   DifficultyLevel,
@@ -23,13 +37,15 @@ import type {
 
 interface AiQuestionGeneratorModalProps {
   open: boolean;
+  mode?: "bab" | "tryout";
   defaultBabId: string;
   existingQuestions?: CBTQuestion[];
   onClose: () => void;
   onSaved: () => void;
 }
 
-const QUESTION_COUNTS = [3, 5, 10] as const;
+const BAB_QUESTION_COUNTS = [3, 5, 10] as const;
+const TRYOUT_QUESTION_COUNTS = [5, 10, 15] as const;
 const ANSWER_KEYS: JawabanOption[] = ["A", "B", "C", "D"];
 const DIFFICULTY_OPTIONS: ReadonlyArray<{
   value: DifficultyLevel;
@@ -57,23 +73,40 @@ const DIFFICULTY_OPTIONS: ReadonlyArray<{
 ];
 
 function AiGeneratorBody({
+  mode = "bab",
   defaultBabId,
   existingQuestions = [],
   onClose,
   onSaved,
 }: Omit<AiQuestionGeneratorModalProps, "open">) {
   const allBab = useMemo(() => getAllBab(), []);
+  const isTryoutMode = mode === "tryout";
 
-  const getBabContext = (targetBabId: string) => {
+  const getContextForSelection = (targetBabId: string) => {
+    if (isTryoutMode || isTryoutBabId(targetBabId)) {
+      return buildCombinedBabContextForTryout(allBab);
+    }
     const bab = allBab.find((b) => b.id === targetBabId) ?? allBab[0];
     return bab ? buildBabContextForAI(bab) : "";
   };
 
-  const [babId, setBabId] = useState(defaultBabId);
-  const [maharah, setMaharah] = useState<MaharahType>("qiroah");
+  const resolvedInitialBabId = isTryoutMode
+    ? isTryoutBabId(defaultBabId)
+      ? defaultBabId
+      : TRYOUT_PACKAGES[0].id
+    : isTryoutBabId(defaultBabId)
+    ? allBab[0]?.id ?? "bab-1"
+    : defaultBabId;
+
+  const [babId, setBabId] = useState(resolvedInitialBabId);
+  const [maharah, setMaharah] = useState<MaharahType | "semua">(
+    isTryoutMode ? "semua" : "qiroah"
+  );
   const [difficulty, setDifficulty] = useState<DifficultyLevel>("menengah");
-  const [jumlah, setJumlah] = useState<number>(5);
-  const [konteks, setKonteks] = useState(() => getBabContext(defaultBabId));
+  const [jumlah, setJumlah] = useState<number>(isTryoutMode ? 10 : 5);
+  const [konteks, setKonteks] = useState(() =>
+    getContextForSelection(resolvedInitialBabId)
+  );
 
   const existingForBab = useMemo(
     () =>
@@ -107,7 +140,9 @@ function AiGeneratorBody({
 
   const handleBabChange = (nextBabId: string) => {
     setBabId(nextBabId);
-    setKonteks(getBabContext(nextBabId));
+    if (!isTryoutMode) {
+      setKonteks(getContextForSelection(nextBabId));
+    }
   };
 
   const handleGenerate = async (e: React.FormEvent) => {
@@ -120,10 +155,11 @@ function AiGeneratorBody({
       const res = await fetch("/api/generate-questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(38_000),
+        signal: AbortSignal.timeout(50_000),
         body: JSON.stringify({
           bab_id: babId,
           maharah,
+          mode: isTryoutMode ? "tryout" : "bab",
           difficulty,
           jumlah,
           konteks,
@@ -159,11 +195,14 @@ function AiGeneratorBody({
 
       if (istimaTargets.length > 0) {
         for (let step = 0; step < istimaTargets.length; step += 1) {
+          if (step > 0) {
+            await new Promise((resolve) => setTimeout(resolve, 4_000));
+          }
           const { q, idx } = istimaTargets[step];
           const script =
             q.stimulus_teks?.trim() || q.pertanyaan_arab?.trim() || "";
           setBatchAudioStatus(
-            `Menyiapkan file audio ${step + 1}/${istimaTargets.length}...`
+            `Menyiapkan file audio studio ${step + 1}/${istimaTargets.length}...`
           );
           try {
             const blob = await fetchArabicAudioBlob(script);
@@ -174,12 +213,16 @@ function AiGeneratorBody({
               )
             );
           } catch (audioErr) {
-            setErrorMsg(
-              `Audio soal #${idx + 1} gagal dibuat otomatis: ${formatSupabaseError(
-                audioErr,
-                "Anda dapat klik tombol Buat Audio AI di kartu soal."
-              )}`
+            const detail = formatSupabaseError(
+              audioErr,
+              "Klik tombol Buat Audio AI di kartu soal."
             );
+            setErrorMsg(
+              `Audio soal #${idx + 1} gagal dibuat otomatis: ${detail}`
+            );
+            if (isAudioQuotaError(audioErr)) {
+              break;
+            }
           }
         }
         setBatchAudioStatus("");
@@ -323,7 +366,7 @@ function AiGeneratorBody({
               htmlFor="ai-bab"
               className="block text-sm font-bold text-slate-700 dark:text-slate-200"
             >
-              Pilih Bab
+              {isTryoutMode ? "Pilih Paket Try Out" : "Pilih Bab"}
             </label>
             <select
               id="ai-bab"
@@ -331,11 +374,17 @@ function AiGeneratorBody({
               onChange={(e) => handleBabChange(e.target.value)}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
             >
-              {allBab.map((b) => (
-                <option key={b.id} value={b.id}>
-                  Bab {b.nomor}: {b.judul}
-                </option>
-              ))}
+              {isTryoutMode
+                ? TRYOUT_PACKAGES.map((pkg) => (
+                    <option key={pkg.id} value={pkg.id}>
+                      {pkg.label}
+                    </option>
+                  ))
+                : allBab.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      Bab {b.nomor}: {b.judul}
+                    </option>
+                  ))}
             </select>
           </div>
 
@@ -349,9 +398,14 @@ function AiGeneratorBody({
             <select
               id="ai-maharah"
               value={maharah}
-              onChange={(e) => setMaharah(e.target.value as MaharahType)}
+              onChange={(e) =>
+                setMaharah(e.target.value as MaharahType | "semua")
+              }
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
             >
+              {isTryoutMode && (
+                <option value="semua">Semua Maharah (Campuran Merata)</option>
+              )}
               {MAHARAH_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
@@ -394,11 +448,13 @@ function AiGeneratorBody({
               onChange={(e) => setJumlah(Number(e.target.value))}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
             >
-              {QUESTION_COUNTS.map((cnt) => (
-                <option key={cnt} value={cnt}>
-                  {cnt} Soal Pilihan Ganda
-                </option>
-              ))}
+              {(isTryoutMode ? TRYOUT_QUESTION_COUNTS : BAB_QUESTION_COUNTS).map(
+                (cnt) => (
+                  <option key={cnt} value={cnt}>
+                    {cnt} Soal Pilihan Ganda
+                  </option>
+                )
+              )}
             </select>
           </div>
         </div>
@@ -408,10 +464,13 @@ function AiGeneratorBody({
             <span className="font-semibold text-emerald-700 dark:text-emerald-300">
               Mode {selectedDifficultyMeta.label}:
             </span>{" "}
-            {selectedDifficultyMeta.description} (tetap memakai mufrodat bab).
+            {selectedDifficultyMeta.description}{" "}
+            {isTryoutMode
+              ? "(memakai mufrodat & qawa'id gabungan Bab 1–4)."
+              : "(tetap memakai mufrodat bab)."}
           </p>
           <span className="font-medium text-slate-500 dark:text-slate-400">
-            Anti-duplikat aktif: {existingForBab.length} soal bab tersimpan
+            Anti-duplikat aktif: {existingForBab.length} soal tersimpan
           </span>
         </div>
 
@@ -420,7 +479,9 @@ function AiGeneratorBody({
             htmlFor="ai-konteks"
             className="block text-sm font-bold text-slate-700 dark:text-slate-200"
           >
-            Konteks Materi &amp; Mufrodat Bab (Otomatis Terisi — Dapat Diedit)
+            {isTryoutMode
+              ? "Konteks Materi Gabungan Bab 1–4 (Mufrodat & Kaidah — Dapat Diedit)"
+              : "Konteks Materi & Mufrodat Bab (Otomatis Terisi — Dapat Diedit)"}
           </label>
           <textarea
             id="ai-konteks"
@@ -686,12 +747,14 @@ function AiGeneratorBody({
 
 export default function AiQuestionGeneratorModal({
   open,
+  mode = "bab",
   defaultBabId,
   existingQuestions,
   onClose,
   onSaved,
 }: AiQuestionGeneratorModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const isTryoutMode = mode === "tryout";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -715,19 +778,32 @@ export default function AiQuestionGeneratorModal({
     >
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-            <Sparkles className="h-4 w-4" />
+          <div
+            className={`flex h-9 w-9 items-center justify-center rounded-xl ring-1 ${
+              isTryoutMode
+                ? "bg-indigo-50 text-indigo-600 ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30"
+                : "bg-emerald-50 text-emerald-600 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20"
+            }`}
+          >
+            {isTryoutMode ? (
+              <Trophy className="h-4 w-4" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
           </div>
           <div>
             <h2
               id="ai-gen-title"
               className="text-lg font-bold text-slate-800 dark:text-slate-100"
             >
-              Generate Soal AI (Gemini)
+              {isTryoutMode
+                ? "Generate Soal Try Out (Gabungan Bab 1–4)"
+                : "Generate Soal AI (Gemini)"}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Buat variasi cerita baru dengan mufrodat bab yang sama, lalu edit
-              sebelum disimpan.
+              {isTryoutMode
+                ? "Buat soal simulasi Try Out lintas Bab 1–4 dengan campuran merata 4 maharah atau spesifik."
+                : "Buat variasi cerita baru dengan mufrodat bab yang sama, lalu edit sebelum disimpan."}
             </p>
           </div>
         </div>
@@ -743,7 +819,8 @@ export default function AiQuestionGeneratorModal({
 
       {open && (
         <AiGeneratorBody
-          key={defaultBabId}
+          key={`${mode}-${defaultBabId}`}
+          mode={mode}
           defaultBabId={defaultBabId}
           existingQuestions={existingQuestions}
           onClose={onClose}

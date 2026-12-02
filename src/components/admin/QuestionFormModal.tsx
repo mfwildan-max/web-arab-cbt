@@ -14,6 +14,7 @@ import {
   formatSupabaseError,
   getSupabaseClient,
 } from "@/lib/supabase";
+import { TRYOUT_PACKAGES } from "@/lib/tryout";
 import type { CBTQuestion, JawabanOption, MaharahType } from "@/types/materi";
 
 interface QuestionFormModalProps {
@@ -220,11 +221,20 @@ function QuestionFormBody({
             onChange={(e) => setBabId(e.target.value)}
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
           >
-            {allBab.map((b) => (
-              <option key={b.id} value={b.id}>
-                Bab {b.nomor}: {b.judul}
-              </option>
-            ))}
+            <optgroup label="Materi Per Bab (Bab 1–4)">
+              {allBab.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Bab {b.nomor}: {b.judul}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Paket Try Out (Gabungan Bab 1–4)">
+              {TRYOUT_PACKAGES.map((pkg) => (
+                <option key={pkg.id} value={pkg.id}>
+                  {pkg.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
 

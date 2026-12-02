@@ -1,4 +1,5 @@
 import rawMateri from "@/data/materi.json";
+import { isTryoutBabId } from "@/lib/tryout";
 import type { BabMateri, CBTQuestion, MaharahType, MateriDataset } from "@/types/materi";
 
 const dataset = rawMateri as MateriDataset;
@@ -56,12 +57,36 @@ export function getBabDurationMinutes(
   questionCount: number
 ): number {
   if (questionCount <= 0) return 0;
+  if (isTryoutBabId(babId)) {
+    return Math.max(15, questionCount * 2);
+  }
   const bab = getBabById(babId);
   const configured = bab?.cbt?.durasi_menit;
   if (typeof configured === "number" && configured > 0) {
     return configured;
   }
   return Math.max(5, questionCount * 2);
+}
+
+export function buildCombinedBabContextForTryout(
+  allBab: readonly BabMateri[]
+): string {
+  const babSections = allBab.map((bab) => {
+    const mufrodatList = bab.mufrodat
+      .map((m) => `${m.arab} (${m.arti})`)
+      .join("، ");
+    const qawaidInfo = bab.qawaid
+      ? `Qawa'id (${bab.qawaid.judul_id}): ${bab.qawaid.penjelasan}\nAturan: ${bab.qawaid.aturan
+          .map((a) => `${a.judul} [${a.contoh_arab}]`)
+          .join(" | ")}`
+      : "";
+    return `=== Bab ${bab.nomor}: ${bab.judul} (${bab.judul_arab}) ===
+Mufrodat: ${mufrodatList}${qawaidInfo ? `\n${qawaidInfo}` : ""}`;
+  });
+
+  return `Materi Gabungan Bab 1 sampai Bab 4 (Mufrodat & Kaidah Qawa'id Isim Isyarah dan Isim Dhamir):
+
+${babSections.join("\n\n")}`;
 }
 
 export function buildBabContextForAI(bab: BabMateri): string {

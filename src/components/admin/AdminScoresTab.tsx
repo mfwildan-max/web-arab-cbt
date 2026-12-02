@@ -15,6 +15,7 @@ import { formatDurationMMSS } from "@/lib/arabic";
 import { downloadCsvFile } from "@/lib/csv";
 import { getAllBab } from "@/lib/materi";
 import { getSupabaseClient } from "@/lib/supabase";
+import { TRYOUT_PACKAGES } from "@/lib/tryout";
 import type { CBTResult } from "@/types/materi";
 
 export default function AdminScoresTab() {
@@ -30,6 +31,9 @@ export default function AdminScoresTab() {
     const map: Record<string, string> = {};
     for (const b of allBab) {
       map[b.id] = `Bab ${b.nomor}: ${b.judul}`;
+    }
+    for (const pkg of TRYOUT_PACKAGES) {
+      map[pkg.id] = `${pkg.label} (Gabungan Bab 1–4)`;
     }
     return map;
   }, [allBab]);
@@ -242,12 +246,21 @@ export default function AdminScoresTab() {
               aria-label="Filter berdasarkan Bab"
               className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
             >
-              <option value="semua">Semua Bab</option>
-              {allBab.map((b) => (
-                <option key={b.id} value={b.id}>
-                  Bab {b.nomor}: {b.judul}
-                </option>
-              ))}
+              <option value="semua">Semua Bab &amp; Try Out</option>
+              <optgroup label="Materi Per Bab (Bab 1–4)">
+                {allBab.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    Bab {b.nomor}: {b.judul}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Paket Try Out">
+                {TRYOUT_PACKAGES.map((pkg) => (
+                  <option key={pkg.id} value={pkg.id}>
+                    {pkg.label}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </div>
 

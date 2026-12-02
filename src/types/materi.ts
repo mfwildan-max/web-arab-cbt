@@ -132,6 +132,7 @@ export interface LocalCBTHistoryItem {
   bab_id: string;
   bab_judul: string;
   maharah_filter: string;
+  maharahFilter?: string;
   jumlah_soal: number;
   jawaban_benar_count: number;
   skor: number;

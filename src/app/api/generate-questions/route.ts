@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { deduplicateQuestions } from "@/lib/cbt-question";
 import { getMaharahMeta } from "@/lib/maharah";
+import { isTryoutBabId } from "@/lib/tryout";
 import type {
   CBTQuestion,
   DifficultyLevel,
@@ -17,7 +18,8 @@ interface ExistingQuestionInput {
 
 interface GenerateRequestBody {
   bab_id?: string;
-  maharah?: MaharahType;
+  maharah?: MaharahType | "semua";
+  mode?: "bab" | "tryout";
   jumlah?: number;
   konteks?: string;
   difficulty?: DifficultyLevel;
@@ -32,7 +34,7 @@ const MODEL_FALLBACKS = [
   "gemini-3.6-flash",
   "gemini-3.8-flash",
 ] as const;
-const TOTAL_TIMEOUT_MS = 35_000;
+const TOTAL_TIMEOUT_MS = 45_000;
 const BUSY_ERROR_MESSAGE =
   "Server AI sedang sibuk, silakan klik coba lagi beberapa detik lagi";
 
@@ -79,7 +81,21 @@ function isAbortOrTimeoutError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const name = (err as { name?: string }).name ?? "";
   const msg = err instanceof Error ? err.message : "";
-  return name === "AbortError" || msg.includes("TIMEOUT_35S");
+  return name === "AbortError" || msg.includes("TIMEOUT_GEN");
+}
+
+function buildBalancedQuotaInstruction(total: number): string {
+  const counts: Record<MaharahType, number> = {
+    qiroah: 0,
+    istima: 0,
+    kitabah: 0,
+    kalam: 0,
+  };
+  for (let i = 0; i < total; i += 1) {
+    const key = VALID_MAHARAH[i % VALID_MAHARAH.length];
+    counts[key] += 1;
+  }
+  return `Sebarkan soal secara merata ke 4 maharah (field "maharah" WAJIB diisi persis salah satu dari "qiroah" | "istima" | "kitabah" | "kalam"): sekitar ${counts.qiroah} soal "qiroah", ${counts.istima} soal "istima", ${counts.kitabah} soal "kitabah", dan ${counts.kalam} soal "kalam".`;
 }
 
 async function generateWithFallback(
@@ -91,7 +107,7 @@ async function generateWithFallback(
 
   for (const model of MODEL_FALLBACKS) {
     if (signal.aborted) {
-      throw new Error("TIMEOUT_35S");
+      throw new Error("TIMEOUT_GEN");
     }
 
     try {
@@ -106,6 +122,7 @@ async function generateWithFallback(
             items: {
               type: Type.OBJECT,
               properties: {
+                maharah: { type: Type.STRING },
                 instruksi: { type: Type.STRING },
                 stimulus_teks: { type: Type.STRING },
                 pertanyaan_arab: { type: Type.STRING },
@@ -117,6 +134,7 @@ async function generateWithFallback(
                 pembahasan: { type: Type.STRING },
               },
               required: [
+                "maharah",
                 "instruksi",
                 "stimulus_teks",
                 "pertanyaan_arab",
@@ -169,16 +187,23 @@ export async function POST(request: Request) {
   }
 
   const babId = body.bab_id || "bab-1";
-  const maharah: MaharahType =
-    body.maharah && VALID_MAHARAH.includes(body.maharah)
+  const isTryoutMode = body.mode === "tryout" || isTryoutBabId(babId);
+  const requestedMaharah: MaharahType | "semua" =
+    body.maharah === "semua"
+      ? "semua"
+      : body.maharah && VALID_MAHARAH.includes(body.maharah)
       ? body.maharah
+      : isTryoutMode
+      ? "semua"
       : "qiroah";
   const difficulty: DifficultyLevel =
     body.difficulty && VALID_DIFFICULTIES.includes(body.difficulty)
       ? body.difficulty
       : "menengah";
-  const jumlah = Math.min(10, Math.max(1, Number(body.jumlah) || 5));
-  const konteks = (body.konteks ?? "").trim().slice(0, 3500);
+  const jumlah = Math.min(15, Math.max(1, Number(body.jumlah) || 5));
+  const konteks = (body.konteks ?? "")
+    .trim()
+    .slice(0, isTryoutMode ? 8000 : 4000);
 
   if (!konteks) {
     return NextResponse.json(
@@ -225,31 +250,44 @@ export async function POST(request: Request) {
       : "";
 
   const requestCount =
-    existingEntries.length > 0 ? Math.min(12, jumlah + 2) : jumlah;
+    existingEntries.length > 0 ? Math.min(17, jumlah + 2) : jumlah;
 
-  const maharahMeta = getMaharahMeta(maharah);
   const stimulusRule: Record<MaharahType, string> = {
     qiroah:
-      'Field "stimulus_teks" WAJIB berisi paragraf bacaan Arab singkat baru berharakat lengkap sesuai panjang tingkat kesulitan, lalu "pertanyaan_arab" mengacu pada bacaan tersebut.',
+      'Untuk maharah "qiroah": "stimulus_teks" WAJIB berisi paragraf bacaan Arab singkat baru berharakat lengkap sesuai panjang tingkat kesulitan, lalu "pertanyaan_arab" mengacu pada bacaan tersebut.',
     istima:
-      'Field "stimulus_teks" WAJIB berisi naskah ucapan/cerita lisan Arab berharakat lengkap sesuai panjang tingkat kesulitan untuk dibacakan pemutar suara, lalu "pertanyaan_arab" menanyakan isi audio itu.',
+      'Untuk maharah "istima": "stimulus_teks" WAJIB berisi naskah ucapan/cerita lisan Arab berharakat lengkap sesuai panjang tingkat kesulitan untuk dibacakan pemutar suara, lalu "pertanyaan_arab" menanyakan isi audio itu.',
     kalam:
-      'Field "stimulus_teks" WAJIB berisi konteks/potongan dialog Arab berharakat lengkap sesuai tingkat kesulitan, lalu "pertanyaan_arab" meminta respon/kalimat yang tepat.',
+      'Untuk maharah "kalam": "stimulus_teks" WAJIB berisi konteks/potongan dialog Arab berharakat lengkap sesuai tingkat kesulitan, lalu "pertanyaan_arab" meminta respon/kalimat yang tepat.',
     kitabah:
-      'Field "stimulus_teks" WAJIB berisi kalimat rumpang, dialog/paragraf singkat, atau kumpulan kata acak Arab berharakat lengkap sesuai tingkat kesulitan sebagai bahan penulisan, lalu "pertanyaan_arab" berisi instruksi/pertanyaan terkait.',
+      'Untuk maharah "kitabah": "stimulus_teks" WAJIB berisi kalimat rumpang, dialog/paragraf singkat, atau kumpulan kata acak Arab berharakat lengkap sesuai tingkat kesulitan sebagai bahan penulisan, lalu "pertanyaan_arab" berisi instruksi/pertanyaan terkait.',
   };
 
-  const prompt = `Buat ${requestCount} soal PG Bahasa Arab (A-D) untuk ${maharahMeta.label}.
+  const targetDescription =
+    requestedMaharah === "semua"
+      ? "Campuran Merata 4 Maharah (Qira'ah, Istima', Kitabah, Kalam)"
+      : getMaharahMeta(requestedMaharah).label;
+
+  const maharahRulesText =
+    requestedMaharah === "semua"
+      ? `${buildBalancedQuotaInstruction(requestCount)}\n   - ${stimulusRule.qiroah}\n   - ${stimulusRule.istima}\n   - ${stimulusRule.kalam}\n   - ${stimulusRule.kitabah}`
+      : `Semua soal WAJIB bertipe maharah "${requestedMaharah}" (isi field "maharah": "${requestedMaharah}"). ${stimulusRule[requestedMaharah]}`;
+
+  const tryoutScopeNote = isTryoutMode
+    ? "Ini adalah paket TRY OUT gabungan Bab 1 sampai Bab 4. Padukan tema & kaidah lintas Bab 1–4 secara natural, namun "
+    : "";
+
+  const prompt = `Buat ${requestCount} soal PG Bahasa Arab (A-D) untuk ${targetDescription}.
 Aturan wajib:
-1. ${stimulusRule[maharah]}
-2. Di semua tingkat kesulitan, mufrodat (kosakata utama) dan kaidah tata bahasa WAJIB tetap bersumber dari materi Bab di bawah — DILARANG menggunakan kosakata sulit di luar cakupan bab.
+1. ${maharahRulesText}
+2. ${tryoutScopeNote}Di semua tingkat kesulitan, mufrodat (kosakata utama) dan kaidah tata bahasa WAJIB tetap bersumber dari materi di bawah — DILARANG menggunakan kosakata sulit di luar cakupan materi tersebut.
 3. ${DIFFICULTY_GUIDANCE[difficulty]}
 4. Buat variasi cerita, tokoh, skenario, dan sudut pandang yang sepenuhnya berbeda antar soal dalam batch ini maupun terhadap soal yang sudah ada.
 5. Tata bahasa Arab WAJIB akurat: jaga kesesuaian fi'il & isim mudzakkar/mu'annats (contoh benar: اِشْتَرَتْ فَاطِمَةُ, bukan اِشْتَرَى فَاطِمَةُ).
 6. Semua teks Arab (stimulus_teks, pertanyaan_arab, dan opsi berbahasa Arab) WAJIB berharakat lengkap.
 7. "instruksi" dan "pembahasan" singkat dalam Bahasa Indonesia; "jawaban_benar" bervariasi ("A"|"B"|"C"|"D").
 
-Materi (${babId}):
+Materi (${isTryoutMode ? "Gabungan Bab 1–4 untuk " + babId : babId}):
 ${konteks}${existingPromptSection}`;
 
   const controller = new AbortController();
@@ -261,7 +299,7 @@ ${konteks}${existingPromptSection}`;
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(() => {
         controller.abort();
-        reject(new Error("TIMEOUT_35S"));
+        reject(new Error("TIMEOUT_GEN"));
       }, TOTAL_TIMEOUT_MS);
     });
 
@@ -290,13 +328,23 @@ ${konteks}${existingPromptSection}`;
           ? (rawAns as JawabanOption)
           : "A";
 
+        const rawItemMaharah = String(item.maharah ?? "")
+          .toLowerCase()
+          .trim() as MaharahType;
+        const itemMaharah: MaharahType =
+          requestedMaharah === "semua"
+            ? VALID_MAHARAH.includes(rawItemMaharah)
+              ? rawItemMaharah
+              : VALID_MAHARAH[idx % VALID_MAHARAH.length]
+            : requestedMaharah;
+
         const stimulusRaw = String(item.stimulus_teks ?? "").trim();
         const pertanyaanArab = String(item.pertanyaan_arab ?? "").trim();
 
         return {
-          id: `ai-${babId}-${maharah}-${timestamp}-${idx + 1}`,
+          id: `ai-${babId}-${itemMaharah}-${timestamp}-${idx + 1}`,
           bab_id: babId,
-          maharah,
+          maharah: itemMaharah,
           instruksi: String(
             item.instruksi ?? "Pilihlah jawaban yang paling tepat!"
           ),

@@ -13,7 +13,9 @@ import {
   Clock,
   LayoutGrid,
   Loader2,
+  Lock,
   RotateCcw,
+  Trophy,
   UserRound,
   UserRoundPen,
   X,
@@ -37,13 +39,24 @@ import {
   saveActiveCbtSession,
   updateActiveCbtSessionProgress,
 } from "@/lib/cbt-session";
-import { appendCBTHistory } from "@/lib/history";
+import {
+  appendCBTHistory,
+  filterHistoryForStudent,
+  getMaharahProgressForBab,
+  getTryoutUnlockStatus,
+  useCBTHistory,
+} from "@/lib/history";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
 import {
   getAllBab,
   getBabDurationMinutes,
   getFallbackQuestions,
 } from "@/lib/materi";
+import {
+  getBabOrTryoutTitle,
+  isTryoutBabId,
+  TRYOUT_PACKAGES,
+} from "@/lib/tryout";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
   CBTQuestion,
@@ -74,9 +87,12 @@ export default function CbtRunner() {
   const { profile, hydrated, openProfileModal } = useStudentProfile();
   const allBab = useMemo(() => getAllBab(), []);
   const initialBabParam = searchParams.get("bab");
-  const initialBabId = allBab.some((b) => b.id === initialBabParam)
-    ? (initialBabParam as string)
-    : allBab[0]?.id ?? "bab-1";
+  const initialBabId =
+    initialBabParam &&
+    (allBab.some((b) => b.id === initialBabParam) ||
+      isTryoutBabId(initialBabParam))
+      ? initialBabParam
+      : allBab[0]?.id ?? "bab-1";
 
   // Setup state
   const [phase, setPhase] = useState<CbtPhase>("setup");
@@ -84,6 +100,22 @@ export default function CbtRunner() {
   const selectedBabId = manualBabId ?? initialBabId;
   const [maharahFilter, setMaharahFilter] = useState<MaharahFilter>("semua");
   const [formError, setFormError] = useState("");
+
+  const allHistory = useCBTHistory();
+  const studentHistory = useMemo(
+    () => (hydrated ? filterHistoryForStudent(allHistory, profile) : []),
+    [allHistory, hydrated, profile]
+  );
+  const maharahProgress = useMemo(
+    () => getMaharahProgressForBab(studentHistory, selectedBabId),
+    [studentHistory, selectedBabId]
+  );
+  const tryoutUnlock = useMemo(
+    () => getTryoutUnlockStatus(studentHistory, allBab),
+    [studentHistory, allBab]
+  );
+  const isSelectedTryout = isTryoutBabId(selectedBabId);
+  const isLockedSelection = isSelectedTryout && !tryoutUnlock.unlocked;
 
   // Questions state
   const [babQuestions, setBabQuestions] = useState<CBTQuestion[]>(() =>
@@ -197,8 +229,12 @@ export default function CbtRunner() {
   }, [maharahFilter, selectedBabId, sessionQuestionCount]);
 
   const activeBab = useMemo(
-    () => allBab.find((b) => b.id === selectedBabId) ?? allBab[0],
+    () => allBab.find((b) => b.id === selectedBabId),
     [allBab, selectedBabId]
+  );
+  const selectedPackageTitle = useMemo(
+    () => getBabOrTryoutTitle(selectedBabId, allBab),
+    [selectedBabId, allBab]
   );
 
   const activeNama = profile?.nama.trim() || "Santri";
@@ -234,9 +270,7 @@ export default function CbtRunner() {
       totalDurationSeconds,
       Math.max(1, totalDurationSeconds - actualLeft)
     );
-    const babJudul = activeBab
-      ? `Bab ${activeBab.nomor}: ${activeBab.judul}`
-      : selectedBabId;
+    const babJudul = selectedPackageTitle;
 
     setCorrectCount(correct);
     setFinalScore(score);
@@ -253,6 +287,7 @@ export default function CbtRunner() {
       bab_id: selectedBabId,
       bab_judul: babJudul,
       maharah_filter: maharahFilter,
+      maharahFilter,
       jumlah_soal: total,
       jawaban_benar_count: correct,
       skor: score,
@@ -311,7 +346,7 @@ export default function CbtRunner() {
     activeNama,
     activeKelas,
     selectedBabId,
-    activeBab,
+    selectedPackageTitle,
     maharahFilter,
   ]);
 
@@ -421,9 +456,17 @@ export default function CbtRunner() {
         openProfileModal();
         return;
       }
+      if (isLockedSelection) {
+        setFormError(
+          "Paket Try Out terkunci. Selesaikan CBT 'Semua Maharah' pada Bab 1–4 terlebih dahulu."
+        );
+        return;
+      }
       if (pool.length === 0) {
         setFormError(
-          "Tidak ada soal tersedia untuk filter bab & maharah ini."
+          isSelectedTryout
+            ? "Belum ada soal di Supabase untuk paket Try Out ini. Silakan hubungi pengajar/admin."
+            : "Tidak ada soal tersedia untuk filter bab & maharah ini."
         );
         return;
       }
@@ -442,9 +485,7 @@ export default function CbtRunner() {
       const durationSec = durationMinutes * 60;
       const startedAt = Date.now();
       const endTime = startedAt + durationSec * 1000;
-      const babJudul = activeBab
-        ? `Bab ${activeBab.nomor}: ${activeBab.judul}`
-        : selectedBabId;
+      const babJudul = selectedPackageTitle;
 
       saveActiveCbtSession({
         babId: selectedBabId,
@@ -467,7 +508,15 @@ export default function CbtRunner() {
       setSaveError("");
       setPhase("exam");
     },
-    [profile, openProfileModal, selectedBabId, maharahFilter, activeBab]
+    [
+      profile,
+      openProfileModal,
+      isLockedSelection,
+      isSelectedTryout,
+      selectedBabId,
+      maharahFilter,
+      selectedPackageTitle,
+    ]
   );
 
   const handleStartExam = (e: React.FormEvent) => {
@@ -547,26 +596,191 @@ export default function CbtRunner() {
           onSubmit={handleStartExam}
           className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-5"
         >
-          {/* Pilih Bab */}
-          <div className="space-y-1.5 sm:space-y-2">
-            <label
-              htmlFor="cbt-bab"
-              className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100"
-            >
-              1. Pilih Bab Pembelajaran
-            </label>
-            <select
-              id="cbt-bab"
-              value={selectedBabId}
-              onChange={(e) => setManualBabId(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[48px] text-[16px] sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-            >
-              {allBab.map((bab) => (
-                <option key={bab.id} value={bab.id}>
-                  Bab {bab.nomor}: {bab.judul} ({bab.judul_arab})
-                </option>
-              ))}
-            </select>
+          {/* Pilih Bab atau Paket Try Out */}
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="cbt-bab"
+                className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100"
+              >
+                1. Pilih Bab Pembelajaran atau Try Out
+              </label>
+              <select
+                id="cbt-bab"
+                value={selectedBabId}
+                onChange={(e) => {
+                  setManualBabId(e.target.value);
+                  setFormError("");
+                }}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[48px] text-[16px] sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              >
+                <optgroup label="Materi Per Bab (Bab 1–4)">
+                  {allBab.map((bab) => (
+                    <option key={bab.id} value={bab.id}>
+                      Bab {bab.nomor}: {bab.judul} ({bab.judul_arab})
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Paket Try Out (Gabungan Bab 1–4)">
+                  {TRYOUT_PACKAGES.map((pkg) => (
+                    <option
+                      key={pkg.id}
+                      value={pkg.id}
+                      disabled={!tryoutUnlock.unlocked}
+                    >
+                      {pkg.label} ({pkg.judul_arab})
+                      {!tryoutUnlock.unlocked ? " — Terkunci" : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+
+            {/* Panel Paket Try Out 1, 2, 3 */}
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/60 p-3.5 sm:p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
+                    <Trophy className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                      Paket Try Out (Gabungan Bab 1–4)
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {tryoutUnlock.unlocked
+                        ? "Semua Bab 1–4 selesai! Silakan pilih Try Out 1, 2, atau 3."
+                        : `Terkunci • Selesaikan CBT 'Semua Maharah' Bab 1–4 terlebih dahulu (Progres: ${tryoutUnlock.completedCount}/${tryoutUnlock.totalRequired} Bab)`}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                    tryoutUnlock.unlocked
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                      : "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                  }`}
+                >
+                  {tryoutUnlock.unlocked ? (
+                    <>
+                      <CheckCircle2 className="h-3 w-3 shrink-0" />
+                      <span>Terbuka</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-3 w-3 shrink-0" />
+                      <span>
+                        Terkunci ({tryoutUnlock.completedCount}/
+                        {tryoutUnlock.totalRequired})
+                      </span>
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {!tryoutUnlock.unlocked && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+                  {tryoutUnlock.babStatuses.map((st) => (
+                    <div
+                      key={st.babId}
+                      className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
+                        st.completedAllMaharah
+                          ? "bg-emerald-50/90 border-emerald-200 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
+                          : "bg-white/80 border-slate-200 text-slate-500 dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-400"
+                      }`}
+                    >
+                      {st.completedAllMaharah ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Lock className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                      )}
+                      <span className="truncate">Bab {st.nomor}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {TRYOUT_PACKAGES.map((pkg) => {
+                  const isActivePkg = selectedBabId === pkg.id;
+                  const pkgProgress = getMaharahProgressForBab(
+                    studentHistory,
+                    pkg.id
+                  );
+                  const allMaharahPkg = pkgProgress.semua;
+                  const bestAnyPkgScore = Object.values(pkgProgress).reduce(
+                    (max, s) => (s.completed ? Math.max(max, s.highestScore) : max),
+                    -1
+                  );
+
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      disabled={!tryoutUnlock.unlocked}
+                      onClick={() => {
+                        setManualBabId(pkg.id);
+                        setFormError("");
+                      }}
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 min-h-[48px] text-left transition-all duration-200 ${
+                        !tryoutUnlock.unlocked
+                          ? "bg-slate-100/80 border-slate-200 text-slate-400 dark:bg-slate-900/50 dark:border-slate-800 dark:text-slate-500 cursor-not-allowed opacity-75"
+                          : isActivePkg
+                          ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+                          : bestAnyPkgScore >= 0
+                          ? "bg-emerald-50/90 text-emerald-900 border-emerald-400/80 hover:bg-emerald-100/80 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/60 dark:hover:bg-emerald-500/25"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100/80 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-bold truncate">
+                          {pkg.label}
+                        </p>
+                        <p
+                          className={`text-[11px] truncate ${
+                            !tryoutUnlock.unlocked
+                              ? "text-slate-400 dark:text-slate-500"
+                              : isActivePkg
+                              ? "text-emerald-50 dark:text-slate-900 font-medium"
+                              : bestAnyPkgScore >= 0
+                              ? "text-emerald-700 dark:text-emerald-300 font-semibold"
+                              : "text-slate-500 dark:text-slate-400"
+                          }`}
+                        >
+                          {!tryoutUnlock.unlocked
+                            ? "Terkunci"
+                            : allMaharahPkg.completed
+                            ? `Nilai Tertinggi: ${allMaharahPkg.highestScore}`
+                            : bestAnyPkgScore >= 0
+                            ? `Nilai Tertinggi: ${bestAnyPkgScore}`
+                            : "Siap dikerjakan"}
+                        </p>
+                      </div>
+                      {!tryoutUnlock.unlocked ? (
+                        <Lock className="h-4 w-4 shrink-0" />
+                      ) : bestAnyPkgScore >= 0 ? (
+                        <CheckCircle2
+                          className={`h-4 w-4 shrink-0 ${
+                            isActivePkg
+                              ? "text-white dark:text-slate-950"
+                              : "text-emerald-600 dark:text-emerald-400"
+                          }`}
+                        />
+                      ) : (
+                        <Trophy
+                          className={`h-4 w-4 shrink-0 ${
+                            isActivePkg
+                              ? "text-white dark:text-slate-950"
+                              : "text-amber-500 dark:text-amber-400"
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Filter Maharah */}
@@ -575,31 +789,58 @@ export default function CbtRunner() {
               2. Filter Maharah (Opsional)
             </legend>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-              <button
-                type="button"
-                onClick={() => setMaharahFilter("semua")}
-                className={`rounded-xl border px-3 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
-                  maharahFilter === "semua"
-                    ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
-                    : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
-                }`}
-              >
-                Semua Maharah
-              </button>
-              {MAHARAH_OPTIONS.map((m) => {
-                const active = maharahFilter === m.value;
+              {(
+                [
+                  { key: "semua" as const, label: "Semua Maharah" },
+                  ...MAHARAH_OPTIONS.map((m) => ({
+                    key: m.value,
+                    label: m.shortLabel,
+                  })),
+                ] as const
+              ).map((opt) => {
+                const active = maharahFilter === opt.key;
+                const stat = maharahProgress[opt.key];
+
                 return (
                   <button
-                    key={m.value}
+                    key={opt.key}
                     type="button"
-                    onClick={() => setMaharahFilter(m.value)}
-                    className={`rounded-xl border px-3 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                    onClick={() => setMaharahFilter(opt.key)}
+                    className={`flex flex-col items-start justify-center gap-0.5 rounded-xl border px-3 py-2 min-h-[54px] sm:min-h-[58px] text-left transition-all duration-200 ${
                       active
-                        ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
+                        ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+                        : stat.completed
+                        ? "bg-emerald-50/90 text-emerald-900 border-emerald-400/80 hover:bg-emerald-100/80 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/60 dark:hover:bg-emerald-500/25"
                         : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
                     }`}
                   >
-                    {m.shortLabel}
+                    <span className="flex w-full items-center justify-between gap-1.5 text-xs sm:text-sm font-semibold">
+                      <span className="truncate">{opt.label}</span>
+                      {stat.completed && (
+                        <CheckCircle2
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            active
+                              ? "text-white dark:text-slate-950"
+                              : "text-emerald-600 dark:text-emerald-400"
+                          }`}
+                        />
+                      )}
+                    </span>
+                    <span
+                      className={`text-[10px] sm:text-[11px] leading-tight truncate w-full ${
+                        active
+                          ? stat.completed
+                            ? "text-emerald-50 dark:text-slate-900 font-semibold"
+                            : "text-emerald-100/90 dark:text-slate-800"
+                          : stat.completed
+                          ? "text-emerald-700 dark:text-emerald-300 font-semibold"
+                          : "text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
+                      {stat.completed
+                        ? `Nilai Tertinggi: ${stat.highestScore}`
+                        : "Belum dikerjakan"}
+                    </span>
                   </button>
                 );
               })}
@@ -658,7 +899,7 @@ export default function CbtRunner() {
             {loadingQuestions ? (
               <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
-                <span>Memuat bank soal untuk Bab {activeBab?.nomor}...</span>
+                <span>Memuat bank soal untuk {selectedPackageTitle}...</span>
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -713,7 +954,11 @@ export default function CbtRunner() {
           <div className="flex flex-col sm:flex-row sm:justify-end gap-3">
             <button
               type="submit"
-              disabled={loadingQuestions || filteredQuestions.length === 0}
+              disabled={
+                isLockedSelection ||
+                loadingQuestions ||
+                filteredQuestions.length === 0
+              }
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-white dark:text-slate-950 font-semibold px-6 min-h-[48px] text-sm shadow-sm transition-all duration-200"
             >
               <span>Mulai Ujian</span>
@@ -746,7 +991,7 @@ export default function CbtRunner() {
                 {activeNama} • {activeKelas}
               </p>
               <h1 className="text-xs sm:text-sm md:text-base font-bold text-slate-800 dark:text-slate-100 truncate">
-                Bab {activeBab?.nomor}: {activeBab?.judul}
+                {selectedPackageTitle}
               </h1>
             </div>
 
@@ -1081,7 +1326,7 @@ export default function CbtRunner() {
             Skor Kamu: {finalScore}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            {activeNama} ({activeKelas}) • Bab {activeBab?.nomor}: {activeBab?.judul}
+            {activeNama} ({activeKelas}) • {selectedPackageTitle}
           </p>
         </div>
 

@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
+  Trophy,
   Volume2,
 } from "lucide-react";
 import MaharahBadge from "@/components/MaharahBadge";
@@ -24,6 +25,7 @@ import { sanitizeQuestionForDb } from "@/lib/cbt-question";
 import { MAHARAH_OPTIONS } from "@/lib/maharah";
 import { getAllBab, getFallbackQuestions } from "@/lib/materi";
 import { formatSupabaseError, getSupabaseClient } from "@/lib/supabase";
+import { isTryoutBabId, TRYOUT_PACKAGES } from "@/lib/tryout";
 import type { CBTQuestion, MaharahType } from "@/types/materi";
 
 export default function AdminQuestionsTab() {
@@ -46,12 +48,16 @@ export default function AdminQuestionsTab() {
     null
   );
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiMode, setAiMode] = useState<"bab" | "tryout">("bab");
   const regenConfirmDialogRef = useRef<HTMLDialogElement>(null);
 
   const babTitleMap = useMemo(() => {
     const map: Record<string, string> = {};
     for (const b of allBab) {
       map[b.id] = `Bab ${b.nomor}`;
+    }
+    for (const pkg of TRYOUT_PACKAGES) {
+      map[pkg.id] = pkg.label;
     }
     return map;
   }, [allBab]);
@@ -467,11 +473,26 @@ export default function AdminQuestionsTab() {
 
             <button
               type="button"
-              onClick={() => setAiOpen(true)}
+              onClick={() => {
+                setAiMode("bab");
+                setAiOpen(true);
+              }}
               className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-all duration-200"
             >
               <Sparkles className="h-4 w-4" />
               <span>Generate Soal AI</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAiMode("tryout");
+                setAiOpen(true);
+              }}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300 transition-all duration-200"
+            >
+              <Trophy className="h-4 w-4" />
+              <span>Generate Soal Try Out</span>
             </button>
 
             <button
@@ -495,12 +516,21 @@ export default function AdminQuestionsTab() {
             aria-label="Filter Bab Soal"
             className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
           >
-            <option value="semua">Semua Bab (Bab 1–4)</option>
-            {allBab.map((b) => (
-              <option key={b.id} value={b.id}>
-                Bab {b.nomor}: {b.judul}
-              </option>
-            ))}
+            <option value="semua">Semua Bab &amp; Try Out</option>
+            <optgroup label="Materi Per Bab (Bab 1–4)">
+              {allBab.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Bab {b.nomor}: {b.judul}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Paket Try Out">
+              {TRYOUT_PACKAGES.map((pkg) => (
+                <option key={pkg.id} value={pkg.id}>
+                  {pkg.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
 
           <select
@@ -714,10 +744,19 @@ export default function AdminQuestionsTab() {
         onSaved={() => void fetchQuestions()}
       />
 
-      {/* Modal Generator AI Gemini */}
+      {/* Modal Generator AI Gemini / Try Out */}
       <AiQuestionGeneratorModal
         open={aiOpen}
-        defaultBabId={babFilter !== "semua" ? babFilter : allBab[0]?.id ?? "bab-1"}
+        mode={aiMode}
+        defaultBabId={
+          aiMode === "tryout"
+            ? isTryoutBabId(babFilter)
+              ? babFilter
+              : TRYOUT_PACKAGES[0].id
+            : babFilter !== "semua" && !isTryoutBabId(babFilter)
+            ? babFilter
+            : allBab[0]?.id ?? "bab-1"
+        }
         existingQuestions={questions}
         onClose={() => setAiOpen(false)}
         onSaved={() => void fetchQuestions()}
