@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { formatDurationMMSS } from "@/lib/arabic";
+import AdminTryoutAccessPanel from "@/components/admin/AdminTryoutAccessPanel";
 import { downloadCsvFile } from "@/lib/csv";
 import { getAllBab } from "@/lib/materi";
 import { getSupabaseClient } from "@/lib/supabase";
@@ -179,6 +180,9 @@ export default function AdminScoresTab() {
 
   return (
     <div className="space-y-6">
+      {/* Kontrol Akses Paket Try Out 1-3 */}
+      <AdminTryoutAccessPanel />
+
       {/* 3 Kartu Statistik */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 flex items-center gap-4">

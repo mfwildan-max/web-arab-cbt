@@ -136,6 +136,20 @@ create table if not exists public.student_activities (
 create index if not exists idx_student_activities_created
   on public.student_activities (created_at desc);
 
+-- 4b. Tabel Pengaturan Aplikasi (Kontrol Akses Try Out)
+create table if not exists public.app_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.app_settings (key, value)
+values (
+  'tryout_access',
+  '{"tryout-1": true, "tryout-2": false, "tryout-3": false}'::jsonb
+)
+on conflict (key) do nothing;
+
 -- 5. RPC Autentikasi Siswa & Sinkronisasi Riwayat CBT
 drop function if exists public.student_quick_entry(text, text);
 create or replace function public.student_quick_entry(
@@ -406,6 +420,17 @@ alter table public.students enable row level security;
 alter table public.cbt_questions enable row level security;
 alter table public.cbt_results enable row level security;
 alter table public.student_activities enable row level security;
+alter table public.app_settings enable row level security;
+
+create policy "Public read app_settings"
+  on public.app_settings for select
+  using (true);
+
+create policy "Authenticated manage app_settings"
+  on public.app_settings for all
+  to authenticated
+  using (true)
+  with check (true);
 
 -- Hanya Admin (authenticated) yang bisa membaca/mengelola tabel students secara langsung
 create policy "Authenticated manage students"

@@ -3,6 +3,12 @@
 import { useSyncExternalStore } from "react";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import type { StudentProfile } from "@/lib/student-profile";
+import {
+  DEFAULT_TRYOUT_ACCESS,
+  TRYOUT_KKM_SCORE,
+  type TryoutAccessMap,
+  type TryoutPackageId,
+} from "@/lib/tryout";
 import type {
   BabMateri,
   LocalCBTHistoryItem,
@@ -300,5 +306,104 @@ export function getTryoutUnlockStatus(
     completedCount,
     totalRequired,
     babStatuses,
+  };
+}
+
+export interface TryoutPackageGateStatus {
+  unlocked: boolean;
+  adminOpened: boolean;
+  highestScore: number | null;
+  lockReason: string | null;
+}
+
+function getBestScoreForPackage(
+  studentHistory: readonly LocalCBTHistoryItem[],
+  babId: TryoutPackageId
+): number | null {
+  const matching = studentHistory.filter((item) => item.bab_id === babId);
+  if (matching.length === 0) return null;
+  return Math.max(...matching.map((m) => m.skor));
+}
+
+/**
+ * Hitung status buka/kunci berjenjang Try Out 1, 2, dan 3:
+ * - Try Out 1: Bab 1–4 'Semua Maharah' selesai & admin buka tryout-1
+ * - Try Out 2: Try Out 1 terbuka & nilai tryout-1 >= KKM 75 & admin buka tryout-2
+ * - Try Out 3: Try Out 2 terbuka & nilai tryout-2 >= KKM 75 & admin buka tryout-3
+ */
+export function getTryoutPackageStatuses(
+  studentHistory: readonly LocalCBTHistoryItem[],
+  allBab: readonly BabMateri[],
+  tryoutAccess: TryoutAccessMap = DEFAULT_TRYOUT_ACCESS
+): Record<TryoutPackageId, TryoutPackageGateStatus> {
+  const baseUnlock = getTryoutUnlockStatus(studentHistory, allBab);
+
+  const to1Score = getBestScoreForPackage(studentHistory, "tryout-1");
+  const to2Score = getBestScoreForPackage(studentHistory, "tryout-2");
+  const to3Score = getBestScoreForPackage(studentHistory, "tryout-3");
+
+  const to1Admin = Boolean(tryoutAccess["tryout-1"]);
+  const to1Unlocked = baseUnlock.unlocked && to1Admin;
+  let to1Reason: string | null = null;
+  if (!baseUnlock.unlocked) {
+    to1Reason = `Terkunci — Selesaikan CBT 'Semua Maharah' Bab 1–4 terlebih dahulu (${baseUnlock.completedCount}/${baseUnlock.totalRequired})`;
+  } else if (!to1Admin) {
+    to1Reason = "Terkunci — Menunggu dibuka oleh Ustadz/Admin";
+  }
+
+  const to2Admin = Boolean(tryoutAccess["tryout-2"]);
+  const to2PassedPrev = to1Score !== null && to1Score >= TRYOUT_KKM_SCORE;
+  const to2Unlocked = to1Unlocked && to2Admin && to2PassedPrev;
+  let to2Reason: string | null = null;
+  if (!to2Unlocked) {
+    if (!to2Admin) {
+      to2Reason = "Terkunci — Menunggu dibuka oleh Ustadz/Admin";
+    } else if (!to1Unlocked) {
+      to2Reason =
+        to1Reason ??
+        "Terkunci — Selesaikan CBT 'Semua Maharah' Bab 1–4 & Try Out 1 terlebih dahulu";
+    } else {
+      to2Reason = `Terkunci — Wajib lulus Try Out sebelumnya dengan KKM ${TRYOUT_KKM_SCORE} (Nilai tertinggi kamu: ${to1Score !== null ? to1Score : "belum ada"})`;
+    }
+  }
+
+  const to3Admin = Boolean(tryoutAccess["tryout-3"]);
+  const to3PassedPrev = to2Score !== null && to2Score >= TRYOUT_KKM_SCORE;
+  const to3Unlocked = to2Unlocked && to3Admin && to3PassedPrev;
+  let to3Reason: string | null = null;
+  if (!to3Unlocked) {
+    if (!to3Admin) {
+      to3Reason = "Terkunci — Menunggu dibuka oleh Ustadz/Admin";
+    } else if (!to2Admin) {
+      to3Reason =
+        "Terkunci — Try Out 2 masih menunggu dibuka oleh Ustadz/Admin";
+    } else if (!to1Unlocked) {
+      to3Reason =
+        to1Reason ??
+        "Terkunci — Selesaikan CBT 'Semua Maharah' Bab 1–4 terlebih dahulu";
+    } else {
+      to3Reason = `Terkunci — Wajib lulus Try Out sebelumnya dengan KKM ${TRYOUT_KKM_SCORE} (Nilai tertinggi kamu: ${to2Score !== null ? to2Score : "belum ada"})`;
+    }
+  }
+
+  return {
+    "tryout-1": {
+      unlocked: to1Unlocked,
+      adminOpened: to1Admin,
+      highestScore: to1Score,
+      lockReason: to1Reason,
+    },
+    "tryout-2": {
+      unlocked: to2Unlocked,
+      adminOpened: to2Admin,
+      highestScore: to2Score,
+      lockReason: to2Reason,
+    },
+    "tryout-3": {
+      unlocked: to3Unlocked,
+      adminOpened: to3Admin,
+      highestScore: to3Score,
+      lockReason: to3Reason,
+    },
   };
 }
