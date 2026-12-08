@@ -3,15 +3,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #1e293b;
+  --background: #F8FAFC;
+  --foreground: #0F172A;
   color-scheme: light;
+  accent-color: #2563EB;
 }
 
 html.dark {
-  --background: #020617;
-  --foreground: #f1f5f9;
+  --background: #09090B;
+  --foreground: #FAFAFA;
   color-scheme: dark;
+  accent-color: #3B82F6;
 }
 
 @theme inline {
@@ -25,6 +27,8 @@ html,
 body {
   background-color: var(--background);
   color: var(--foreground);
+  line-height: 1.5;
+  text-align: start;
   overflow-x: hidden;
   max-width: 100%;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -34,25 +38,24 @@ html {
   scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
-.arabic-text {
-  font-family: var(--font-amiri), "Noto Naskh Arabic", serif;
-  direction: rtl;
-  unicode-bidi: isolate;
-  line-height: 2.15;
-  font-size: 1.125rem;
+h1,
+h2,
+h3,
+th {
+  text-wrap: balance;
 }
 
-@media (min-width: 640px) {
+p {
+  text-wrap: pretty;
+}
+
+@layer components {
   .arabic-text {
-    font-size: 1.25rem;
+    font-family: var(--font-amiri), "Noto Naskh Arabic", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
     line-height: 2.2;
-  }
-}
-
-@media (min-width: 768px) {
-  .arabic-text {
-    font-size: 1.5rem;
-    line-height: 2.3;
+    font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
   }
 }
 
@@ -71,14 +74,14 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(15 23 42 / 0.5);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 html.dark dialog::backdrop {
-  background: rgb(2 6 23 / 0.75);
+  background: rgb(9 9 11 / 0.78);
 }
 
 /* Subtle horizontal pill scrollbar hiding */

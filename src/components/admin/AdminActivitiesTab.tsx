@@ -241,72 +241,74 @@ export default function AdminActivitiesTab() {
       r.cbtSummary?.bestScore ?? "-",
     ]);
     downloadCsvFile(
-      `aktivitas-siswa-alquds-${new Date().toISOString().slice(0, 10)}.csv`,
+      `aktivitas-siswa-nurul-islam-${new Date().toISOString().slice(0, 10)}.csv`,
       headers,
       rows
     );
   };
 
   return (
-    <div className="space-y-6">
-      {/* 3 Kartu Ringkasan Siswa */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-            <Users className="h-6 w-6" />
+    <div className="space-y-5">
+      {/* Unified KPI Ledger Strip */}
+      <div className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#27272A]">
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Total Siswa Tercatat
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums mt-0.5">
+                {summaryStats.totalStudents}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-blue-200/70 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
+              <Users className="h-5 w-5" />
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Total Siswa Tercatat
-            </p>
-            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-              {summaryStats.totalStudents}
-            </p>
-          </div>
-        </div>
 
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-200/80 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-blue-500/20">
-            <BookOpen className="h-6 w-6" />
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Belum CBT / Baca Materi
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">
+                {summaryStats.readingOnlyStudents}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-200/70 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <BookOpen className="h-5 w-5" />
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Belum CBT / Baca Materi
-            </p>
-            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-              {summaryStats.readingOnlyStudents}
-            </p>
-          </div>
-        </div>
 
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Sudah Mengerjakan CBT
-            </p>
-            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-              {summaryStats.completedCbtStudents}
-            </p>
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Sudah Mengerjakan CBT
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+                {summaryStats.completedCbtStudents}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-200/70 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Filter & Aksi */}
-      <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
           <div className="flex flex-col sm:flex-row gap-3 flex-1">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-zinc-500" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama siswa, kelas, atau bab..."
                 aria-label="Cari aktivitas siswa"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-4 min-h-[48px] text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] pl-10 pr-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
             </div>
 
@@ -316,7 +318,7 @@ export default function AdminActivitiesTab() {
                 setStatusFilter(e.target.value as CbtStatusFilter)
               }
               aria-label="Filter status siswa"
-              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
+              className="cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] px-3.5 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
             >
               <option value="semua">Semua Status</option>
               <option value="membaca_materi">Belum / Baru Membaca Materi</option>
@@ -324,12 +326,12 @@ export default function AdminActivitiesTab() {
             </select>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void loadData()}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -341,7 +343,7 @@ export default function AdminActivitiesTab() {
               type="button"
               onClick={handleExportCsv}
               disabled={filteredActivities.length === 0}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-50 px-4 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <Download className="h-4 w-4" />
               <span>Export CSV</span>
@@ -350,73 +352,73 @@ export default function AdminActivitiesTab() {
         </div>
 
         {errorMsg && (
-          <div className="rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+          <div className="rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-500/15 dark:border-rose-500/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
             {errorMsg}
           </div>
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500 dark:text-slate-400">
-            <Loader2 className="h-5 w-5 animate-spin text-emerald-600 dark:text-emerald-400" />
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500 dark:text-zinc-400">
+            <Loader2 className="h-5 w-5 animate-spin text-blue-600 dark:text-blue-400" />
             <span>Memuat aktivitas &amp; daftar siswa...</span>
           </div>
         ) : filteredActivities.length === 0 ? (
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="rounded-xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-[#27272A] py-12 text-center text-sm text-slate-500 dark:text-zinc-400">
             Belum ada catatan aktivitas siswa yang sesuai filter.
           </div>
         ) : (
           <>
-            {/* Desktop Table (hidden md:block) */}
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200/80 dark:border-[#27272A]">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-950 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
+                <thead className="bg-slate-50/90 dark:bg-zinc-900/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-[#27272A]">
                   <tr>
-                    <th className="px-4 py-3.5">Siswa</th>
-                    <th className="px-4 py-3.5">Aktivitas</th>
-                    <th className="px-4 py-3.5">Bab Terakhir</th>
-                    <th className="px-4 py-3.5">Status CBT</th>
-                    <th className="px-4 py-3.5">Waktu</th>
-                    <th className="px-4 py-3.5 text-right">Aksi</th>
+                    <th className="px-4 py-3">Siswa</th>
+                    <th className="px-4 py-3">Aktivitas</th>
+                    <th className="px-4 py-3">Bab Terakhir</th>
+                    <th className="px-4 py-3">Status CBT</th>
+                    <th className="px-4 py-3">Waktu</th>
+                    <th className="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-[#27272A] bg-white dark:bg-[#18181B]">
                   {filteredActivities.map((row) => (
                     <tr
                       key={row.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
+                      className="hover:bg-slate-50/80 dark:hover:bg-zinc-900/60 transition-colors"
                     >
                       <td className="px-4 py-3.5">
-                        <p className="font-semibold text-slate-800 dark:text-slate-100">
+                        <p className="font-semibold text-slate-900 dark:text-zinc-50">
                           {row.nama_siswa}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-slate-500 dark:text-zinc-400">
                           {row.kelas}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-700 dark:text-slate-200">
+                      <td className="px-4 py-3.5 font-medium text-slate-900 dark:text-zinc-50">
                         {row.aktivitas}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3.5 text-slate-600 dark:text-zinc-300">
                         {row.bab_terakhir || "-"}
                       </td>
                       <td className="px-4 py-3.5">
                         {row.cbtSummary ? (
                           <div className="space-y-1">
-                            <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            <span className="inline-flex rounded-md border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                               Sudah Mengerjakan CBT
                             </span>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              {row.cbtSummary.attempts}x • Skor terakhir{" "}
+                            <p className="text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
+                              {row.cbtSummary.attempts}x · Skor terakhir{" "}
                               {row.cbtSummary.latestScore}
                             </p>
                           </div>
                         ) : (
-                          <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">
+                          <span className="inline-flex rounded-md border border-slate-200/80 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-400">
                             {row.statusLabel}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-500 dark:text-slate-400">
+                      <td className="px-4 py-3.5 text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
                         {row.created_at
                           ? new Date(row.created_at).toLocaleString("id-ID")
                           : "—"}
@@ -427,7 +429,7 @@ export default function AdminActivitiesTab() {
                           disabled={deletingId === row.id}
                           onClick={() => void handleDelete(row.id)}
                           aria-label={`Hapus aktivitas ${row.nama_siswa}`}
-                          className="inline-flex items-center justify-center rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 min-h-[48px] min-w-[48px] transition-colors"
+                          className="inline-flex cursor-pointer items-center justify-center rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 min-h-[40px] min-w-[40px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                         >
                           {deletingId === row.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -447,57 +449,61 @@ export default function AdminActivitiesTab() {
               {filteredActivities.map((row) => (
                 <div
                   key={row.id}
-                  className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950/60 p-4 space-y-3"
+                  className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-slate-50/75 dark:bg-zinc-900/60 p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-bold text-slate-800 dark:text-slate-100">
+                      <p className="font-bold text-slate-900 dark:text-zinc-50">
                         {row.nama_siswa}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">
                         {row.kelas}
                       </p>
                     </div>
                     <span
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                      className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
                         row.cbtSummary
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
-                          : "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300"
+                          ? "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                          : "border-slate-200/80 bg-white text-slate-600 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400"
                       }`}
                     >
                       {row.statusLabel}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                  <div className="text-xs text-slate-600 dark:text-zinc-300 space-y-1">
                     <p>
-                      <span className="font-semibold">Aktivitas:</span>{" "}
+                      <span className="font-semibold text-slate-900 dark:text-zinc-50">
+                        Aktivitas:
+                      </span>{" "}
                       {row.aktivitas}
                     </p>
                     <p>
-                      <span className="font-semibold">Bab:</span>{" "}
+                      <span className="font-semibold text-slate-900 dark:text-zinc-50">
+                        Bab:
+                      </span>{" "}
                       {row.bab_terakhir || "-"}
                     </p>
                     {row.cbtSummary && (
-                      <p className="text-emerald-700 dark:text-emerald-400 font-medium">
-                        CBT {row.cbtSummary.attempts}x • Skor terakhir{" "}
+                      <p className="text-emerald-700 dark:text-emerald-300 font-medium tabular-nums">
+                        CBT {row.cbtSummary.attempts}x · Skor terakhir{" "}
                         {row.cbtSummary.latestScore} (Tertinggi:{" "}
                         {row.cbtSummary.bestScore})
                       </p>
                     )}
-                    <p className="text-slate-400 dark:text-slate-500">
+                    <p className="text-slate-500 dark:text-zinc-400 tabular-nums">
                       {row.created_at
                         ? new Date(row.created_at).toLocaleString("id-ID")
                         : "—"}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                  <div className="pt-2 border-t border-slate-200/80 dark:border-[#27272A] flex justify-end">
                     <button
                       type="button"
                       disabled={deletingId === row.id}
                       onClick={() => void handleDelete(row.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50/70 dark:bg-red-500/15 px-3 min-h-[48px] text-xs font-semibold text-red-700 dark:text-red-300"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-[#18181B] hover:bg-rose-50 dark:hover:bg-rose-500/15 px-3 min-h-[40px] text-xs font-semibold text-rose-700 dark:text-rose-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       {deletingId === row.id ? (
                         <Loader2 className="h-4 w-4 animate-spin" />

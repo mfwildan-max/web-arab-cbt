@@ -402,29 +402,32 @@ export default function AdminQuestionsTab() {
   return (
     <div className="space-y-6">
       {/* Toolbar Aksi & Filter */}
-      <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              Pengelolaan Soal CBT
+            </p>
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
               Bank Soal CBT ({filteredQuestions.length} Soal)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
               Kelola soal pilihan ganda, unggah media gambar/audio, atau buat
               soal otomatis dengan Gemini AI.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => void handleImportInitial()}
               disabled={importing}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+              className="flex-1 sm:flex-none inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-3.5 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               {importing ? (
-                <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" />
               ) : (
-                <DatabaseBackup className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <DatabaseBackup className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               )}
               <span>Import Soal Awal (Bab 1–4)</span>
             </button>
@@ -433,12 +436,12 @@ export default function AdminQuestionsTab() {
               type="button"
               onClick={() => void handleBatchCompleteIstimaAudio()}
               disabled={Boolean(batchAudioProgress) || importing || loading}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 disabled:opacity-50 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-purple-800 dark:text-purple-200 transition-all duration-200"
+              className="flex-1 sm:flex-none inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 px-3.5 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               {batchAudioProgress ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" />
               ) : (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               )}
               <span>
                 {batchAudioProgress || "Lengkapi Semua Audio Istima'"}
@@ -463,7 +466,7 @@ export default function AdminQuestionsTab() {
                 loading ||
                 istimaQuestions.length === 0
               }
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:opacity-50 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-200 transition-all duration-200"
+              className="flex-1 sm:flex-none inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-amber-200/80 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100/80 dark:hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-50 px-3.5 min-h-[44px] text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <RotateCcw className="h-4 w-4 shrink-0" />
               <span>
@@ -477,7 +480,7 @@ export default function AdminQuestionsTab() {
                 setAiMode("bab");
                 setAiOpen(true);
               }}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-all duration-200"
+              className="flex-1 sm:flex-none inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-teal-200/80 dark:border-teal-500/30 bg-teal-50 dark:bg-teal-500/15 hover:bg-teal-100/80 dark:hover:bg-teal-500/25 px-3.5 min-h-[44px] text-xs sm:text-sm font-semibold text-teal-800 dark:text-teal-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
             >
               <Sparkles className="h-4 w-4" />
               <span>Generate Soal AI</span>
@@ -489,9 +492,9 @@ export default function AdminQuestionsTab() {
                 setAiMode("tryout");
                 setAiOpen(true);
               }}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300 transition-all duration-200"
+              className="flex-1 sm:flex-none inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-3.5 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
-              <Trophy className="h-4 w-4" />
+              <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400" />
               <span>Generate Soal Try Out</span>
             </button>
 
@@ -501,7 +504,7 @@ export default function AdminQuestionsTab() {
                 setEditingQuestion(null);
                 setFormOpen(true);
               }}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-4 min-h-[48px] text-xs sm:text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+              className="flex-1 sm:flex-none inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <Plus className="h-4 w-4" />
               <span>Tambah Soal Manual</span>
@@ -509,12 +512,12 @@ export default function AdminQuestionsTab() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200/80 dark:border-[#27272A]">
           <select
             value={babFilter}
             onChange={(e) => setBabFilter(e.target.value)}
             aria-label="Filter Bab Soal"
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
+            className="cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] px-3.5 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
           >
             <option value="semua">Semua Bab &amp; Try Out</option>
             <optgroup label="Materi Per Bab (Bab 1–4)">
@@ -537,7 +540,7 @@ export default function AdminQuestionsTab() {
             value={maharahFilter}
             onChange={(e) => setMaharahFilter(e.target.value)}
             aria-label="Filter Maharah Soal"
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 min-h-[48px] text-sm text-slate-800 dark:text-slate-100"
+            className="cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] px-3.5 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
           >
             <option value="semua">Semua Maharah</option>
             {MAHARAH_OPTIONS.map((m) => (
@@ -549,13 +552,13 @@ export default function AdminQuestionsTab() {
         </div>
 
         {statusMsg && (
-          <div className="rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/15 dark:border-emerald-500/30 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+          <div className="rounded-lg bg-emerald-50 border border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300">
             {statusMsg}
           </div>
         )}
 
         {errorMsg && (
-          <div className="rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+          <div className="rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-500/15 dark:border-rose-500/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
             {errorMsg}
           </div>
         )}
@@ -563,16 +566,16 @@ export default function AdminQuestionsTab() {
 
       {/* Daftar Soal */}
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500 dark:text-slate-400">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600 dark:text-emerald-400" />
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500 dark:text-zinc-400">
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600 dark:text-blue-400" />
           <span>Memuat bank soal...</span>
         </div>
       ) : filteredQuestions.length === 0 ? (
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-10 text-center space-y-3">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-10 text-center space-y-3">
+          <p className="text-sm text-slate-600 dark:text-zinc-400">
             Belum ada soal di tabel Supabase untuk filter ini.
           </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
+          <p className="text-xs text-slate-400 dark:text-zinc-500">
             Klik &ldquo;Import Soal Awal (Bab 1–4)&rdquo; untuk mengisi bank
             soal dari materi bawaan dalam 1 klik.
           </p>
@@ -583,153 +586,154 @@ export default function AdminQuestionsTab() {
             const isFailedAudio = failedAudioIds.includes(q.id);
             const isRegeneratingThis = regeneratingId === q.id;
             return (
-            <article
-              key={q.id}
-              className={`bg-white/95 dark:bg-slate-900/90 border rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 space-y-3 transition-all duration-200 ${
-                isFailedAudio
-                  ? "border-red-300 dark:border-red-500/50 ring-1 ring-red-200/80 dark:ring-red-500/20"
-                  : "border-slate-200/80 dark:border-slate-800"
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200">
-                    #{idx + 1} • {babTitleMap[q.bab_id] ?? q.bab_id}
-                  </span>
-                  <MaharahBadge maharah={q.maharah} />
-                  {q.gambar_url && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-                      <ImageIcon className="h-3.5 w-3.5" />
-                      Gambar
+              <article
+                key={q.id}
+                className={`bg-white dark:bg-[#18181B] border rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-5 space-y-3 transition-colors ${
+                  isFailedAudio
+                    ? "border-rose-300 dark:border-rose-500/50"
+                    : "border-slate-200/80 dark:border-[#27272A]"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-[#27272A] px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-blue-300 tabular-nums">
+                      #{String(idx + 1).padStart(2, "0")} ·{" "}
+                      {babTitleMap[q.bab_id] ?? q.bab_id}
                     </span>
-                  )}
-                  {q.audio_url && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-                      <Volume2 className="h-3.5 w-3.5" />
-                      Audio
-                    </span>
-                  )}
-                  {isFailedAudio && (
-                    <span className="inline-flex items-center rounded-full bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:text-red-300">
-                      Audio gagal — klik Buat Ulang
-                    </span>
-                  )}
-                </div>
+                    <MaharahBadge maharah={q.maharah} />
+                    {q.gambar_url && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-[#27272A] px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        Gambar
+                      </span>
+                    )}
+                    {q.audio_url && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-[#27272A] px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        <Volume2 className="h-3.5 w-3.5" />
+                        Audio
+                      </span>
+                    )}
+                    {isFailedAudio && (
+                      <span className="inline-flex items-center rounded-md bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                        Audio gagal — klik Buat Ulang
+                      </span>
+                    )}
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {q.maharah === "istima" && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {q.maharah === "istima" && (
+                      <button
+                        type="button"
+                        disabled={
+                          isRegeneratingThis ||
+                          Boolean(regeneratingId) ||
+                          Boolean(batchAudioProgress)
+                        }
+                        onClick={() => void handleRegenerateSingleAudio(q)}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 min-h-[40px] text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                          isFailedAudio
+                            ? "border-amber-200/80 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100/80 text-amber-800 dark:text-amber-300"
+                            : "border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200"
+                        }`}
+                      >
+                        {isRegeneratingThis ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600 dark:text-blue-400" />
+                        ) : (
+                          <Volume2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                        )}
+                        <span>
+                          {isRegeneratingThis
+                            ? "Membuat Audio..."
+                            : "Buat Ulang Audio AI"}
+                        </span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={
-                        isRegeneratingThis ||
-                        Boolean(regeneratingId) ||
-                        Boolean(batchAudioProgress)
-                      }
-                      onClick={() => void handleRegenerateSingleAudio(q)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-[44px] sm:min-h-[48px] text-xs font-semibold transition-colors disabled:opacity-50 ${
-                        isFailedAudio
-                          ? "border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/20 hover:bg-amber-100 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-200"
-                          : "border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 text-purple-800 dark:text-purple-200"
-                      }`}
+                      onClick={() => {
+                        setEditingQuestion(q);
+                        setFormOpen(true);
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-3 min-h-[40px] text-xs font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                     >
-                      {isRegeneratingThis ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Volume2 className="h-4 w-4" />
-                      )}
-                      <span>
-                        {isRegeneratingThis
-                          ? "Membuat Audio..."
-                          : "Buat Ulang Audio AI"}
-                      </span>
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>Edit</span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingQuestion(q);
-                      setFormOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 min-h-[44px] sm:min-h-[48px] text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
-                  >
-                    <Edit3 className="h-4 w-4" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deletingId === q.id}
-                    onClick={() => void handleDelete(q.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50/70 dark:bg-red-500/15 hover:bg-red-100 dark:hover:bg-red-500/25 px-3 min-h-[44px] sm:min-h-[48px] text-xs font-semibold text-red-700 dark:text-red-300 transition-colors"
-                  >
-                    {deletingId === q.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-4 w-4" />
-                    )}
-                    <span>Hapus</span>
-                  </button>
-                </div>
-              </div>
-
-              <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-                {q.instruksi}
-              </p>
-
-              {q.stimulus_teks && (
-                <div className="rounded-xl bg-emerald-50/50 dark:bg-emerald-500/10 border border-emerald-200/60 dark:border-emerald-500/20 p-3.5 space-y-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                    Bahan / Stimulus Soal
-                  </p>
-                  <p
-                    className="arabic-text text-slate-800 dark:text-slate-100 text-right whitespace-pre-line"
-                    dir="rtl"
-                  >
-                    {q.stimulus_teks}
-                  </p>
-                </div>
-              )}
-
-              {q.audio_url && (
-                <div className="rounded-xl bg-purple-50/70 dark:bg-purple-500/10 border border-purple-200/70 dark:border-purple-500/20 p-3">
-                  <audio controls className="w-full" src={q.audio_url} />
-                </div>
-              )}
-
-              <p
-                className="arabic-text text-slate-800 dark:text-slate-100 text-right bg-slate-50/90 dark:bg-slate-950/70 rounded-xl p-4 border border-slate-200/60 dark:border-slate-800 whitespace-pre-line"
-                dir="rtl"
-              >
-                {q.pertanyaan_arab}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
-                {(
-                  [
-                    ["A", q.opsi_a],
-                    ["B", q.opsi_b],
-                    ["C", q.opsi_c],
-                    ["D", q.opsi_d],
-                  ] as const
-                ).map(([opt, val]) => {
-                  const isKey = q.jawaban_benar === opt;
-                  return (
-                    <div
-                      key={opt}
-                      className={`rounded-xl border px-3 py-2 flex items-center gap-2 ${
-                        isKey
-                          ? "bg-emerald-50 border-emerald-200 font-semibold text-emerald-900 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-200"
-                          : "bg-white border-slate-200 text-slate-700 dark:bg-slate-950/50 dark:border-slate-800 dark:text-slate-300"
-                      }`}
+                    <button
+                      type="button"
+                      disabled={deletingId === q.id}
+                      onClick={() => void handleDelete(q.id)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-[#18181B] hover:bg-rose-50 dark:hover:bg-rose-500/15 px-3 min-h-[40px] text-xs font-semibold text-rose-700 dark:text-rose-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
-                      <span className="font-bold">{opt}.</span>
-                      <span dir="auto" className="truncate">
-                        {val}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
+                      {deletingId === q.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                      <span>Hapus</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
+                  {q.instruksi}
+                </p>
+
+                {q.stimulus_teks && (
+                  <div className="rounded-xl bg-teal-50/50 dark:bg-teal-500/10 border border-teal-200/80 dark:border-teal-500/30 p-3.5 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                      Bahan / Stimulus Soal
+                    </p>
+                    <p
+                      className="arabic-text text-slate-900 dark:text-zinc-50 text-right whitespace-pre-line"
+                      dir="rtl"
+                    >
+                      {q.stimulus_teks}
+                    </p>
+                  </div>
+                )}
+
+                {q.audio_url && (
+                  <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-[#27272A] p-3">
+                    <audio controls className="w-full" src={q.audio_url} />
+                  </div>
+                )}
+
+                <p
+                  className="arabic-text text-slate-900 dark:text-zinc-50 text-right bg-slate-50 dark:bg-zinc-900 rounded-xl p-4 border border-slate-200/80 dark:border-[#27272A] whitespace-pre-line"
+                  dir="rtl"
+                >
+                  {q.pertanyaan_arab}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                  {(
+                    [
+                      ["A", q.opsi_a],
+                      ["B", q.opsi_b],
+                      ["C", q.opsi_c],
+                      ["D", q.opsi_d],
+                    ] as const
+                  ).map(([opt, val]) => {
+                    const isKey = q.jawaban_benar === opt;
+                    return (
+                      <div
+                        key={opt}
+                        className={`rounded-lg border px-3 py-2 flex items-center gap-2 ${
+                          isKey
+                            ? "bg-emerald-50/70 border-emerald-200/80 font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
+                            : "bg-white border-slate-200/80 text-slate-600 dark:bg-[#09090B] dark:border-[#27272A] dark:text-zinc-400"
+                        }`}
+                      >
+                        <span className="font-bold tabular-nums">{opt}.</span>
+                        <span dir="auto" className="truncate">
+                          {val}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </article>
             );
           })}
         </div>
@@ -771,45 +775,52 @@ export default function AdminQuestionsTab() {
             regenConfirmDialogRef.current?.close();
           }
         }}
-        className="m-auto w-[92vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-6 shadow-xl"
+        className="m-auto w-[92vw] max-w-md overflow-hidden rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] text-slate-900 dark:text-zinc-50 p-0 shadow-2xl"
       >
-        <h2
-          id="regen-audio-confirm-title"
-          className="text-lg font-bold text-slate-800 dark:text-slate-100"
-        >
-          Perbarui Audio Istima&apos; (Lewati yang Sudah Studio)?
-        </h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Sistem akan memproses{" "}
-          <strong className="text-slate-800 dark:text-white">
-            {pendingStudioAudioQuestions.length} soal Istima&apos;
-          </strong>{" "}
-          yang belum memakai audio{" "}
-          <code className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 text-xs">
-            studio-kore-
-          </code>{" "}
-          dengan jeda 4 detik antar soal (
-          <strong className="text-emerald-700 dark:text-emerald-400">
-            {istimaQuestions.length - pendingStudioAudioQuestions.length} soal
-          </strong>{" "}
-          yang sudah studio otomatis dilewati).
-        </p>
-        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={() => regenConfirmDialogRef.current?.close()}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200"
+        <div
+          aria-hidden="true"
+          className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
+        />
+        <div className="p-6">
+          <h2
+            id="regen-audio-confirm-title"
+            className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50"
           >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleConfirmRegenAllIstimaAudio()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>Ya, Perbarui Audio</span>
-          </button>
+            Perbarui Audio Istima&apos; (Lewati yang Sudah Studio)?
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed tabular-nums">
+            Sistem akan memproses{" "}
+            <strong className="font-bold text-slate-900 dark:text-zinc-50">
+              {pendingStudioAudioQuestions.length} soal Istima&apos;
+            </strong>{" "}
+            yang belum memakai audio{" "}
+            <code className="rounded bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-[#27272A] px-1.5 py-0.5 text-xs font-mono">
+              studio-kore-
+            </code>{" "}
+            dengan jeda 4 detik antar soal (
+            <strong className="text-emerald-700 dark:text-emerald-300">
+              {istimaQuestions.length - pendingStudioAudioQuestions.length} soal
+            </strong>{" "}
+            yang sudah studio otomatis dilewati).
+          </p>
+          <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => regenConfirmDialogRef.current?.close()}
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-4 min-h-[44px] text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleConfirmRegenAllIstimaAudio()}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 px-5 min-h-[44px] text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Ya, Perbarui Audio</span>
+            </button>
+          </div>
         </div>
       </dialog>
     </div>

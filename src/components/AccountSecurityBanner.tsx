@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -25,6 +25,7 @@ export default function AccountSecurityBanner() {
   const { profile, hydrated, updateProfile } = useStudentProfile();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const setupDialogRef = useRef<HTMLDialogElement | null>(null);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,6 +33,16 @@ export default function AccountSecurityBanner() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [justSecured, setJustSecured] = useState(false);
+
+  useEffect(() => {
+    const dialog = setupDialogRef.current;
+    if (!dialog) return;
+    if (isModalOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isModalOpen]);
 
   if (!hydrated || !profile) return null;
 
@@ -42,15 +53,15 @@ export default function AccountSecurityBanner() {
     return (
       <div
         role="status"
-        className="flex items-start justify-between gap-3 rounded-xl md:rounded-2xl border border-emerald-200/90 bg-emerald-50/95 px-4 py-3.5 text-emerald-900 shadow-sm dark:border-emerald-800/70 dark:bg-emerald-950/45 dark:text-emerald-200"
+        className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3.5 text-emerald-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200"
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div className="space-y-0.5 text-xs sm:text-sm">
             <p className="font-bold">Akun berhasil diamankan!</p>
-            <p className="text-emerald-800/90 dark:text-emerald-200/90">
+            <p className="opacity-90">
               Gunakan Username &amp; Password ini jika suatu saat ter-logout.
             </p>
           </div>
@@ -59,7 +70,7 @@ export default function AccountSecurityBanner() {
           type="button"
           onClick={() => setJustSecured(false)}
           aria-label="Tutup notifikasi sukses"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-emerald-700 transition hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-emerald-800 transition-colors hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
           <X className="h-4 w-4" />
         </button>
@@ -172,15 +183,15 @@ export default function AccountSecurityBanner() {
       <div
         role="region"
         aria-label="Pengingat Pengamanan Akun"
-        className="relative overflow-hidden rounded-xl md:rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-amber-50/90 to-emerald-50/80 p-4 shadow-sm dark:border-amber-700/60 dark:from-amber-950/50 dark:via-amber-950/35 dark:to-emerald-950/35"
+        className="rounded-xl border border-amber-200/80 dark:border-amber-500/30 border-l-4 border-l-amber-500 dark:border-l-amber-400 bg-amber-50/70 dark:bg-amber-500/10 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 ring-1 ring-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300">
-              <ShieldAlert className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-200/80 bg-white text-amber-600 dark:border-amber-500/30 dark:bg-[#18181B] dark:text-amber-400">
+              <ShieldAlert className="h-4 w-4" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs sm:text-sm font-semibold leading-relaxed text-amber-950 dark:text-amber-100">
+              <p className="text-xs sm:text-sm font-semibold leading-relaxed text-slate-900 dark:text-zinc-50">
                 Amankan Data Ujianmu! Buat Username &amp; Password sekarang agar
                 skor CBT dan progres Try Out tidak hilang jika ter-logout atau
                 ganti HP.
@@ -191,7 +202,7 @@ export default function AccountSecurityBanner() {
           <button
             type="button"
             onClick={openModal}
-            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 sm:w-auto"
+            className="inline-flex min-h-[42px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#18181B]"
           >
             <KeyRound className="h-4 w-4 shrink-0" />
             <span>Buat Username &amp; Password</span>
@@ -199,24 +210,39 @@ export default function AccountSecurityBanner() {
         </div>
       </div>
 
-      {isModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Buat Username dan Password"
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm"
-        >
-          <div className="my-auto w-full max-w-md overflow-hidden rounded-3xl border border-emerald-200/80 bg-white shadow-2xl dark:border-emerald-800/60 dark:bg-zinc-900">
-            <div className="flex items-start justify-between gap-3 bg-gradient-to-br from-emerald-600 to-teal-700 px-5 py-4 text-white sm:px-6">
+      <dialog
+        ref={setupDialogRef}
+        aria-labelledby="setup-security-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          setIsModalOpen(false);
+        }}
+        onClick={(e) => {
+          if (e.target === setupDialogRef.current) {
+            setIsModalOpen(false);
+          }
+        }}
+        className="m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-xl border border-slate-200/80 bg-white p-0 text-slate-900 shadow-2xl dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-50"
+      >
+        {isModalOpen && (
+          <div>
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
+            />
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 dark:border-[#27272A] px-5 py-4 sm:px-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                  <ShieldCheck className="h-5 w-5 text-amber-300" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200/80 bg-blue-50 text-blue-600 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-400">
+                  <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold">
+                  <h2
+                    id="setup-security-title"
+                    className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50"
+                  >
                     Buat Username &amp; Password
-                  </h3>
-                  <p className="text-[11px] text-emerald-100/90">
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     Akun: {profile.nama_lengkap} ({profile.kelas})
                   </p>
                 </div>
@@ -225,7 +251,7 @@ export default function AccountSecurityBanner() {
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Tutup modal pengamanan akun"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/25"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -238,7 +264,7 @@ export default function AccountSecurityBanner() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                  className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{errorMsg}</span>
@@ -248,15 +274,16 @@ export default function AccountSecurityBanner() {
               <div>
                 <label
                   htmlFor="setup-username"
-                  className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                  className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-zinc-50"
                 >
-                  <User className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <User className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   Username *
                 </label>
                 <input
                   id="setup-username"
                   type="text"
                   autoComplete="username"
+                  autoFocus
                   value={username}
                   onChange={(e) => {
                     setUsername(e.target.value);
@@ -264,17 +291,17 @@ export default function AccountSecurityBanner() {
                   }}
                   placeholder="mis. ahmad_fauzi"
                   required
-                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-[16px] text-zinc-900 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 sm:text-sm"
+                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-[16px] text-slate-900 outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm transition-colors"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="setup-email"
-                  className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                  className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-zinc-50"
                 >
-                  <Mail className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                  Email <span className="font-normal text-zinc-400">(opsional)</span>
+                  <Mail className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  Email <span className="font-normal text-slate-500 dark:text-zinc-400">(opsional)</span>
                 </label>
                 <input
                   id="setup-email"
@@ -286,16 +313,16 @@ export default function AccountSecurityBanner() {
                     if (errorMsg) setErrorMsg(null);
                   }}
                   placeholder="nama@email.com (boleh dikosongkan)"
-                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-[16px] text-zinc-900 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 sm:text-sm"
+                  className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-[16px] text-slate-900 outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm transition-colors"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="setup-password"
-                  className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                  className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-zinc-50"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <KeyRound className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   Password *
                 </label>
                 <div className="relative">
@@ -310,7 +337,7 @@ export default function AccountSecurityBanner() {
                     }}
                     placeholder="Minimal 4 karakter"
                     required
-                    className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-3.5 pr-12 text-[16px] text-zinc-900 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 sm:text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pl-3.5 pr-12 text-[16px] text-slate-900 outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm transition-colors"
                   />
                   <button
                     type="button"
@@ -318,7 +345,7 @@ export default function AccountSecurityBanner() {
                     aria-label={
                       showPassword ? "Sembunyikan password" : "Lihat password"
                     }
-                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -334,14 +361,14 @@ export default function AccountSecurityBanner() {
                   type="button"
                   onClick={() => setIsModalOpen(false)}
                   disabled={submitting}
-                  className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                  className="min-h-[44px] cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   Nanti Saja
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -353,8 +380,8 @@ export default function AccountSecurityBanner() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </>
   );
 }

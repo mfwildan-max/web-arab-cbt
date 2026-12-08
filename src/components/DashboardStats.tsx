@@ -67,85 +67,104 @@ export default function DashboardStats({ totalBab }: DashboardStatsProps) {
       : 0;
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      {/* 3 Kartu Ringkasan */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-3 sm:p-4 lg:p-5 flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-2 sm:gap-3.5 transition-all duration-200 hover:border-emerald-300/80 dark:hover:border-emerald-500/40">
-          <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-            <BookMarked className="h-4 w-4 sm:h-5 sm:w-5" />
+    <div className="space-y-4 md:space-y-5">
+      <section
+        aria-label="Ringkasan Belajar"
+        className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none overflow-hidden"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#27272A]">
+          <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Kurikulum Tersedia
+              </p>
+              <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums leading-tight">
+                {totalBab} Bab
+              </p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                Mufrodat, Qira&apos;ah &amp; CBT
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/70 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
+              <BookMarked className="h-[18px] w-[18px]" />
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-              Total Materi
-            </p>
-            <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
-              {totalBab} Bab
-            </p>
+
+          <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Ujian Diselesaikan
+              </p>
+              <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums leading-tight">
+                {completedCount} Kali
+              </p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                Tersinkron ke profil santri
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200/70 dark:border-teal-500/30 bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400">
+              <CheckCircle2 className="h-[18px] w-[18px]" />
+            </div>
+          </div>
+
+          <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Rata-rata Skor CBT
+              </p>
+              <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-blue-600 dark:text-blue-400 tabular-nums leading-tight">
+                {completedCount > 0 ? `${avgScore}` : "—"}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                {completedCount > 0
+                  ? avgScore >= 75
+                    ? "Memenuhi KKM 75"
+                    : "Target KKM minimal 75"
+                  : "Belum ada riwayat ujian"}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/70 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <Award className="h-[18px] w-[18px]" />
+            </div>
           </div>
         </div>
+      </section>
 
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-3 sm:p-4 lg:p-5 flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-2 sm:gap-3.5 transition-all duration-200 hover:border-blue-300/80 dark:hover:border-blue-500/40">
-          <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-200/80 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-blue-500/20">
-            <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-              Latihan Selesai
-            </p>
-            <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
-              {completedCount} Kali
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-3 sm:p-4 lg:p-5 flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-2 sm:gap-3.5 transition-all duration-200 hover:border-amber-300/80 dark:hover:border-amber-500/40">
-          <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20">
-            <Award className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-              Rata-rata Skor
-            </p>
-            <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
-              {completedCount > 0 ? `${avgScore}` : "—"}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Riwayat Latihan Terbaru (Terfilter Sesuai Profil Aktif) */}
       {history.length > 0 && (
-        <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 transition-all duration-200">
-          <div className="flex items-center justify-between gap-2 mb-3">
+        <section className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none overflow-hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5 border-b border-slate-200/80 dark:border-[#27272A] bg-slate-50/80 dark:bg-zinc-900/60">
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+              <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-50">
                 Riwayat Latihan Terakhir ({profile?.nama})
               </h2>
             </div>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+              {Math.min(history.length, 4)}/{history.length}
+            </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="divide-y divide-slate-200/80 dark:divide-[#27272A]">
             {history.slice(0, 4).map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-3.5 py-2.5 sm:px-4 sm:py-3"
+                className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 transition-colors hover:bg-slate-50 dark:hover:bg-zinc-900/60"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <p className="truncate text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-50">
                     {item.bab_judul}
                   </p>
-                  <p className="truncate text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                    {item.nama_siswa} ({item.kelas}) •{" "}
-                    {item.jawaban_benar_count}/{item.jumlah_soal} benar
+                  <p className="truncate text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 tabular-nums mt-0.5">
+                    {item.nama_siswa} ({item.kelas}) · {item.jawaban_benar_count}/
+                    {item.jumlah_soal} benar
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-bold ${
+                  className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs sm:text-sm font-bold tabular-nums ${
                     item.skor >= 75
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
                       : item.skor >= 50
-                      ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                      : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300"
+                      ? "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                      : "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30"
                   }`}
                 >
                   {item.skor}

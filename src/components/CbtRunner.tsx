@@ -609,29 +609,36 @@ export default function CbtRunner() {
 
   if (!sessionRestored) {
     return (
-      <div className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-8 flex items-center justify-center gap-2.5 text-sm text-slate-600 dark:text-slate-300">
-        <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+      <div className="bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-8 flex items-center justify-center gap-2.5 text-sm text-slate-600 dark:text-zinc-400">
+        <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" />
         <span>Memeriksa sesi ujian CBT...</span>
       </div>
     );
   }
 
   // =========================================================================
-  // STEP 1: PERSIAPAN UJIAN
+  // STEP 1: PERSIAPAN UJIAN (EXAM DOCKET)
   // =========================================================================
   if (phase === "setup") {
     return (
-      <div className="space-y-4 md:space-y-6">
-        <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6">
-          <div className="flex items-start gap-3 sm:gap-4">
-            <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-              <ClipboardCheck className="h-5 w-5 sm:h-6 sm:w-6" />
+      <div className="space-y-5 md:space-y-6">
+        <section className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
+          <div
+            aria-hidden="true"
+            className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
+          />
+          <div className="p-4 sm:p-5 lg:p-6 flex items-start gap-3.5 sm:gap-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 text-white shadow-xs">
+              <ClipboardCheck className="h-5 w-5" />
             </div>
-            <div>
-              <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
+            <div className="space-y-0.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                Computer-Based Test · 4 Maharah
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
                 Latihan CBT Bahasa Arab
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="pt-0.5 text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                 Uji pemahaman materi 4 Maharah dengan soal pilihan ganda
                 berwaktu (soal &amp; pilihan diacak otomatis).
               </p>
@@ -641,14 +648,14 @@ export default function CbtRunner() {
 
         <form
           onSubmit={handleStartExam}
-          className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-5"
+          className="bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-5"
         >
           {/* Pilih Bab atau Paket Try Out */}
           <div className="space-y-3">
             <div className="space-y-1.5">
               <label
                 htmlFor="cbt-bab"
-                className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100"
+                className="block text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50"
               >
                 1. Pilih Bab Pembelajaran atau Try Out
               </label>
@@ -669,7 +676,7 @@ export default function CbtRunner() {
                   }
                   setFormError("");
                 }}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[48px] text-[16px] sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                className="w-full cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] px-3.5 sm:px-4 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm font-medium text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               >
                 <optgroup label="Materi Per Bab (Bab 1–4)">
                   {allBab.map((bab) => (
@@ -697,20 +704,20 @@ export default function CbtRunner() {
             </div>
 
             {/* Panel Paket Try Out 1, 2, 3 */}
-            <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/60 p-3.5 sm:p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-slate-50/75 dark:bg-zinc-900/60 p-3.5 sm:p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30">
                     <Trophy className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50">
                       Paket Try Out (Gabungan Bab 1–4)
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">
                       {tryoutUnlock.unlocked
                         ? `Berurutan dengan KKM ${TRYOUT_KKM_SCORE} & kontrol akses Ustadz/Admin.`
-                        : `Terkunci • Selesaikan CBT 'Semua Maharah' Bab 1–4 terlebih dahulu (Progres: ${tryoutUnlock.completedCount}/${tryoutUnlock.totalRequired} Bab)`}
+                        : `Terkunci · Selesaikan CBT 'Semua Maharah' Bab 1–4 terlebih dahulu (Progres: ${tryoutUnlock.completedCount}/${tryoutUnlock.totalRequired} Bab)`}
                     </p>
                   </div>
                 </div>
@@ -721,10 +728,10 @@ export default function CbtRunner() {
                   ).length;
                   return (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                      className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-bold border tabular-nums ${
                         unlockedCount > 0
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-                          : "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                          : "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
                       }`}
                     >
                       {unlockedCount > 0 ? (
@@ -751,16 +758,16 @@ export default function CbtRunner() {
                   {tryoutUnlock.babStatuses.map((st) => (
                     <div
                       key={st.babId}
-                      className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
+                      className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tabular-nums ${
                         st.completedAllMaharah
-                          ? "bg-emerald-50/90 border-emerald-200 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
-                          : "bg-white/80 border-slate-200 text-slate-500 dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-400"
+                          ? "bg-emerald-50 border-emerald-200/80 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
+                          : "bg-white border-slate-200/80 text-slate-500 dark:bg-[#18181B] dark:border-[#27272A] dark:text-zinc-400"
                       }`}
                     >
                       {st.completedAllMaharah ? (
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       ) : (
-                        <Lock className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                        <Lock className="h-3 w-3 shrink-0 text-slate-400 dark:text-zinc-500" />
                       )}
                       <span className="truncate">Bab {st.nomor}</span>
                     </div>
@@ -768,7 +775,7 @@ export default function CbtRunner() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 {TRYOUT_PACKAGES.map((pkg) => {
                   const isActivePkg = selectedBabId === pkg.id;
                   const pkgStatus = tryoutPackageStatuses[pkg.id];
@@ -787,14 +794,14 @@ export default function CbtRunner() {
                         setMaharahFilter("semua");
                         setFormError("");
                       }}
-                      className={`flex items-start justify-between gap-2.5 rounded-xl border px-3 py-2.5 min-h-[64px] text-left transition-all duration-200 ${
+                      className={`flex items-start justify-between gap-2.5 rounded-xl border px-3.5 py-3 min-h-[68px] text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                         !pkgStatus.unlocked
-                          ? "bg-slate-100/80 border-slate-200 text-slate-500 dark:bg-slate-900/50 dark:border-slate-800 dark:text-slate-400 cursor-not-allowed opacity-80"
+                          ? "bg-slate-100/80 border-slate-200/80 text-slate-500 dark:bg-zinc-900/40 dark:border-[#27272A] dark:text-zinc-500 cursor-not-allowed opacity-75"
                           : isActivePkg
-                          ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+                          ? "cursor-pointer bg-blue-600 text-white border-blue-600 shadow-xs"
                           : hasScore
-                          ? "bg-emerald-50/90 text-emerald-900 border-emerald-400/80 hover:bg-emerald-100/80 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/60 dark:hover:bg-emerald-500/25"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100/80 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
+                          ? "cursor-pointer bg-emerald-50/70 text-slate-900 border-emerald-200/80 hover:bg-emerald-100/70 dark:bg-emerald-500/15 dark:text-zinc-50 dark:border-emerald-500/30 dark:hover:bg-emerald-500/25"
+                          : "cursor-pointer bg-white text-slate-900 border-slate-200/80 hover:bg-slate-50 dark:bg-[#18181B] dark:text-zinc-50 dark:border-[#27272A] dark:hover:bg-zinc-800"
                       }`}
                     >
                       <div className="min-w-0 space-y-0.5">
@@ -802,14 +809,14 @@ export default function CbtRunner() {
                           {pkg.label}
                         </p>
                         <p
-                          className={`text-[11px] leading-snug ${
+                          className={`text-[11px] leading-snug tabular-nums ${
                             !pkgStatus.unlocked
-                              ? "text-slate-500 dark:text-slate-400"
+                              ? "text-slate-500 dark:text-zinc-400"
                               : isActivePkg
-                              ? "text-emerald-50 dark:text-slate-900 font-medium"
+                              ? "text-blue-100 font-medium"
                               : hasScore
                               ? "text-emerald-700 dark:text-emerald-300 font-semibold"
-                              : "text-slate-500 dark:text-slate-400"
+                              : "text-slate-500 dark:text-zinc-400"
                           }`}
                         >
                           {!pkgStatus.unlocked
@@ -822,12 +829,12 @@ export default function CbtRunner() {
                         </p>
                       </div>
                       {!pkgStatus.unlocked ? (
-                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
+                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-zinc-500" />
                       ) : hasScore ? (
                         <CheckCircle2
                           className={`mt-0.5 h-4 w-4 shrink-0 ${
                             isActivePkg
-                              ? "text-white dark:text-slate-950"
+                              ? "text-white"
                               : "text-emerald-600 dark:text-emerald-400"
                           }`}
                         />
@@ -835,7 +842,7 @@ export default function CbtRunner() {
                         <Trophy
                           className={`mt-0.5 h-4 w-4 shrink-0 ${
                             isActivePkg
-                              ? "text-white dark:text-slate-950"
+                              ? "text-white"
                               : "text-amber-500 dark:text-amber-400"
                           }`}
                         />
@@ -848,7 +855,7 @@ export default function CbtRunner() {
               {isLockedSelection && selectedTryoutStatus?.lockReason && (
                 <div
                   role="status"
-                  className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200"
+                  className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 tabular-nums"
                 >
                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{selectedTryoutStatus.lockReason}</span>
@@ -859,7 +866,7 @@ export default function CbtRunner() {
 
           {/* Filter Maharah */}
           <fieldset className="space-y-2">
-            <legend className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <legend className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50">
               {isSelectedTryout
                 ? "2. Filter Maharah (Mode Try Out: Semua Maharah)"
                 : "2. Filter Maharah (Opsional)"}
@@ -889,12 +896,12 @@ export default function CbtRunner() {
                     key={opt.key}
                     type="button"
                     onClick={() => setMaharahFilter(opt.key)}
-                    className={`flex flex-col items-start justify-center gap-0.5 rounded-xl border px-3 py-2 min-h-[54px] sm:min-h-[58px] text-left transition-all duration-200 ${
+                    className={`flex cursor-pointer flex-col items-start justify-center gap-0.5 rounded-xl border px-3 py-2 min-h-[54px] sm:min-h-[58px] text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                       active
-                        ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+                        ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                         : stat.completed
-                        ? "bg-emerald-50/90 text-emerald-900 border-emerald-400/80 hover:bg-emerald-100/80 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/60 dark:hover:bg-emerald-500/25"
-                        : "bg-slate-50 text-slate-700 border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
+                        ? "bg-emerald-50/70 text-slate-900 border-emerald-200/80 hover:bg-emerald-100/70 dark:bg-emerald-500/15 dark:text-zinc-50 dark:border-emerald-500/30 dark:hover:bg-emerald-500/25"
+                        : "bg-slate-50/80 text-slate-900 border-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-50 dark:border-[#27272A] dark:hover:bg-zinc-800"
                     }`}
                   >
                     <span className="flex w-full items-center justify-between gap-1.5 text-xs sm:text-sm font-semibold">
@@ -903,21 +910,19 @@ export default function CbtRunner() {
                         <CheckCircle2
                           className={`h-3.5 w-3.5 shrink-0 ${
                             active
-                              ? "text-white dark:text-slate-950"
+                              ? "text-white"
                               : "text-emerald-600 dark:text-emerald-400"
                           }`}
                         />
                       )}
                     </span>
                     <span
-                      className={`text-[10px] sm:text-[11px] leading-tight truncate w-full ${
+                      className={`text-[10px] sm:text-[11px] leading-tight truncate w-full tabular-nums ${
                         active
-                          ? stat.completed
-                            ? "text-emerald-50 dark:text-slate-900 font-semibold"
-                            : "text-emerald-100/90 dark:text-slate-800"
+                          ? "text-blue-100 font-medium"
                           : stat.completed
                           ? "text-emerald-700 dark:text-emerald-300 font-semibold"
-                          : "text-slate-400 dark:text-slate-500"
+                          : "text-slate-500 dark:text-zinc-400"
                       }`}
                     >
                       {stat.completed
@@ -929,7 +934,7 @@ export default function CbtRunner() {
               })}
 
               {isSelectedTryout && (
-                <p className="sm:col-span-1 lg:col-span-2 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 bg-emerald-50/60 dark:bg-emerald-500/10 px-3 py-2.5 text-[11px] sm:text-xs text-emerald-800 dark:text-emerald-200 leading-snug">
+                <p className="sm:col-span-1 lg:col-span-2 rounded-xl border border-teal-200/80 dark:border-teal-500/30 bg-teal-50/60 dark:bg-teal-500/10 px-3.5 py-2.5 text-[11px] sm:text-xs text-teal-800 dark:text-teal-300 leading-snug">
                   Paket Try Out otomatis menguji seluruh 4 Maharah
                   (Qira&apos;ah, Istima&apos;, Kitabah, dan Kalam) secara
                   terpadu.
@@ -940,20 +945,20 @@ export default function CbtRunner() {
 
           {/* Profil Siswa Aktif */}
           <div className="space-y-1.5 sm:space-y-2">
-            <span className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <span className="block text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50">
               3. Identitas Siswa Aktif
             </span>
             {hydrated && profile ? (
-              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-3.5 py-2.5 sm:px-4 sm:py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-blue-200/80 dark:border-blue-500/30 bg-blue-50/50 dark:bg-blue-500/10 px-3.5 py-2.5 sm:px-4">
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
-                    <UserRound className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
+                    <UserRound className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <p className="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50">
                       {profile.nama}
                     </p>
-                    <p className="truncate text-[11px] sm:text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    <p className="truncate text-[11px] sm:text-xs font-medium text-blue-700 dark:text-blue-300">
                       Kelas Bahasa Arab: {profile.kelas}
                     </p>
                   </div>
@@ -961,14 +966,14 @@ export default function CbtRunner() {
                 <button
                   type="button"
                   onClick={openProfileModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-500/40 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 px-3 min-h-[40px] text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all duration-200"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] hover:bg-slate-50 dark:hover:bg-zinc-800 px-3 min-h-[38px] text-xs font-semibold text-blue-600 dark:text-blue-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <UserRoundPen className="h-3.5 w-3.5" />
                   <span>Ubah</span>
                 </button>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2.5 sm:px-4 sm:py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2.5 sm:px-4">
                 <p className="text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300">
                   Profil siswa belum diisi. Lengkapi nama &amp; kelas sebelum
                   mulai.
@@ -976,7 +981,7 @@ export default function CbtRunner() {
                 <button
                   type="button"
                   onClick={openProfileModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 min-h-[40px] text-xs font-semibold text-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-3.5 min-h-[38px] text-xs font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <UserRoundPen className="h-3.5 w-3.5" />
                   <span>Isi Profil</span>
@@ -985,47 +990,47 @@ export default function CbtRunner() {
             )}
           </div>
 
-          {/* Info Ringkasan Soal & Timer */}
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-5">
+          {/* Exam Docket Summary Strip (Unified 3-Column Strip) */}
+          <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-[#27272A] overflow-hidden">
             {loadingQuestions ? (
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+              <div className="p-4 flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-400" />
                 <span>Memuat bank soal untuk {selectedPackageTitle}...</span>
               </div>
             ) : (
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                <div>
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#27272A]">
+                <div className="p-3.5 sm:px-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                     Jumlah Soal
                   </p>
-                  <p className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                  <p className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums mt-0.5">
                     {sessionQuestionCount} PG
                   </p>
                   {effectiveMaharahFilter === "semua" &&
                     sessionQuestionCount > 0 && (
-                      <p className="text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 font-medium leading-tight">
+                      <p className="text-[10px] sm:text-[11px] text-blue-600 dark:text-blue-400 font-semibold leading-tight tabular-nums">
                         4 Maharah (maks. {CBT_ALL_MAHARAH_QUOTA})
                       </p>
                     )}
                   {filteredQuestions.length > sessionQuota && (
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 leading-tight tabular-nums">
                       Acak dari {filteredQuestions.length} soal
                     </p>
                   )}
                 </div>
-                <div>
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="p-3.5 sm:px-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                     Durasi Timer
                   </p>
-                  <p className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                  <p className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums mt-0.5">
                     {estimatedMinutes > 0 ? `${estimatedMinutes} Menit` : "—"}
                   </p>
                 </div>
-                <div>
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="p-3.5 sm:px-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                     Sumber Soal
                   </p>
-                  <p className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                  <p className="text-lg font-bold tracking-tight text-blue-600 dark:text-blue-400 mt-0.5">
                     {questionSource === "supabase" ? "Supabase" : "Lokal"}
                   </p>
                 </div>
@@ -1036,7 +1041,7 @@ export default function CbtRunner() {
           {formError && (
             <div
               role="alert"
-              className="flex items-center gap-2.5 rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300"
+              className="flex items-center gap-2.5 rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-500/15 dark:border-rose-500/30 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300"
             >
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{formError}</span>
@@ -1051,7 +1056,7 @@ export default function CbtRunner() {
                 loadingQuestions ||
                 filteredQuestions.length === 0
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-white dark:text-slate-950 font-semibold px-6 min-h-[48px] text-sm shadow-sm transition-all duration-200"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-6 min-h-[46px] text-sm shadow-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#18181B]"
             >
               <span>Mulai Ujian</span>
               <ArrowRight className="h-4 w-4" />
@@ -1074,15 +1079,15 @@ export default function CbtRunner() {
         : 0;
 
     return (
-      <div className="space-y-3.5 md:space-y-5">
-        {/* Sticky Header: Nama Bab, Progress Bar, Countdown Timer, ThemeToggle */}
-        <div className="sticky top-0 lg:top-4 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-sm px-3.5 py-2.5 sm:p-4 space-y-2 transition-colors duration-200">
+      <div className="space-y-4 md:space-y-5">
+        {/* Sticky Header Tipis & Fokus: Nama Bab, Progress Bar, Countdown Timer, ThemeToggle */}
+        <div className="sticky top-2 sm:top-4 z-30 backdrop-blur-md bg-white/95 dark:bg-[#18181B]/95 border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.06)] px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-2 transition-colors duration-200">
           <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-                {activeNama} • {activeKelas}
+              <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 truncate">
+                {activeNama} · {activeKelas}
               </p>
-              <h1 className="text-xs sm:text-sm md:text-base font-bold text-slate-800 dark:text-slate-100 truncate">
+              <h1 className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50 truncate">
                 {selectedPackageTitle}
               </h1>
             </div>
@@ -1090,10 +1095,10 @@ export default function CbtRunner() {
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <ThemeToggle />
               <div
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 sm:px-3.5 min-h-[40px] sm:min-h-[44px] text-xs sm:text-sm font-bold tabular-nums transition-all duration-200 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 min-h-[42px] text-xs sm:text-sm font-bold tabular-nums transition-colors ${
                   isLowTime
-                    ? "bg-red-50 text-red-700 border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40 animate-pulse"
-                    : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                    ? "bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/40 animate-pulse"
+                    : "bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30"
                 }`}
               >
                 <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
@@ -1103,33 +1108,34 @@ export default function CbtRunner() {
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums">
               <span>
                 Terjawab {answeredCount} dari {examQuestions.length} soal
               </span>
               <span>{progressPct}%</span>
             </div>
-            <div className="h-1.5 sm:h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-zinc-800">
               <div
-                className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-blue-600 to-teal-500 transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-start">
           {/* Kartu Soal (1 Soal per Layar) */}
-          <section className="lg:col-span-8 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 sm:pb-4">
-              <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
-                Soal {currentIndex + 1} dari {examQuestions.length}
+          <section className="lg:col-span-8 bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-[#27272A] pb-3 sm:pb-4">
+              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-blue-300 tabular-nums">
+                SOAL {String(currentIndex + 1).padStart(2, "0")} /{" "}
+                {String(examQuestions.length).padStart(2, "0")}
               </span>
               <MaharahBadge maharah={currentQuestion.maharah} />
             </div>
 
             <div className="space-y-3 sm:space-y-4">
-              <p className="text-xs sm:text-sm md:text-base font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm md:text-base font-medium text-slate-600 dark:text-zinc-300 leading-relaxed">
                 {currentQuestion.instruksi}
               </p>
 
@@ -1142,9 +1148,9 @@ export default function CbtRunner() {
                 onCacheAudioUrl={handleCacheAudioUrl}
               />
 
-              <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-3.5 sm:p-4 lg:p-5">
+              <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-[#27272A] border-r-2 border-r-blue-600 dark:border-r-blue-500 p-3.5 sm:p-5">
                 <p
-                  className="arabic-text text-slate-800 dark:text-slate-100 text-right font-semibold whitespace-pre-line"
+                  className="arabic-text text-lg sm:text-xl md:text-[21px] leading-[2.1] text-slate-900 dark:text-zinc-50 text-right font-semibold whitespace-pre-line"
                   dir="rtl"
                 >
                   {currentQuestion.pertanyaan_arab}
@@ -1163,18 +1169,19 @@ export default function CbtRunner() {
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => handleSelectOption(currentQuestion.id, key)}
-                    className={`flex items-center gap-2.5 sm:gap-3 rounded-xl border p-3 sm:p-4 text-left min-h-[46px] transition-all duration-200 ${
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 sm:p-3.5 text-left min-h-[48px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                       selected
-                        ? "ring-2 ring-emerald-600 dark:ring-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-slate-900 dark:text-white"
-                        : "bg-white dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:border-slate-300 dark:hover:border-slate-700 text-slate-800 dark:text-slate-100"
+                        ? "bg-blue-50/80 dark:bg-blue-500/15 border-blue-600 dark:border-blue-400 text-slate-900 dark:text-zinc-50 shadow-xs"
+                        : "bg-white dark:bg-[#09090B] border-slate-200/80 dark:border-[#27272A] hover:bg-slate-50 dark:hover:bg-zinc-800/80 text-slate-900 dark:text-zinc-50"
                     }`}
                   >
                     <span
-                      className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold border transition-colors ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold border tabular-nums transition-colors ${
                         selected
-                          ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
-                          : "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-700"
                       }`}
                     >
                       {key}
@@ -1183,8 +1190,8 @@ export default function CbtRunner() {
                       dir={isArabic ? "rtl" : "ltr"}
                       className={`flex-1 ${
                         isArabic
-                          ? "arabic-text text-right"
-                          : "text-xs sm:text-sm font-medium"
+                          ? "arabic-text text-base sm:text-lg leading-[1.9] text-right"
+                          : "text-sm font-medium"
                       }`}
                     >
                       {text}
@@ -1195,12 +1202,12 @@ export default function CbtRunner() {
             </div>
 
             {/* Navigasi Soal */}
-            <div className="flex items-center justify-between gap-2 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 pt-3.5 sm:pt-4 border-t border-slate-200/80 dark:border-[#27272A]">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => handleNavigateQuestion(currentIndex - 1)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-3 sm:px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed px-3 sm:px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span>Sebelumnya</span>
@@ -1209,9 +1216,9 @@ export default function CbtRunner() {
               <button
                 type="button"
                 onClick={() => mobileNavDialogRef.current?.showModal()}
-                className="inline-flex lg:hidden items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 sm:px-4 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all duration-200"
+                className="inline-flex lg:hidden cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50 dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 px-3 sm:px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-800 dark:text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
-                <LayoutGrid className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <LayoutGrid className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
                 <span className="sm:hidden">Soal</span>
                 <span className="hidden sm:inline">Daftar Soal</span>
               </button>
@@ -1220,7 +1227,7 @@ export default function CbtRunner() {
                 <button
                   type="button"
                   onClick={() => handleNavigateQuestion(currentIndex + 1)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-3.5 sm:px-5 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 sm:px-5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <span>Selanjutnya</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
@@ -1229,7 +1236,7 @@ export default function CbtRunner() {
                 <button
                   type="button"
                   onClick={() => confirmDialogRef.current?.showModal()}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-3.5 sm:px-5 min-h-[44px] sm:min-h-[48px] text-xs sm:text-sm font-semibold text-white dark:text-slate-950 transition-all duration-200"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 px-4 sm:px-5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>Selesai &amp; Kumpulkan</span>
@@ -1239,8 +1246,8 @@ export default function CbtRunner() {
           </section>
 
           {/* Panel Daftar Nomor Soal (Desktop lg+) */}
-          <aside className="hidden lg:block lg:col-span-4 bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-5 space-y-4 sticky top-36">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+          <aside className="hidden lg:block lg:col-span-4 bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-5 space-y-4 sticky top-32">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               Daftar Nomor Soal
             </h2>
             <div className="grid grid-cols-5 gap-2">
@@ -1252,12 +1259,12 @@ export default function CbtRunner() {
                     key={q.id}
                     type="button"
                     onClick={() => handleNavigateQuestion(idx)}
-                    className={`min-h-[48px] rounded-xl text-sm font-bold border transition-all duration-200 ${
+                    className={`min-h-[44px] cursor-pointer rounded-lg text-sm font-bold border tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                       isCurrent
-                        ? "ring-2 ring-emerald-600 dark:ring-emerald-400 border-emerald-600 bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950"
+                        ? "border-blue-600 bg-blue-600 text-white shadow-xs"
                         : isAnswered
-                        ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                        ? "bg-teal-50 border-teal-200/80 text-teal-700 dark:bg-teal-500/15 dark:border-teal-500/30 dark:text-teal-300"
+                        : "bg-slate-50 border-slate-200/80 text-slate-600 hover:bg-slate-100 dark:bg-zinc-900 dark:border-[#27272A] dark:text-zinc-400 dark:hover:bg-zinc-800"
                     }`}
                   >
                     {idx + 1}
@@ -1266,17 +1273,17 @@ export default function CbtRunner() {
               })}
             </div>
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <div className="pt-2.5 border-t border-slate-200/80 dark:border-[#27272A] flex flex-wrap gap-3 text-xs text-slate-500 dark:text-zinc-400">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded bg-emerald-600 dark:bg-emerald-500 inline-block" />
+                <span className="h-3 w-3 rounded bg-blue-600 inline-block" />
                 Aktif
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded bg-emerald-100 border border-emerald-300 dark:bg-emerald-500/20 dark:border-emerald-500/40 inline-block" />
+                <span className="h-3 w-3 rounded bg-teal-50 border border-teal-300 dark:bg-teal-500/20 dark:border-teal-500/40 inline-block" />
                 Terjawab
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded bg-slate-100 border border-slate-300 dark:bg-slate-800 dark:border-slate-700 inline-block" />
+                <span className="h-3 w-3 rounded bg-slate-100 border border-slate-300 dark:bg-zinc-900 dark:border-zinc-700 inline-block" />
                 Belum
               </span>
             </div>
@@ -1284,7 +1291,7 @@ export default function CbtRunner() {
             <button
               type="button"
               onClick={() => confirmDialogRef.current?.showModal()}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-semibold px-4 min-h-[48px] text-sm transition-all duration-200"
+              className="w-full inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 text-white font-semibold px-4 min-h-[44px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>Kumpulkan Ujian</span>
@@ -1301,12 +1308,12 @@ export default function CbtRunner() {
               mobileNavDialogRef.current?.close();
             }
           }}
-          className="m-auto w-[92vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-5 shadow-xl"
+          className="m-auto w-[92vw] max-w-md rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] text-slate-900 dark:text-zinc-50 p-5 shadow-2xl"
         >
           <div className="flex items-center justify-between mb-4">
             <h2
               id="mobile-nav-title"
-              className="text-base font-bold text-slate-800 dark:text-slate-100"
+              className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50"
             >
               Daftar Nomor Soal
             </h2>
@@ -1314,7 +1321,7 @@ export default function CbtRunner() {
               type="button"
               onClick={() => mobileNavDialogRef.current?.close()}
               aria-label="Tutup daftar soal"
-              className="inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 min-h-[48px] min-w-[48px]"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 min-h-[44px] min-w-[44px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1331,12 +1338,12 @@ export default function CbtRunner() {
                     handleNavigateQuestion(idx);
                     mobileNavDialogRef.current?.close();
                   }}
-                  className={`min-h-[48px] rounded-xl text-sm font-bold border ${
+                  className={`min-h-[44px] cursor-pointer rounded-lg text-sm font-bold border tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                     isCurrent
-                      ? "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-slate-950"
+                      ? "bg-blue-600 text-white border-blue-600"
                       : isAnswered
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-                      : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                      ? "bg-teal-50 text-teal-700 border-teal-200/80 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30"
+                      : "bg-slate-50 text-slate-600 border-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:border-[#27272A]"
                   }`}
                 >
                   {idx + 1}
@@ -1350,7 +1357,7 @@ export default function CbtRunner() {
               mobileNavDialogRef.current?.close();
               confirmDialogRef.current?.showModal();
             }}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-4 min-h-[48px] text-sm"
+            className="w-full inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 text-white font-semibold px-4 min-h-[44px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>Kumpulkan Ujian</span>
@@ -1361,39 +1368,46 @@ export default function CbtRunner() {
         <dialog
           ref={confirmDialogRef}
           aria-labelledby="confirm-submit-title"
-          className="m-auto w-[92vw] max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-6 shadow-xl"
+          className="m-auto w-[92vw] max-w-md overflow-hidden rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] text-slate-900 dark:text-zinc-50 p-0 shadow-2xl"
         >
-          <h2
-            id="confirm-submit-title"
-            className="text-lg font-bold text-slate-800 dark:text-slate-100"
-          >
-            Kumpulkan Jawaban Ujian?
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Kamu telah menjawab{" "}
-            <strong className="text-slate-800 dark:text-white">
-              {answeredCount} dari {examQuestions.length}
-            </strong>{" "}
-            soal.{" "}
-            {answeredCount < examQuestions.length
-              ? "Masih ada soal yang belum dijawab."
-              : "Semua soal sudah terjawab."}
-          </p>
-          <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => confirmDialogRef.current?.close()}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 min-h-[48px] text-sm font-semibold text-slate-700 dark:text-slate-200"
+          <div
+            aria-hidden="true"
+            className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
+          />
+          <div className="p-6">
+            <h2
+              id="confirm-submit-title"
+              className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50"
             >
-              Periksa Lagi
-            </button>
-            <button
-              type="button"
-              onClick={() => void finishExam()}
-              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 px-5 min-h-[48px] text-sm font-semibold text-white dark:text-slate-950"
-            >
-              Ya, Kumpulkan Sekarang
-            </button>
+              Kumpulkan Jawaban Ujian?
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed tabular-nums">
+              Kamu telah menjawab{" "}
+              <strong className="font-bold text-slate-900 dark:text-zinc-50">
+                {answeredCount} dari {examQuestions.length}
+              </strong>{" "}
+              soal.{" "}
+              {answeredCount < examQuestions.length
+                ? "Masih ada soal yang belum dijawab."
+                : "Semua soal sudah terjawab."}
+            </p>
+            <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => confirmDialogRef.current?.close()}
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-4 min-h-[44px] text-sm font-semibold text-slate-700 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                Periksa Lagi
+              </button>
+              <button
+                type="button"
+                onClick={() => void finishExam()}
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-5 min-h-[44px] text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                Ya, Kumpulkan Sekarang
+              </button>
+            </div>
           </div>
         </dialog>
       </div>
@@ -1404,92 +1418,106 @@ export default function CbtRunner() {
   // STEP 3: HASIL SKOR & PEMBAHASAN
   // =========================================================================
   return (
-    <div className="space-y-4 md:space-y-6">
-      <section className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-6 lg:p-8 text-center space-y-3.5 sm:space-y-4">
-        <div className="mx-auto flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
-          <Award className="h-6 w-6 sm:h-8 sm:w-8" />
-        </div>
+    <div className="space-y-5 md:space-y-6">
+      <section className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none text-center">
+        <div
+          aria-hidden="true"
+          className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
+        />
+        <div className="p-5 sm:p-6 lg:p-8 space-y-5">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 text-white shadow-xs">
+            <Award className="h-6 w-6" />
+          </div>
 
-        <div className="space-y-1">
-          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Hasil Latihan CBT
-          </p>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 dark:text-slate-100">
-            Skor Kamu: {finalScore}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            {activeNama} ({activeKelas}) • {selectedPackageTitle}
-          </p>
-        </div>
-
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2 sm:gap-3 pt-1">
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-2.5 sm:p-3">
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Benar</p>
-            <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {correctCount}/{examQuestions.length}
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              Hasil Latihan CBT
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+              Skor Kamu: {finalScore}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
+              {activeNama} ({activeKelas}) · {selectedPackageTitle}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-2.5 sm:p-3">
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-              Salah/Kosong
-            </p>
-            <p className="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-200">
-              {examQuestions.length - correctCount}
-            </p>
-          </div>
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800 p-2.5 sm:p-3">
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Durasi</p>
-            <p className="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-200">
-              {formatDurationMMSS(elapsedSeconds)}
-            </p>
-          </div>
-        </div>
 
-        {saveError && (
-          <div
-            role="alert"
-            className="mx-auto max-w-lg flex items-start gap-2.5 text-left rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/30 px-4 py-3 text-xs sm:text-sm font-medium text-red-700 dark:text-red-300"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{saveError}</span>
+          <div className="mx-auto max-w-lg rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-slate-50/80 dark:bg-zinc-900/70 overflow-hidden">
+            <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-[#27272A]">
+              <div className="p-3 sm:p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Benar
+                </p>
+                <p className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {correctCount}/{examQuestions.length}
+                </p>
+              </div>
+              <div className="p-3 sm:p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Salah/Kosong
+                </p>
+                <p className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+                  {examQuestions.length - correctCount}
+                </p>
+              </div>
+              <div className="p-3 sm:p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Durasi
+                </p>
+                <p className="mt-0.5 text-base sm:text-xl font-bold tracking-tight text-blue-600 dark:text-blue-400 tabular-nums">
+                  {formatDurationMMSS(elapsedSeconds)}
+                </p>
+              </div>
+            </div>
           </div>
-        )}
 
-        {saveMessage && (
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {saveMessage}
-          </p>
-        )}
+          {saveError && (
+            <div
+              role="alert"
+              className="mx-auto max-w-lg flex items-start gap-2.5 text-left rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-500/15 dark:border-rose-500/30 px-4 py-3 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{saveError}</span>
+            </div>
+          )}
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => startSession(filteredQuestions)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-5 min-h-[48px] text-sm transition-all duration-200"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>Kerjakan Lagi</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleResetToSetup}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold px-5 min-h-[48px] text-sm transition-all duration-200"
-          >
-            <span>Pilih Bab Lain</span>
-          </button>
-          <Link
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold px-5 min-h-[48px] text-sm transition-all duration-200"
-          >
-            <span>Kembali ke Dashboard</span>
-          </Link>
+          {saveMessage && (
+            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+              {saveMessage}
+            </p>
+          )}
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => startSession(filteredQuestions)}
+              className="w-full sm:w-auto inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold px-5 min-h-[44px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Kerjakan Lagi</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleResetToSetup}
+              className="w-full sm:w-auto inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50 dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-100 font-semibold px-5 min-h-[44px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <span>Pilih Bab Lain</span>
+            </button>
+            <Link
+              href="/"
+              className="w-full sm:w-auto inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-100 font-semibold px-5 min-h-[44px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <span>Kembali ke Dashboard</span>
+            </Link>
+          </div>
         </div>
       </section>
 
       <section className="space-y-3.5 sm:space-y-4">
-        <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
-          Pembahasan Jawaban ({examQuestions.length} Soal)
-        </h2>
+        <div className="border-b border-slate-200/80 dark:border-[#27272A] pb-2.5">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+            Pembahasan Jawaban ({examQuestions.length} Soal)
+          </h2>
+        </div>
         <div className="space-y-3.5 sm:space-y-4">
           {examQuestions.map((q, idx) => {
             const userChoice = answers[q.id];
@@ -1502,20 +1530,20 @@ export default function CbtRunner() {
             return (
               <article
                 key={q.id}
-                className="bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-4"
+                className="bg-white dark:bg-[#18181B] border border-slate-200/80 dark:border-[#27272A] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none p-4 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      Soal {idx + 1}
+                    <span className="text-sm font-bold text-slate-900 dark:text-blue-300 tabular-nums">
+                      SOAL {String(idx + 1).padStart(2, "0")}
                     </span>
                     <MaharahBadge maharah={q.maharah} />
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-xs font-bold border ${
                       isCorrect
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-                        : "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                        : "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30"
                     }`}
                   >
                     {isCorrect ? (
@@ -1532,7 +1560,7 @@ export default function CbtRunner() {
                   </span>
                 </div>
 
-                <p className="text-sm text-slate-600 dark:text-slate-300">
+                <p className="text-sm text-slate-600 dark:text-zinc-300">
                   {q.instruksi}
                 </p>
 
@@ -1546,7 +1574,7 @@ export default function CbtRunner() {
                 />
 
                 <p
-                  className="arabic-text text-slate-800 dark:text-slate-100 text-right bg-slate-50/90 dark:bg-slate-950/70 rounded-xl p-4 border border-slate-200/60 dark:border-slate-800 whitespace-pre-line"
+                  className="arabic-text text-lg sm:text-xl md:text-[21px] leading-[2.1] text-slate-900 dark:text-zinc-50 text-right bg-slate-50 dark:bg-zinc-900 rounded-xl p-4 border border-slate-200/80 dark:border-[#27272A] whitespace-pre-line"
                   dir="rtl"
                 >
                   {q.pertanyaan_arab}
@@ -1554,33 +1582,37 @@ export default function CbtRunner() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                   <div
-                    className={`rounded-xl border p-3.5 ${
+                    className={`rounded-xl border p-3 sm:p-3.5 ${
                       isCorrect
-                        ? "bg-emerald-50/70 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30"
-                        : "bg-red-50/60 border-red-200 dark:bg-red-500/10 dark:border-red-500/30"
+                        ? "bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30"
+                        : "bg-rose-50/70 border-rose-200/80 dark:bg-rose-500/15 dark:border-rose-500/30"
                     }`}
                   >
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-semibold text-slate-600 dark:text-zinc-400">
                       Jawaban Kamu ({userChoice ?? "—"})
                     </p>
                     <p
                       dir={containsArabic(userText) ? "rtl" : "ltr"}
-                      className={`mt-1 font-semibold text-slate-800 dark:text-slate-100 ${
-                        containsArabic(userText) ? "font-arabic text-lg" : ""
+                      className={`mt-1 font-semibold text-slate-900 dark:text-zinc-50 ${
+                        containsArabic(userText)
+                          ? "font-arabic text-base sm:text-lg leading-[1.9]"
+                          : "text-sm"
                       }`}
                     >
                       {userText}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border bg-emerald-50/70 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 p-3.5">
+                  <div className="rounded-xl border bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/30 p-3 sm:p-3.5">
                     <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       Kunci Jawaban ({q.jawaban_benar})
                     </p>
                     <p
                       dir={containsArabic(correctText) ? "rtl" : "ltr"}
-                      className={`mt-1 font-semibold text-slate-800 dark:text-slate-100 ${
-                        containsArabic(correctText) ? "font-arabic text-lg" : ""
+                      className={`mt-1 font-semibold text-slate-900 dark:text-zinc-50 ${
+                        containsArabic(correctText)
+                          ? "font-arabic text-base sm:text-lg leading-[1.9]"
+                          : "text-sm"
                       }`}
                     >
                       {correctText}
@@ -1589,8 +1621,8 @@ export default function CbtRunner() {
                 </div>
 
                 {q.pembahasan && (
-                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                  <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-[#27272A] border-l-2 border-l-blue-600 dark:border-l-blue-500 p-4 text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    <span className="font-bold text-slate-900 dark:text-zinc-50">
                       Pembahasan:{" "}
                     </span>
                     {q.pembahasan}

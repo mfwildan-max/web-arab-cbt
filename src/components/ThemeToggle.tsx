@@ -31,14 +31,16 @@ export default function ThemeToggle({
       onClick={toggleTheme}
       aria-label={isDark ? "Ubah ke Mode Terang" : "Ubah ke Mode Gelap"}
       title={isDark ? "Ubah ke Mode Terang" : "Ubah ke Mode Gelap"}
-      className={`inline-flex items-center justify-center gap-2.5 rounded-xl border border-slate-200/80 bg-white/80 text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white min-h-[48px] transition-all duration-200 ${
-        showLabel ? "px-4 w-full justify-start text-sm font-medium" : "min-w-[48px] px-3"
+      className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-900 hover:bg-slate-100/80 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-100 dark:hover:bg-zinc-800 shadow-xs min-h-[44px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+        showLabel
+          ? "px-3.5 w-full justify-start text-xs sm:text-sm font-medium"
+          : "min-w-[44px] px-2.5"
       } ${className}`}
     >
       {isDark ? (
-        <Sun className="h-5 w-5 shrink-0 text-amber-400" />
+        <Sun className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0 text-amber-400" />
       ) : (
-        <Moon className="h-5 w-5 shrink-0 text-slate-600" />
+        <Moon className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0 text-slate-600" />
       )}
       {showLabel && <span>{hydrated ? label : "Tema Tampilan"}</span>}
     </button>

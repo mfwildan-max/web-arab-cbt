@@ -84,6 +84,31 @@ function isAbortOrTimeoutError(err: unknown): boolean {
   return name === "AbortError" || msg.includes("TIMEOUT_GEN");
 }
 
+/**
+ * Membersihkan huruf Latin/Inggris yang tidak sengaja menyelip ke teks Arab AI
+ * (seperti pola korupsi "هisو" / "هisي" atau kata Latin nyasar).
+ */
+function sanitizeArabicQuestionText(input: string): string {
+  if (!input) return "";
+
+  const fixedPronouns = input
+    .replace(/ه[\u064B-\u065F\u0670]*is[\u064B-\u065F\u0670]*و[\u064B-\u065F\u0670]*/gi, "هُوَ")
+    .replace(/ه[\u064B-\u065F\u0670]*is[\u064B-\u065F\u0670]*ي[\u064B-\u065F\u0670]*/gi, "هِيَ");
+
+  return fixedPronouns
+    .replace(/[A-Za-z]+/g, "")
+    .split("\n")
+    .map((line) =>
+      line
+        .replace(/[^\S\n]{2,}/g, " ")
+        .replace(/ ([،؟.,!:;])/g, "$1")
+        .trim()
+    )
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function buildBalancedQuotaInstruction(total: number): string {
   const counts: Record<MaharahType, number> = {
     qiroah: 0,
@@ -284,7 +309,7 @@ Aturan wajib:
 3. ${DIFFICULTY_GUIDANCE[difficulty]}
 4. Buat variasi cerita, tokoh, skenario, dan sudut pandang yang sepenuhnya berbeda antar soal dalam batch ini maupun terhadap soal yang sudah ada.
 5. Tata bahasa Arab WAJIB akurat: jaga kesesuaian fi'il & isim mudzakkar/mu'annats (contoh benar: اِشْتَرَتْ فَاطِمَةُ, bukan اِشْتَرَى فَاطِمَةُ).
-6. Semua teks Arab (stimulus_teks, pertanyaan_arab, dan opsi berbahasa Arab) WAJIB berharakat lengkap.
+6. Seluruh teks "stimulus_teks" dan "pertanyaan_arab" WAJIB 100% huruf Arab berharakat lengkap. DILARANG KERAS mencampur huruf Latin/Inggris apa pun (seperti "is", terjemahan, atau catatan Latin) di dalam "stimulus_teks" maupun "pertanyaan_arab". Semua opsi jawaban berbahasa Arab juga WAJIB berharakat lengkap tanpa huruf Latin.
 7. "instruksi" dan "pembahasan" singkat dalam Bahasa Indonesia; "jawaban_benar" bervariasi ("A"|"B"|"C"|"D").
 
 Materi (${isTryoutMode ? "Gabungan Bab 1–4 untuk " + babId : babId}):
@@ -338,8 +363,12 @@ ${konteks}${existingPromptSection}`;
               : VALID_MAHARAH[idx % VALID_MAHARAH.length]
             : requestedMaharah;
 
-        const stimulusRaw = String(item.stimulus_teks ?? "").trim();
-        const pertanyaanArab = String(item.pertanyaan_arab ?? "").trim();
+        const stimulusRaw = sanitizeArabicQuestionText(
+          String(item.stimulus_teks ?? "")
+        );
+        const pertanyaanArab = sanitizeArabicQuestionText(
+          String(item.pertanyaan_arab ?? "")
+        );
 
         return {
           id: `ai-${babId}-${itemMaharah}-${timestamp}-${idx + 1}`,

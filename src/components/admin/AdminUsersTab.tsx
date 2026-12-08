@@ -241,6 +241,7 @@ export default function AdminUsersTab() {
 
   // Modal Tambah / Edit
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const userDialogRef = useRef<HTMLDialogElement | null>(null);
   const [editingUser, setEditingUser] = useState<StudentAccount | null>(null);
   const [formUsername, setFormUsername] = useState("");
   const [formEmail, setFormEmail] = useState("");
@@ -250,6 +251,16 @@ export default function AdminUsersTab() {
   const [formKelas, setFormKelas] = useState("");
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    const dialog = userDialogRef.current;
+    if (!dialog) return;
+    if (isFormOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isFormOpen]);
 
   // Hapus user
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -630,20 +641,20 @@ export default function AdminUsersTab() {
   return (
     <div className="space-y-5">
       {/* Header Toolbar & Tombol CSV */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#27272A] dark:bg-[#18181B] dark:shadow-none sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
-              <Users className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-xl">
+              <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               Manajemen Data Pengguna (Siswa)
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
               Total terdaftar:{" "}
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-50">
                 {users.length}
               </span>{" "}
-              akun • Menampilkan{" "}
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
+              akun · Menampilkan{" "}
+              <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-50">
                 {filteredUsers.length}
               </span>{" "}
               pengguna
@@ -654,7 +665,7 @@ export default function AdminUsersTab() {
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <Plus className="h-4 w-4" />
               Tambah Pengguna
@@ -663,16 +674,16 @@ export default function AdminUsersTab() {
             <button
               type="button"
               onClick={handleDownloadTemplateCsv}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
-              <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <FileSpreadsheet className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               Download Template CSV
             </button>
 
             <button
               type="button"
               onClick={() => csvInputRef.current?.click()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <Upload className="h-4 w-4" />
               Import CSV
@@ -690,9 +701,9 @@ export default function AdminUsersTab() {
               type="button"
               onClick={handleExportCsv}
               disabled={filteredUsers.length === 0}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
-              <Download className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <Download className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               Export CSV
             </button>
 
@@ -701,7 +712,7 @@ export default function AdminUsersTab() {
               onClick={() => void fetchUsers()}
               disabled={loading}
               aria-label="Muat ulang daftar pengguna"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -713,13 +724,13 @@ export default function AdminUsersTab() {
         {/* Pencarian & Filter Kelas */}
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="relative sm:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama lengkap, username, email, atau kelas..."
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-[16px] text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-[16px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-blue-500 sm:text-sm"
             />
           </div>
 
@@ -727,7 +738,7 @@ export default function AdminUsersTab() {
             value={filterKelas}
             onChange={(e) => setFilterKelas(e.target.value)}
             aria-label="Filter kelas pengguna"
-            className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-[16px] text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
+            className="min-h-[44px] w-full cursor-pointer rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
           >
             <option value="all">Semua Kelas ({users.length})</option>
             {classOptions.map((kelas) => (
@@ -743,10 +754,10 @@ export default function AdminUsersTab() {
       {actionBanner && (
         <div
           role="status"
-          className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium ${
+          className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-xs font-medium ${
             actionBanner.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+              ? "border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
           }`}
         >
           <div className="flex items-start gap-2">
@@ -761,7 +772,7 @@ export default function AdminUsersTab() {
             type="button"
             onClick={() => setActionBanner(null)}
             aria-label="Tutup notifikasi"
-            className="rounded-lg p-1 opacity-70 hover:opacity-100"
+            className="cursor-pointer rounded-lg p-1 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <X className="h-4 w-4" />
           </button>
@@ -770,27 +781,27 @@ export default function AdminUsersTab() {
 
       {/* Panel Pratinjau & Hasil Import CSV */}
       {csvPreview && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm dark:border-amber-800/60 dark:bg-amber-950/25 sm:p-5">
+        <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-amber-500/30 dark:bg-amber-500/10 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-bold text-amber-950 dark:text-amber-200">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
                 <FileSpreadsheet className="h-4 w-4" />
                 Pratinjau Import CSV: {csvPreview.fileName}
               </h3>
-              <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/90">
+              <p className="mt-1 text-xs text-amber-800/90 dark:text-amber-300/90">
                 Pemisah terdeteksi:{" "}
-                <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono dark:bg-slate-900">
+                <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono dark:bg-[#09090B]">
                   {csvPreview.delimiter === ";" ? "Titik Koma (;)" : "Koma (,)"}
                 </code>{" "}
-                •{" "}
-                <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                ·{" "}
+                <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
                   {csvPreview.validRows.length} baris valid
                 </span>
                 {csvPreview.invalidRows.length > 0 && (
                   <>
                     {" "}
-                    •{" "}
-                    <span className="font-semibold text-rose-700 dark:text-rose-300">
+                    ·{" "}
+                    <span className="font-semibold tabular-nums text-rose-700 dark:text-rose-300">
                       {csvPreview.invalidRows.length} baris dilewati
                     </span>
                   </>
@@ -805,18 +816,18 @@ export default function AdminUsersTab() {
                 setCsvImportResult(null);
               }}
               aria-label="Tutup pratinjau import CSV"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/70 bg-white/70 text-amber-900 hover:bg-white dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-amber-200/80 bg-white text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:bg-[#18181B] dark:text-amber-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {csvPreview.invalidRows.length > 0 && (
-            <div className="mt-3 max-h-32 overflow-y-auto rounded-xl border border-rose-200 bg-white/90 p-2.5 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-slate-900 dark:text-rose-300">
+            <div className="mt-3 max-h-32 overflow-y-auto rounded-lg border border-rose-200 bg-white p-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-[#18181B] dark:text-rose-300">
               <p className="mb-1 font-semibold">
                 Baris tidak valid (tidak akan diimpor):
               </p>
-              <ul className="space-y-0.5">
+              <ul className="space-y-0.5 font-mono tabular-nums">
                 {csvPreview.invalidRows.map((inv) => (
                   <li key={`${inv.lineNumber}-${inv.rawPreview}`}>
                     Baris {inv.lineNumber} ({inv.rawPreview}): {inv.reason}
@@ -827,13 +838,13 @@ export default function AdminUsersTab() {
           )}
 
           {csvImportResult && (
-            <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900">
-              <p className="font-semibold text-slate-900 dark:text-slate-100">
+            <div className="mt-3 rounded-lg border border-slate-200/80 bg-white p-3 text-xs dark:border-[#27272A] dark:bg-[#18181B]">
+              <p className="font-semibold tabular-nums text-slate-900 dark:text-zinc-50">
                 Hasil Import: {csvImportResult.successCount} berhasil
                 disimpan, {csvImportResult.failedItems.length} gagal.
               </p>
               {csvImportResult.failedItems.length > 0 && (
-                <ul className="mt-1.5 max-h-32 space-y-0.5 overflow-y-auto text-rose-600 dark:text-rose-400">
+                <ul className="mt-1.5 max-h-32 space-y-0.5 overflow-y-auto font-mono tabular-nums text-rose-600 dark:text-rose-400">
                   {csvImportResult.failedItems.map((fail) => (
                     <li key={`${fail.lineNumber}-${fail.identifier}`}>
                       Baris {fail.lineNumber} — {fail.identifier}: {fail.reason}
@@ -849,7 +860,7 @@ export default function AdminUsersTab() {
               type="button"
               onClick={handleConfirmCsvImport}
               disabled={csvImporting || csvPreview.validRows.length === 0}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               {csvImporting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -866,30 +877,30 @@ export default function AdminUsersTab() {
 
       {/* State Error / Loading / Kosong / Tabel & Kartu */}
       {errorMsg ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
           {errorMsg}
         </div>
       ) : loading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-slate-200 bg-white/90 dark:border-slate-800 dark:bg-slate-900">
-          <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
+        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-slate-200/80 bg-white dark:border-[#27272A] dark:bg-[#18181B]">
+          <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
         </div>
       ) : filteredUsers.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center dark:border-slate-700 dark:bg-slate-900/60">
-          <Users className="mx-auto h-9 w-9 text-slate-400" />
-          <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-zinc-700 dark:bg-[#18181B]">
+          <Users className="mx-auto h-9 w-9 text-blue-600 dark:text-blue-400" />
+          <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-zinc-50">
             Belum ada data pengguna yang cocok
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
             Tambahkan pengguna secara manual atau gunakan tombol Import CSV.
           </p>
         </div>
       ) : (
         <>
           {/* Tampilan Tabel Desktop */}
-          <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#27272A] dark:bg-[#18181B] dark:shadow-none md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                <thead className="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-[#27272A] dark:bg-zinc-900/80 dark:text-zinc-400">
                   <tr>
                     <th className="px-4 py-3">Nama Lengkap</th>
                     <th className="px-4 py-3">Status Akun</th>
@@ -899,7 +910,7 @@ export default function AdminUsersTab() {
                     <th className="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-[#27272A]">
                   {filteredUsers.map((u) => {
                     const isComplete =
                       Boolean(u.username && u.username.trim().length > 0) &&
@@ -908,19 +919,19 @@ export default function AdminUsersTab() {
                     return (
                       <tr
                         key={u.id}
-                        className="transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                        className="transition-colors hover:bg-slate-50/80 dark:hover:bg-zinc-900/60"
                       >
-                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">
+                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-zinc-50">
                           {u.nama_lengkap}
                         </td>
                         <td className="px-4 py-3">
                           {isComplete ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                               <ShieldCheck className="h-3.5 w-3.5" />
                               Akun Aktif
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
                               <ShieldAlert className="h-3.5 w-3.5" />
                               Belum atur akun
                             </span>
@@ -928,24 +939,24 @@ export default function AdminUsersTab() {
                         </td>
                         <td className="px-4 py-3">
                           <p
-                            className={`font-mono text-xs ${
+                            className={`text-xs font-medium ${
                               u.username
-                                ? "text-emerald-700 dark:text-emerald-400"
-                                : "italic text-slate-400 dark:text-slate-500"
+                                ? "text-blue-600 dark:text-blue-400"
+                                : "italic text-slate-400 dark:text-zinc-500"
                             }`}
                           >
                             {u.username ? `@${u.username}` : "Belum ada username"}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-slate-500 dark:text-zinc-400">
                             {u.email || "-"}
                           </p>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="inline-flex rounded-md border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-xs font-medium text-slate-800 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200">
                             {u.kelas}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                        <td className="px-4 py-3 text-xs tabular-nums text-slate-500 dark:text-zinc-400">
                           {formatDateId(u.created_at)}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -954,7 +965,7 @@ export default function AdminUsersTab() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(u)}
-                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-950/80"
+                                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                               >
                                 <KeyRound className="h-3.5 w-3.5" />
                                 Atur Akun
@@ -963,7 +974,7 @@ export default function AdminUsersTab() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(u)}
-                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                                 Edit
@@ -973,7 +984,7 @@ export default function AdminUsersTab() {
                               type="button"
                               onClick={() => void handleDeleteUser(u)}
                               disabled={deletingId === u.id}
-                              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                             >
                               {deletingId === u.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1002,47 +1013,47 @@ export default function AdminUsersTab() {
               return (
                 <div
                   key={u.id}
-                  className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#27272A] dark:bg-[#18181B] dark:shadow-none"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
+                      <h3 className="truncate text-sm font-bold text-slate-900 dark:text-zinc-50">
                         {u.nama_lengkap}
                       </h3>
                       <p
-                        className={`truncate font-mono text-xs ${
+                        className={`truncate text-xs font-medium ${
                           u.username
-                            ? "text-emerald-700 dark:text-emerald-400"
-                            : "italic text-slate-400 dark:text-slate-500"
+                            ? "text-blue-600 dark:text-blue-400"
+                            : "italic text-slate-400 dark:text-zinc-500"
                         }`}
                       >
                         {u.username ? `@${u.username}` : "Belum ada username"}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="shrink-0 rounded-md border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-xs font-medium text-slate-800 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200">
                       {u.kelas}
                     </span>
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     {isComplete ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Akun Aktif
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
                         <ShieldAlert className="h-3.5 w-3.5" />
                         Belum atur akun
                       </span>
                     )}
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] tabular-nums text-slate-500 dark:text-zinc-400">
                       {formatDateId(u.created_at)}
                     </span>
                   </div>
 
                   {u.email && (
-                    <p className="mt-1.5 truncate text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-1.5 truncate text-xs text-slate-500 dark:text-zinc-400">
                       {u.email}
                     </p>
                   )}
@@ -1051,10 +1062,10 @@ export default function AdminUsersTab() {
                     <button
                       type="button"
                       onClick={() => openEditModal(u)}
-                      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
+                      className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                         !isComplete
-                          ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200"
-                          : "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          ? "border-amber-200/80 bg-amber-50 text-amber-800 hover:bg-amber-100/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                       }`}
                     >
                       {!isComplete ? (
@@ -1073,7 +1084,7 @@ export default function AdminUsersTab() {
                       type="button"
                       onClick={() => void handleDeleteUser(u)}
                       disabled={deletingId === u.id}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       {deletingId === u.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1090,154 +1101,175 @@ export default function AdminUsersTab() {
         </>
       )}
 
-      {/* Modal Tambah / Edit Pengguna Manual */}
-      {isFormOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingUser ? "Edit Pengguna" : "Tambah Pengguna"}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm"
-        >
-          <div className="my-auto w-full max-w-md rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                {editingUser ? "Edit Data Pengguna" : "Tambah Pengguna Baru"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsFormOpen(false)}
-                aria-label="Tutup modal pengguna"
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {formError && (
-              <div
-                role="alert"
-                className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
-              >
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSaveUser} className="mt-4 space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Username {editingUser ? "(Opsional jika belum diatur)" : "*"}
-                </label>
-                <input
-                  type="text"
-                  value={formUsername}
-                  onChange={(e) => setFormUsername(e.target.value)}
-                  placeholder="ahmad_fauzi"
-                  required={!editingUser}
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Email <span className="font-normal text-slate-400">(opsional)</span>
-                </label>
-                <input
-                  type="email"
-                  value={formEmail}
-                  onChange={(e) => setFormEmail(e.target.value)}
-                  placeholder="ahmad@sekolah.sch.id (boleh dikosongkan)"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Password {editingUser ? "(Opsional saat edit)" : "*"}
-                </label>
-                <div className="relative">
-                  <input
-                    type={showFormPassword ? "text" : "password"}
-                    value={formPassword}
-                    onChange={(e) => setFormPassword(e.target.value)}
-                    placeholder={
-                      editingUser
-                        ? "Kosongkan jika tidak ingin mengganti"
-                        : "Minimal 4 karakter"
-                    }
-                    required={!editingUser}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-11 text-[16px] text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowFormPassword((prev) => !prev)}
-                    aria-label={
-                      showFormPassword
-                        ? "Sembunyikan password"
-                        : "Lihat password"
-                    }
-                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-700"
-                  >
-                    {showFormPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Nama Lengkap *
-                </label>
-                <input
-                  type="text"
-                  value={formNamaLengkap}
-                  onChange={(e) => setFormNamaLengkap(e.target.value)}
-                  placeholder="Ahmad Fauzi"
-                  required
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Kelas *
-                </label>
-                <input
-                  type="text"
-                  value={formKelas}
-                  onChange={(e) => setFormKelas(e.target.value)}
-                  placeholder="X IPA 1"
-                  required
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:text-sm"
-                />
-              </div>
-
-              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+      {/* Modal Tambah / Edit Pengguna Manual (Native Dialog) */}
+      <dialog
+        ref={userDialogRef}
+        aria-labelledby="user-form-modal-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          setIsFormOpen(false);
+        }}
+        onClick={(e) => {
+          if (e.target === userDialogRef.current) {
+            setIsFormOpen(false);
+          }
+        }}
+        className="m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-xl border border-slate-200/80 bg-white p-0 text-slate-900 shadow-2xl dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-50"
+      >
+        {isFormOpen && (
+          <div>
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
+            />
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h1
+                  id="user-form-modal-title"
+                  className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50"
+                >
+                  {editingUser ? "Edit Data Pengguna" : "Tambah Pengguna Baru"}
+                </h1>
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  disabled={formSubmitting}
-                  className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  aria-label="Tutup modal pengguna"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={formSubmitting}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                >
-                  {formSubmitting && (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  )}
-                  {editingUser ? "Simpan Perubahan" : "Tambahkan Pengguna"}
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-            </form>
+
+              {formError && (
+                <div
+                  role="alert"
+                  className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                >
+                  {formError}
+                </div>
+              )}
+
+              <form onSubmit={handleSaveUser} className="mt-4 space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-900 dark:text-zinc-50">
+                    Username {editingUser ? "(Opsional jika belum diatur)" : "*"}
+                  </label>
+                  <input
+                    type="text"
+                    autoFocus
+                    value={formUsername}
+                    onChange={(e) => setFormUsername(e.target.value)}
+                    placeholder="ahmad_fauzi"
+                    required={!editingUser}
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-900 dark:text-zinc-50">
+                    Email{" "}
+                    <span className="font-normal text-slate-500 dark:text-zinc-400">
+                      (opsional)
+                    </span>
+                  </label>
+                  <input
+                    type="email"
+                    value={formEmail}
+                    onChange={(e) => setFormEmail(e.target.value)}
+                    placeholder="ahmad@sekolah.sch.id (boleh dikosongkan)"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-900 dark:text-zinc-50">
+                    Password {editingUser ? "(Opsional saat edit)" : "*"}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showFormPassword ? "text" : "password"}
+                      value={formPassword}
+                      onChange={(e) => setFormPassword(e.target.value)}
+                      placeholder={
+                        editingUser
+                          ? "Kosongkan jika tidak ingin mengganti"
+                          : "Minimal 4 karakter"
+                      }
+                      required={!editingUser}
+                      className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pl-3 pr-11 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowFormPassword((prev) => !prev)}
+                      aria-label={
+                        showFormPassword
+                          ? "Sembunyikan password"
+                          : "Lihat password"
+                      }
+                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    >
+                      {showFormPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-900 dark:text-zinc-50">
+                    Nama Lengkap *
+                  </label>
+                  <input
+                    type="text"
+                    value={formNamaLengkap}
+                    onChange={(e) => setFormNamaLengkap(e.target.value)}
+                    placeholder="Ahmad Fauzi"
+                    required
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-900 dark:text-zinc-50">
+                    Kelas *
+                  </label>
+                  <input
+                    type="text"
+                    value={formKelas}
+                    onChange={(e) => setFormKelas(e.target.value)}
+                    placeholder="X IPA 1"
+                    required
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                  />
+                </div>
+
+                <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsFormOpen(false)}
+                    disabled={formSubmitting}
+                    className="min-h-[44px] cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={formSubmitting}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  >
+                    {formSubmitting && (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    )}
+                    {editingUser ? "Simpan Perubahan" : "Tambahkan Pengguna"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </div>
   );
 }

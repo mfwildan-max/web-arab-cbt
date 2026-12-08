@@ -20,9 +20,9 @@ const amiri = Amiri({
 });
 
 export const metadata: Metadata = {
-  title: "Al-Quds Arabic Learning & CBT | Nurul Islam Tengaran",
+  title: "Nurul Islam Arabic Learning & CBT | Nurul Islam Tengaran",
   description:
-    "Platform pembelajaran Bahasa Arab modern dan Computer-Based Test (CBT) 4 Maharah untuk santri Pondok Pesantren Nurul Islam Tengaran.",
+    "Platform pembelajaran Bahasa Arab modern dan Computer-Based Test (CBT) 4 Maharah untuk santri Pesantren Nurul Islam Tengaran.",
 };
 
 export const viewport: Viewport = {
@@ -53,9 +53,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} ${amiri.variable} h-full antialiased overflow-x-hidden`}
     >
       <head>
+        <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full bg-slate-50/80 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans overflow-x-hidden transition-colors duration-200">
+      <body className="min-h-full bg-[#F8FAFC] text-[#0F172A] dark:bg-[#09090B] dark:text-[#FAFAFA] font-sans overflow-x-hidden transition-colors duration-200">
         <ThemeProvider>
           <StudentProfileProvider>
             <AppShell>{children}</AppShell>
