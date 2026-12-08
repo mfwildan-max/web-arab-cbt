@@ -79,7 +79,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
     <div className="space-y-5 md:space-y-6">
       {/* Pemilih Bab 1-4 (Segmented Chapter Stepper Track) */}
       <nav aria-label="Pilih Bab Materi">
-        <div className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-slate-100/80 dark:bg-zinc-900 p-1 grid grid-cols-2 sm:grid-cols-4 gap-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none">
+        <div className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-slate-100/80 dark:bg-zinc-900 p-1 grid grid-cols-2 lg:grid-cols-4 gap-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none">
           {allBab.map((bab) => {
             const isCurrent = bab.id === activeBab.id;
             return (
@@ -116,7 +116,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
           aria-hidden="true"
           className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-teal-500"
         />
-        <div className="p-4 sm:p-5 lg:p-6 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 md:gap-6 items-center">
+        <div className="p-4 sm:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 lg:gap-6 items-center">
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-md bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/30 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-700 dark:text-blue-300 tabular-nums">
@@ -134,7 +134,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
             <div
               className="rounded-lg border border-blue-200/70 dark:border-blue-500/30 bg-blue-50/60 dark:bg-blue-500/10 px-4 py-2 text-right"
               dir="rtl"
@@ -245,7 +245,7 @@ export default function MateriViewer({ allBab, activeBab }: MateriViewerProps) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3">
               {activeBab.mufrodat.map((item, idx) => {
                 const isHidden =
                   hafalanMode && !revealedIds[String(item.id)];

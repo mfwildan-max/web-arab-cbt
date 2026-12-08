@@ -185,7 +185,7 @@ export default function AccountSecurityBanner() {
         aria-label="Pengingat Pengamanan Akun"
         className="rounded-xl border border-amber-200/80 dark:border-amber-500/30 border-l-4 border-l-amber-500 dark:border-l-amber-400 bg-amber-50/70 dark:bg-amber-500/10 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-200/80 bg-white text-amber-600 dark:border-amber-500/30 dark:bg-[#18181B] dark:text-amber-400">
               <ShieldAlert className="h-4 w-4" />
@@ -202,7 +202,7 @@ export default function AccountSecurityBanner() {
           <button
             type="button"
             onClick={openModal}
-            className="inline-flex min-h-[42px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#18181B]"
+            className="inline-flex min-h-[42px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors lg:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#18181B]"
           >
             <KeyRound className="h-4 w-4 shrink-0" />
             <span>Buat Username &amp; Password</span>

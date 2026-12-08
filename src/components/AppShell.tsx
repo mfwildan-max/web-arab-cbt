@@ -104,7 +104,7 @@ function BrandLogo({
           <p
             className={`${
               subtitleBelowLg ? "hidden lg:block" : "block"
-            } truncate text-[11px] font-medium text-slate-500 dark:text-zinc-400`}
+            } truncate text-[10.5px] lg:text-[11px] font-medium text-slate-500 dark:text-zinc-400`}
           >
             Pesantren Nurul Islam Tengaran
           </p>
@@ -312,6 +312,104 @@ function HeaderProfileMenu({
   );
 }
 
+function SidebarProfileCard({
+  profile,
+  hydrated,
+  isLocked,
+  onLockedAction,
+  onEditProfile,
+  onLogoutProfile,
+}: {
+  profile: StudentProfile | null;
+  hydrated: boolean;
+  isLocked: boolean;
+  onLockedAction: () => void;
+  onEditProfile: () => void;
+  onLogoutProfile: () => void;
+}) {
+  const hasProfile = hydrated && profile !== null;
+  const initials = hasProfile ? getInitials(profile.nama) : "?";
+
+  return (
+    <div className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-slate-50/80 dark:bg-[#09090B]/70 p-2.5 space-y-2">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white text-xs font-bold shadow-xs">
+          {hasProfile ? initials : <UserRound className="h-4 w-4" />}
+          {isLocked && (
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white ring-2 ring-white dark:ring-[#18181B]"
+            >
+              <Lock className="h-2.5 w-2.5" />
+            </span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50 leading-tight">
+            {hasProfile ? profile.nama : "Belum Login"}
+          </p>
+          <p className="truncate text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+            {hasProfile ? profile.kelas : "Isi nama & kelas"}
+          </p>
+        </div>
+      </div>
+
+      {hasProfile ? (
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            aria-disabled={isLocked || undefined}
+            onClick={() => {
+              if (isLocked) {
+                onLockedAction();
+                return;
+              }
+              onEditProfile();
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 min-h-[36px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              isLocked
+                ? "border-slate-200/80 bg-slate-100 text-slate-400 dark:border-[#27272A] dark:bg-zinc-900 dark:text-zinc-500 cursor-not-allowed opacity-70"
+                : "cursor-pointer border-slate-200/80 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-zinc-800"
+            }`}
+          >
+            <UserRoundPen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+            <span>Ganti</span>
+          </button>
+
+          <button
+            type="button"
+            aria-disabled={isLocked || undefined}
+            onClick={() => {
+              if (isLocked) {
+                onLockedAction();
+                return;
+              }
+              onLogoutProfile();
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 min-h-[36px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+              isLocked
+                ? "border-slate-200/80 bg-slate-100 text-red-400/70 dark:border-[#27272A] dark:bg-zinc-900 dark:text-red-400/60 cursor-not-allowed opacity-70"
+                : "cursor-pointer border-red-200/80 bg-white text-red-600 hover:bg-red-50 dark:border-red-500/25 dark:bg-[#18181B] dark:text-red-400 dark:hover:bg-red-500/15"
+            }`}
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <span>Keluar</span>
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-3 min-h-[36px] text-xs font-semibold shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <UserRoundPen className="h-3.5 w-3.5 shrink-0" />
+          <span>Masuk / Isi Profil</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -397,68 +495,125 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     isCbtLocked && item.href !== "/cbt";
 
   return (
-    <div className="min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] dark:bg-[#09090B] dark:text-[#FAFAFA] overflow-x-hidden transition-colors duration-200 flex flex-col">
-      {/* Premium SaaS Top Navbar (Desktop & Tablet md+ — otomatis disembunyikan saat ujian CBT berlangsung) */}
+    <div className="min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] dark:bg-[#09090B] dark:text-[#FAFAFA] overflow-x-clip transition-colors duration-200 flex flex-col">
+      {/* Persistent Left Sidebar (Tablet md+ & Laptop lg+ — otomatis disembunyikan saat ujian CBT berlangsung) */}
       {!isCbtLocked && (
-        <header className="hidden md:block sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-zinc-800/80 transition-colors duration-200">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-            <div className="justify-self-start min-w-0">
-              <BrandLogo
-                subtitleBelowLg
-                locked={isCbtLocked}
-                onLockedClick={showCbtLockToast}
-              />
-            </div>
+        <aside
+          aria-label="Navigasi Utama"
+          className="hidden md:flex md:flex-col md:w-60 lg:w-64 md:fixed md:inset-y-0 md:left-0 bg-white dark:bg-[#18181B] border-r border-slate-200/80 dark:border-[#27272A] z-30 transition-colors duration-200"
+        >
+          {/* Sidebar Brand */}
+          <div className="h-16 px-4 flex items-center border-b border-slate-200/80 dark:border-[#27272A] shrink-0">
+            <BrandLogo
+              locked={isCbtLocked}
+              onLockedClick={showCbtLockToast}
+            />
+          </div>
 
-            <nav
-              aria-label="Menu Utama"
-              className="justify-self-center inline-flex items-center gap-1 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-100/85 dark:bg-zinc-900/90 p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-            >
-              {MAIN_NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = isRouteActive(pathname, item.matchPrefix);
-                const locked = isNavItemLocked(item);
+          {/* Menu Belajar Vertical */}
+          <nav
+            aria-label="Menu Belajar"
+            className="flex-1 overflow-y-auto px-3 py-4 space-y-1"
+          >
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              Menu Belajar
+            </p>
+            {MAIN_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isRouteActive(pathname, item.matchPrefix);
+              const locked = isNavItemLocked(item);
 
-                if (locked) {
-                  return (
-                    <button
-                      key={item.href}
-                      type="button"
-                      aria-disabled="true"
-                      onClick={showCbtLockToast}
-                      className="inline-flex items-center gap-1.5 rounded-full px-3.5 lg:px-4 min-h-[36px] text-xs lg:text-sm font-semibold text-slate-400 dark:text-zinc-500 opacity-70 cursor-not-allowed"
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{item.mobileLabel}</span>
-                      <Lock
-                        aria-hidden="true"
-                        className="h-3 w-3 shrink-0 text-amber-500"
-                      />
-                    </button>
-                  );
-                }
-
+              if (locked) {
                 return (
-                  <Link
+                  <button
                     key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 lg:px-4 min-h-[36px] text-xs lg:text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                      active
-                        ? "bg-white dark:bg-[#18181B] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/70 dark:border-zinc-700"
-                        : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 border border-transparent"
-                    }`}
+                    type="button"
+                    aria-disabled="true"
+                    onClick={showCbtLockToast}
+                    className="relative flex w-full items-center justify-between gap-2.5 rounded-xl px-3 min-h-[44px] text-sm font-semibold text-slate-400 dark:text-zinc-500 opacity-70 cursor-not-allowed"
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.mobileLabel}</span>
-                  </Link>
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon className="h-[18px] w-[18px] shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <Lock
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-amber-500"
+                    />
+                  </button>
                 );
-              })}
-            </nav>
+              }
 
-            <div className="justify-self-end flex items-center gap-2 shrink-0">
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex cursor-pointer items-center gap-3 rounded-xl px-3 min-h-[44px] text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    active
+                      ? "bg-blue-50 text-blue-700 border border-blue-200/70 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100 border border-transparent"
+                  }`}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-blue-600 dark:bg-blue-400"
+                    />
+                  )}
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Sidebar Footer: Profil Santri, Mode Tema & Panel Admin */}
+          <div className="p-3 border-t border-slate-200/80 dark:border-[#27272A] space-y-2 shrink-0">
+            <SidebarProfileCard
+              profile={profile}
+              hydrated={hydrated}
+              isLocked={isCbtLocked}
+              onLockedAction={showCbtLockToast}
+              onEditProfile={openProfileModal}
+              onLogoutProfile={logoutProfile}
+            />
+            <ThemeToggle showLabel />
+            <Link
+              href="/admin"
+              aria-current={isAdminActive ? "page" : undefined}
+              className={`inline-flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 min-h-[42px] text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                isAdminActive
+                  ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30"
+                  : "bg-white text-slate-700 border-slate-200/80 hover:bg-slate-100/80 hover:text-slate-900 dark:bg-[#18181B] dark:text-zinc-200 dark:border-[#27272A] dark:hover:bg-zinc-800"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0 text-slate-500 dark:text-zinc-400" />
+              <span>Panel Admin</span>
+            </Link>
+          </div>
+        </aside>
+      )}
+
+      {/* Main Content Area (Full-width di samping Sidebar saat belajar; max-w-6xl terpusat hanya saat Mode Ujian CBT) */}
+      <div
+        className={
+          isCbtLocked
+            ? "flex-1 flex flex-col min-w-0"
+            : "md:pl-60 lg:pl-64 flex-1 flex flex-col min-w-0"
+        }
+      >
+        {/* Mobile Top Header (< md — tetap presisi untuk HP & disembunyikan saat ujian CBT berlangsung) */}
+        {!isCbtLocked && (
+          <header className="flex md:hidden sticky top-0 z-30 h-14 items-center justify-between gap-2 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-zinc-800/80 px-3.5 transition-colors duration-200">
+            <BrandLogo
+              compact
+              locked={isCbtLocked}
+              onLockedClick={showCbtLockToast}
+            />
+            <div className="flex items-center gap-1.5 shrink-0">
               <HeaderProfileMenu
-                variant="chip"
+                variant="avatar"
                 profile={profile}
                 hydrated={hydrated}
                 isLocked={isCbtLocked}
@@ -469,65 +624,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <ThemeToggle />
               <Link
                 href="/admin"
-                aria-label="Panel Admin"
-                title="Panel Admin"
+                aria-label="Buka Panel Admin"
                 aria-current={isAdminActive ? "page" : undefined}
                 className={`inline-flex cursor-pointer items-center justify-center rounded-xl border min-h-[44px] min-w-[44px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   isAdminActive
                     ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30"
-                    : "bg-white text-slate-600 border-slate-200/80 hover:bg-slate-100 hover:text-slate-900 dark:bg-[#18181B] dark:text-zinc-300 dark:border-[#27272A] dark:hover:bg-zinc-800"
+                    : "bg-white text-slate-600 border-slate-200/80 hover:bg-slate-100 dark:bg-[#18181B] dark:text-zinc-300 dark:border-[#27272A] dark:hover:bg-zinc-800"
                 }`}
               >
                 <ShieldCheck className="h-4 w-4" />
               </Link>
             </div>
-          </div>
-        </header>
-      )}
+          </header>
+        )}
 
-      {/* Mobile Top Header (< md — disembunyikan saat ujian CBT berlangsung) */}
-      {!isCbtLocked && (
-        <header className="flex md:hidden sticky top-0 z-30 h-14 items-center justify-between gap-2 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-zinc-800/80 px-3.5 transition-colors duration-200">
-          <BrandLogo
-            compact
-            locked={isCbtLocked}
-            onLockedClick={showCbtLockToast}
-          />
-          <div className="flex items-center gap-1.5 shrink-0">
-            <HeaderProfileMenu
-              variant="avatar"
-              profile={profile}
-              hydrated={hydrated}
-              isLocked={isCbtLocked}
-              onLockedAction={showCbtLockToast}
-              onEditProfile={openProfileModal}
-              onLogoutProfile={logoutProfile}
-            />
-            <ThemeToggle />
-            <Link
-              href="/admin"
-              aria-label="Buka Panel Admin"
-              aria-current={isAdminActive ? "page" : undefined}
-              className={`inline-flex cursor-pointer items-center justify-center rounded-xl border min-h-[44px] min-w-[44px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                isAdminActive
-                  ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30"
-                  : "bg-white text-slate-600 border-slate-200/80 hover:bg-slate-100 dark:bg-[#18181B] dark:text-zinc-300 dark:border-[#27272A] dark:hover:bg-zinc-800"
-              }`}
-            >
-              <ShieldCheck className="h-4 w-4" />
-            </Link>
-          </div>
-        </header>
-      )}
-
-      {/* Main Content Area (Full-width fokus max-w-6xl saat Mode Ujian CBT) */}
-      <div className="flex-1 flex flex-col">
         <main
-          className={`flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-5 lg:px-8 ${
+          className={
             isCbtLocked
-              ? "py-4 sm:py-5 lg:py-6"
-              : "py-4 sm:py-5 md:py-6 lg:py-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-10"
-          }`}
+              ? "flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-5 lg:px-8 py-4 sm:py-5 lg:py-6"
+              : "flex-1 w-full px-3.5 sm:px-5 md:px-6 lg:px-8 py-4 sm:py-5 md:py-6 lg:py-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-10"
+          }
         >
           {shouldRedirectToCbt ? (
             <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-white dark:bg-[#18181B] p-6 sm:p-8 text-center space-y-2 shadow-xs">

@@ -72,13 +72,13 @@ export default function DashboardStats({ totalBab }: DashboardStatsProps) {
         aria-label="Ringkasan Belajar"
         className="rounded-xl border border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#18181B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none overflow-hidden"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#27272A]">
+        <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-[#27272A]">
           <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 Kurikulum Tersedia
               </p>
-              <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums leading-tight">
+              <p className="whitespace-nowrap text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums leading-tight">
                 {totalBab} Bab
               </p>
               <p className="text-xs text-slate-500 dark:text-zinc-400">
@@ -95,7 +95,7 @@ export default function DashboardStats({ totalBab }: DashboardStatsProps) {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 Ujian Diselesaikan
               </p>
-              <p className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums leading-tight">
+              <p className="whitespace-nowrap text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums leading-tight">
                 {completedCount} Kali
               </p>
               <p className="text-xs text-slate-500 dark:text-zinc-400">
