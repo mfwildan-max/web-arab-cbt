@@ -730,7 +730,7 @@ export default function AdminUsersTab() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama lengkap, username, email, atau kelas..."
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-[16px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-blue-500 sm:text-sm"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-[16px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-blue-500 sm:text-sm"
             />
           </div>
 
@@ -738,7 +738,7 @@ export default function AdminUsersTab() {
             value={filterKelas}
             onChange={(e) => setFilterKelas(e.target.value)}
             aria-label="Filter kelas pengguna"
-            className="min-h-[44px] w-full cursor-pointer rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+            className="min-h-[44px] w-full cursor-pointer rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
           >
             <option value="all">Semua Kelas ({users.length})</option>
             {classOptions.map((kelas) => (
@@ -1161,7 +1161,7 @@ export default function AdminUsersTab() {
                     onChange={(e) => setFormUsername(e.target.value)}
                     placeholder="ahmad_fauzi"
                     required={!editingUser}
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
                   />
                 </div>
 
@@ -1177,7 +1177,7 @@ export default function AdminUsersTab() {
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
                     placeholder="ahmad@sekolah.sch.id (boleh dikosongkan)"
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
                   />
                 </div>
 
@@ -1196,7 +1196,7 @@ export default function AdminUsersTab() {
                           : "Minimal 4 karakter"
                       }
                       required={!editingUser}
-                      className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pl-3 pr-11 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pl-3 pr-11 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
                     />
                     <button
                       type="button"
@@ -1227,7 +1227,7 @@ export default function AdminUsersTab() {
                     onChange={(e) => setFormNamaLengkap(e.target.value)}
                     placeholder="Ahmad Fauzi"
                     required
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
                   />
                 </div>
 
@@ -1241,7 +1241,7 @@ export default function AdminUsersTab() {
                     onChange={(e) => setFormKelas(e.target.value)}
                     placeholder="X IPA 1"
                     required
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-[16px] text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white dark:focus:bg-[#09090B] focus:ring-2 focus:ring-blue-500/20 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-50 dark:focus:border-blue-500 sm:text-sm"
                   />
                 </div>
 

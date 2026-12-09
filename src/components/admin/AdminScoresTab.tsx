@@ -242,7 +242,7 @@ export default function AdminScoresTab() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama siswa atau kelas Bahasa Arab..."
                 aria-label="Cari nama siswa atau kelas Bahasa Arab"
-                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] pl-10 pr-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] pl-10 pr-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
             </div>
 
@@ -250,7 +250,7 @@ export default function AdminScoresTab() {
               value={babFilter}
               onChange={(e) => setBabFilter(e.target.value)}
               aria-label="Filter berdasarkan Bab"
-              className="cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] px-3.5 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+              className="cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] px-3.5 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
             >
               <option value="semua">Semua Bab &amp; Try Out</option>
               <optgroup label="Materi Per Bab (Bab 1–4)">

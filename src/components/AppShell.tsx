@@ -19,6 +19,7 @@ import { useStudentProfile } from "@/components/StudentProfileProvider";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useActiveCbtSession } from "@/lib/cbt-session";
 import type { StudentProfile } from "@/lib/student-profile";
+import { getSupabaseClient } from "@/lib/supabase";
 
 const CBT_LOCK_TOAST_MESSAGE =
   "Selesaikan & kumpulkan ujian CBT terlebih dahulu sebelum berpindah halaman";
@@ -494,6 +495,33 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isNavItemLocked = (item: NavItem) =>
     isCbtLocked && item.href !== "/cbt";
 
+  const [adminAuthenticated, setAdminAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (!isAdminActive) return;
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    let active = true;
+    client.auth.getSession().then(({ data }) => {
+      if (active) setAdminAuthenticated(Boolean(data.session));
+    });
+
+    const { data: listener } = client.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        setAdminAuthenticated(Boolean(nextSession));
+      }
+    );
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [isAdminActive]);
+
+  const canToggleTheme =
+    hydrated && (isAdminActive ? adminAuthenticated : profile !== null);
+
   return (
     <div className="min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] dark:bg-[#09090B] dark:text-[#FAFAFA] overflow-x-clip transition-colors duration-200 flex flex-col">
       {/* Persistent Left Sidebar (Tablet md+ & Laptop lg+ — otomatis disembunyikan saat ujian CBT berlangsung) */}
@@ -578,7 +606,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               onEditProfile={openProfileModal}
               onLogoutProfile={logoutProfile}
             />
-            <ThemeToggle showLabel />
+            {canToggleTheme && <ThemeToggle showLabel />}
             <Link
               href="/admin"
               aria-current={isAdminActive ? "page" : undefined}
@@ -621,7 +649,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 onEditProfile={openProfileModal}
                 onLogoutProfile={logoutProfile}
               />
-              <ThemeToggle />
+              {canToggleTheme && <ThemeToggle />}
               <Link
                 href="/admin"
                 aria-label="Buka Panel Admin"

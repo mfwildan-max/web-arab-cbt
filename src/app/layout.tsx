@@ -36,9 +36,25 @@ export const instant = false;
 const themeInitScript = `
 (function() {
   try {
+    var path = window.location.pathname || '';
+    var isAdminRoute = path === '/admin' || path.indexOf('/admin/') === 0;
+    var hasStudentProfile = Boolean(
+      localStorage.getItem('arab_cbt_student_profile_v1') ||
+      sessionStorage.getItem('arab_cbt_student_profile_v1')
+    );
+    var hasAdminSession = false;
+    if (isAdminRoute) {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf('sb-') === 0 && key.indexOf('-auth-token') !== -1 && localStorage.getItem(key)) {
+          hasAdminSession = true;
+          break;
+        }
+      }
+    }
+    var isLoggedIn = isAdminRoute ? hasAdminSession : hasStudentProfile;
     var saved = localStorage.getItem('alquds-theme');
-    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved === 'dark' || (!saved && prefersDark);
+    var isDark = isLoggedIn && saved === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   } catch (e) {}
@@ -53,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} ${amiri.variable} h-full antialiased overflow-x-hidden`}
     >
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full bg-[#F8FAFC] text-[#0F172A] dark:bg-[#09090B] dark:text-[#FAFAFA] font-sans overflow-x-hidden transition-colors duration-200">

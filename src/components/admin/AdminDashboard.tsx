@@ -17,11 +17,13 @@ import AdminActivitiesTab from "@/components/admin/AdminActivitiesTab";
 import AdminQuestionsTab from "@/components/admin/AdminQuestionsTab";
 import AdminScoresTab from "@/components/admin/AdminScoresTab";
 import AdminUsersTab from "@/components/admin/AdminUsersTab";
+import { useTheme } from "@/components/ThemeProvider";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 type AdminTab = "scores" | "questions" | "activities" | "users";
 
 export default function AdminDashboard() {
+  const { theme, setTheme } = useTheme();
   const [session, setSession] = useState<Session | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(() =>
     Boolean(getSupabaseClient())
@@ -86,7 +88,15 @@ export default function AdminDashboard() {
     const client = getSupabaseClient();
     if (!client) return;
     await client.auth.signOut();
+    setTheme("light");
   };
+
+  useEffect(() => {
+    if (!checkingAuth && !session) {
+      document.documentElement.classList.toggle("dark", false);
+      document.documentElement.style.colorScheme = "light";
+    }
+  }, [checkingAuth, session, theme]);
 
   if (!isSupabaseConfigured) {
     return (
@@ -172,7 +182,7 @@ export default function AdminDashboard() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@nurulislam.sch.id"
-                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 dark:bg-[#09090B] px-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 dark:bg-[#09090B] px-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#09090B] focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
             </div>
 
@@ -191,7 +201,7 @@ export default function AdminDashboard() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 dark:bg-[#09090B] px-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 dark:bg-[#09090B] px-4 min-h-[44px] text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#09090B] focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
             </div>
 

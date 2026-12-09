@@ -84,6 +84,32 @@ html.dark dialog::backdrop {
   background: rgb(9 9 11 / 0.78);
 }
 
+/* Pastikan teks & latar input autofill tetap terbaca jelas di Mode Terang dan Mode Gelap */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0F172A;
+  box-shadow: 0 0 0 1000px #FFFFFF inset;
+  caret-color: #0F172A;
+  transition: background-color 9999s ease-out 0s;
+}
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark textarea:-webkit-autofill,
+html.dark textarea:-webkit-autofill:focus,
+html.dark select:-webkit-autofill,
+html.dark select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #FAFAFA;
+  box-shadow: 0 0 0 1000px #09090B inset;
+  caret-color: #FAFAFA;
+}
+
 /* Subtle horizontal pill scrollbar hiding */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

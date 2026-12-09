@@ -676,7 +676,7 @@ export default function CbtRunner() {
                   }
                   setFormError("");
                 }}
-                className="w-full cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] px-3.5 sm:px-4 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm font-medium text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                className="w-full cursor-pointer rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] px-3.5 sm:px-4 min-h-[44px] sm:min-h-[46px] text-[16px] sm:text-sm font-medium text-slate-900 dark:text-zinc-50 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               >
                 <optgroup label="Materi Per Bab (Bab 1–4)">
                   {allBab.map((bab) => (
@@ -1093,7 +1093,7 @@ export default function CbtRunner() {
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <ThemeToggle />
+              {hydrated && profile !== null && <ThemeToggle />}
               <div
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 min-h-[42px] text-xs sm:text-sm font-bold tabular-nums transition-colors ${
                   isLowTime

@@ -41,6 +41,7 @@ import {
 } from "@/lib/student-profile";
 import { logStudentActivity } from "@/lib/student-activity";
 import { syncStudentCbtHistory } from "@/lib/history";
+import { useTheme } from "@/components/ThemeProvider";
 import {
   formatSupabaseError,
   getSupabaseClient,
@@ -514,7 +515,7 @@ function AuthCardForm({
                     if (errorMsg) setErrorMsg(null);
                   }}
                   placeholder="Contoh: Ahmad Fauzan"
-                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] pl-9 pr-3 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] pl-9 pr-3 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
                 />
               </div>
             </div>
@@ -541,7 +542,7 @@ function AuthCardForm({
                     if (errorMsg) setErrorMsg(null);
                   }}
                   placeholder="Contoh: Dasar 1-A / Dasar 1-H"
-                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] pl-9 pr-3 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] pl-9 pr-3 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
                 />
               </div>
             </div>
@@ -622,7 +623,7 @@ function AuthCardForm({
                   }}
                   placeholder="Contoh: Ahmad Fauzan atau username"
                   required
-                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] pl-9 pr-3 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] pl-9 pr-3 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
                 />
               </div>
             </div>
@@ -650,7 +651,7 @@ function AuthCardForm({
                   }}
                   placeholder="Masukkan password akunmu"
                   required
-                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] pl-9 pr-11 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+                  className="w-full rounded-lg border border-slate-200 dark:border-[#27272A] bg-slate-50/70 focus:bg-white dark:bg-[#09090B] dark:focus:bg-[#09090B] pl-9 pr-11 py-2.5 text-[16px] sm:text-sm text-slate-900 dark:text-zinc-50 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
                 />
                 <button
                   type="button"
@@ -726,6 +727,7 @@ function AuthCardForm({
 export function StudentProfileProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const { theme, setTheme } = useTheme();
 
   const rawProfile = useSyncExternalStore(
     subscribeProfileStore,
@@ -780,8 +782,16 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
   const logoutProfile = useCallback(() => {
     if (isCbtLocked) return;
     clearStudentProfile();
+    setTheme("light");
     setIsModalOpen(false);
-  }, [isCbtLocked]);
+  }, [isCbtLocked, setTheme]);
+
+  // Pastikan layar Login tetap tampil dalam Mode Terang tanpa menimpa preferensi tab lain
+  useEffect(() => {
+    if (!hydrated || isAdminRoute || profile !== null) return;
+    document.documentElement.classList.toggle("dark", false);
+    document.documentElement.style.colorScheme = "light";
+  }, [hydrated, isAdminRoute, profile, theme]);
 
   // Sinkronkan riwayat CBT secara non-blocking saat profil aktif siap
   useEffect(() => {
@@ -806,8 +816,12 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
 
   const handleAuthSuccess = useCallback(
     (next: StudentProfile, rememberMe: boolean) => {
+      const wasLoggedOut = readStudentProfileRaw() === null;
       // Simpan profil & tutup modal seketika tanpa menunggu jaringan latar belakang
       saveStudentProfile(next, rememberMe);
+      if (wasLoggedOut) {
+        setTheme("light");
+      }
       setIsModalOpen(false);
 
       // Catat aktivitas & tarik riwayat CBT non-blocking setelah Dashboard tampil
@@ -821,7 +835,7 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
         void syncStudentCbtHistory(next);
       });
     },
-    []
+    [setTheme]
   );
 
   const contextValue = useMemo<StudentProfileContextValue>(
